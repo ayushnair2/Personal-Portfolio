@@ -1,0 +1,12 @@
+---
+import { places, type PlaceId } from '../content';
+/** scrolls: for a panel with no links, so the keyboard can still scroll it */
+const { id, scrolls = false } = Astro.props as { id: PlaceId; scrolls?: boolean };
+---
+<dialog id={`panel-${id}`} class="panel frame" aria-labelledby={`panel-${id}-title`}>
+  <header class="panel-head">
+    <h2 id={`panel-${id}-title`} tabindex="-1">{places[id].name}: {places[id].about}</h2>
+    <button type="button" class="close">Close</button>
+  </header>
+  <div class="panel-body" {...(scrolls ? { tabindex: 0, role: 'group', 'aria-label': places[id].about } : {})}><slot /></div>
+</dialog>

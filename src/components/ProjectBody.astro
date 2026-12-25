@@ -1,0 +1,16 @@
+---
+import type { Project } from '../content';
+import Copy from './Copy.astro';
+import OutLink from './OutLink.astro';
+
+const { project } = Astro.props as { project: Project };
+---
+<h3>{project.name}</h3>
+<p><Copy text={project.text} /></p>
+<ul class="stack" aria-label="Built with">{project.stack.map((s) => <><li>{s}</li>{' '}</>)}</ul>
+{(project.repo || project.demo) && (
+  <div class="project-links">
+    {project.demo && <OutLink class="repo" href={project.demo} label="Live demo" name={project.name} />}
+    {project.repo && <OutLink class="repo" href={project.repo} label="Code on GitHub" name={project.name} />}
+  </div>
+)}

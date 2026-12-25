@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Walk the farm, Ayush Nair</title>
+<meta name="description" content="Walk through a small village to see projects, work, education and interests of Ayush Nair.">
+<link rel="icon" href="art/icon.png">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="farm">
+<nav class="farm-nav" aria-label="Village places">
+<a class="farm-home" href="index.html">Ayush Nair</a>
+<ul><li><button type="button" aria-haspopup="dialog" data-place="market">Market</button></li><li><button type="button" aria-haspopup="dialog" data-place="workshop">Workshop</button></li><li><button type="button" aria-haspopup="dialog" data-place="post">Post office</button></li><li><button type="button" aria-haspopup="dialog" data-place="cabin">Cabin</button></li><li><button type="button" aria-haspopup="dialog" data-place="library">Library</button></li><li><a href="quick.html">Quick view</a></li></ul>
+</nav>
+<main class="stage-wrap">
+<h1 class="sr-only">Walk the farm</h1>
+<div id="stage" class="stage" tabindex="0" role="application" aria-label="Village map. Use the arrow keys or WASD to walk, and Enter or E to open a place. The village menu opens the same places without walking."><canvas aria-hidden="true"></canvas></div>
+<div class="hint" id="hint">
+<p class="for-touch">Tap the ground to walk. Tap a place to go in.</p>
+<p class="for-keys">Arrow keys or WASD to walk. Enter or E to open a place. You can also click where you want to go.</p>
+<button type="button" id="hint-close">Got it</button>
+</div>
+<div class="prompt-wrap" aria-live="polite"><button type="button" class="prompt" id="prompt" hidden></button></div>
+<p class="notice" id="load-failed" role="status" hidden>The map did not load. <a href="quick.html">Quick view</a> has the same content.</p>
+<noscript><style>.hint{display:none}</style><p class="notice">Walking the farm needs JavaScript. <a href="quick.html">Quick view</a> has the same content.</p></noscript>
+</main>
+<footer class="credit"><a href="https://www.stardewvalley.net/" target="_blank" rel="noopener">Stardew Valley art by ConcernedApe<span class="sr-only"> (opens in a new tab)</span></a></footer>
+</div>
+<dialog id="panel-market" class="panel frame" aria-labelledby="t-market"><header class="panel-head"><h2 id="t-market" tabindex="-1">Market: Projects</h2><button type="button" class="close">Close</button></header><div class="panel-body"><article class="project" id="stall-trade"><img src="art/stand-trade.png" width="96" height="128" alt=""><h3>Trade Superstars</h3><p>A <span class="nb">pixel-art</span> trading game where athletes are the stocks. It teaches investing through simulated trades, with short tips after a purchase.</p><ul class="stack" aria-label="Built with"><li>React</li><li>FastAPI</li><li>PostgreSQL</li><li>Redis</li></ul><a class="repo" href="https://github.com/ayushnair2/Trade-Superstars" target="_blank" rel="noopener">Code on GitHub<span class="sr-only">, Trade Superstars (opens in a new tab)</span></a></article><article class="project" id="stall-gridiron"><img src="art/stand-gridiron.png" width="96" height="128" alt=""><h3>Gridiron Warehouse</h3><p>An NFL data pipeline and dashboard. It loads <span class="nb">play-by-play</span> and roster data into Snowflake, models it with dbt and shows it in Streamlit.</p><ul class="stack" aria-label="Built with"><li>Python</li><li>Snowflake</li><li>dbt</li><li>Streamlit</li></ul><a class="repo" href="https://github.com/ayushnair2/Gridiron-Warehouse" target="_blank" rel="noopener">Code on GitHub<span class="sr-only">, Gridiron Warehouse (opens in a new tab)</span></a></article><article class="project" id="stall-teachly"><img src="art/stand-teachly.png" width="96" height="128" alt=""><h3>Teachly</h3><p>An AI coding tutor that asks guiding questions instead of giving answers. Built with teammates at Hack the 6ix.</p><ul class="stack" aria-label="Built with"><li>Next.js</li><li>React</li><li>FastAPI</li><li>Pyodide</li></ul><a class="repo" href="https://github.com/ayushnair2/Teachly" target="_blank" rel="noopener">Code on GitHub<span class="sr-only">, Teachly (opens in a new tab)</span></a></article><article class="project" id="stall-minewatch"><img src="art/stand-minewatch.png" width="96" height="128" alt=""><h3>MineWatch</h3><p>A map that ranks Canadian mine sites by ecological risk, using simulated sensor data.</p><ul class="stack" aria-label="Built with"><li>React</li><li>Mapbox</li><li>Python</li></ul></article></div></dialog>
+<dialog id="panel-workshop" class="panel frame" aria-labelledby="t-workshop"><header class="panel-head"><h2 id="t-workshop" tabindex="-1">Workshop: Work experience</h2><button type="button" class="close">Close</button></header><div class="panel-body" tabindex="0" role="group" aria-label="Skills"><ul class="jobs"><li><p class="dates">January to April 2027</p><div><h3>Super.com, Toronto</h3><p class="role">Incoming Software Engineering Intern</p></div></li><li><p class="dates">May to August 2026</p><div><h3>Sun Life, Toronto</h3><p class="role">Associate Software Engineer (AI)</p><p>Built data pipelines and tools for AI agents.</p></div></li><li><p class="dates">September to December 2025</p><div><h3>Sun Life, Toronto</h3><p class="role">Associate Software Engineer (<span class="nb">Full-Stack</span>)</p><p>Built document Q&amp;A and interface features for internal tools.</p></div></li></ul></div></dialog>
+<dialog id="panel-post" class="panel frame" aria-labelledby="t-post"><header class="panel-head"><h2 id="t-post" tabindex="-1">Post office: GitHub and LinkedIn</h2><button type="button" class="close">Close</button></header><div class="panel-body"><div class="lead"><a href="https://github.com/ayushnair2" target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in a new tab)</span></a><a href="https://www.linkedin.com/in/ayush-v-nair/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></div></div></dialog>
+<dialog id="panel-cabin" class="panel frame" aria-labelledby="t-cabin"><header class="panel-head"><h2 id="t-cabin" tabindex="-1">Cabin: Interests</h2><button type="button" class="close">Close</button></header><div class="panel-body"><ul class="likes"><li>Marathon running</li><li>Sports analytics</li><li>Statistics</li></ul></div></dialog>
+<dialog id="panel-library" class="panel frame" aria-labelledby="t-library"><header class="panel-head"><h2 id="t-library" tabindex="-1">Library: Education</h2><button type="button" class="close">Close</button></header><div class="panel-body"><div class="study"><h3>University of Waterloo</h3><p>Bachelor of Mathematics (Honours)</p><p class="dates">September 2024 to April 2029</p></div><div class="study"><h3>Certification</h3><p>AWS Certified Solutions Architect, Associate</p></div></div></dialog>
+<script src="art/village.js"></script><script src="js/world.js"></script><script src="js/walk.js"></script><script src="js/farm.js"></script>
+</body>
+</html>

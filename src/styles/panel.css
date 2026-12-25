@@ -1,0 +1,12 @@
+/* Panels */
+.panel{width:min(720px,calc(100vw - 20px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100svh - 24px);padding:0;background:none;color:inherit;overflow:hidden;flex-direction:column;margin:auto}
+.panel[open]{display:flex}.panel::backdrop{background:rgba(10,14,34,.55)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 8px 8px}
+.panel-head h2{font-size:32px}
+.panel-body{overflow:auto;padding:4px 10px 8px;overscroll-behavior:contain;border-top:calc(1*var(--px)) solid #b14e05}
+.close{flex:none}
+.panel .project{padding:16px 0;border-top:2px solid #c98849;overflow:hidden}.panel .project:first-child{border:0}
+.panel .project img{float:right;margin:0 0 6px 14px}
+.lead{display:grid;gap:10px;padding:10px 0}.lead a{--px:2px;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;image-rendering:pixelated;min-height:60px;display:flex;align-items:center;font:400 32px/1 var(--letters);text-decoration:none;padding:0 8px}
+.lead a:hover{filter:brightness(1.08)}
+.panel .study{padding:14px 0}.panel .study+.study{border-top:2px solid #c98849}

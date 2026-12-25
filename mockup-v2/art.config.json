@@ -1,0 +1,76 @@
+{
+  "about": "Every sprite the site uses: which game sheet it comes from, where it sits, its size and its animation. Sheets are read from art-source/, which is never committed. Run mockup-v2/tools/build.py after a change.",
+  "scale": { "desktop": 3, "phone": 2 },
+  "farmer": {
+    "comment": "hair: number in hairstyles.png, counted left to right. shirt: number in shirts.png. pants: 0 long trousers, 1 shorts. skin: row in skinColors.png, 0 to 23. Colours are #rrggbb.",
+    "skin": 5, "hair": 0, "hairColor": "#3a2418", "eyeColor": "#3b2314",
+    "shirt": 43, "pants": 0, "pantsColor": "#2e3f63", "shoes": 2,
+    "speed": 78, "frameMs": 130,
+    "walk": { "down": [1, 0, 2, 0], "right": [7, 6, 8, 6], "up": [13, 12, 14, 12], "left": [7, 6, 8, 6] }
+  },
+  "ground": {
+    "comment": "Terrain corners (top left, top right, bottom left, bottom right). L light grass, D dark grass, S soil, C cobble. o = spring_outdoorsTileSheet, t = spring_town. Numbers after * are how often a tile is picked.",
+    "LLLL": "o175*60 o275*5 o150*5 o151*2", "DDDD": "o351*60 o304*6 o300*4 o305*2", "SSSS": "o227*30 o587*24 o226*8 o176*8 o153*5 o207*1 o589*1 o513*1",
+    "CCCC": "t736*13 t768*11 t769*10 t737*7 t641*5 t770*1",
+    "LLDD": "o326", "LDLD": "o350", "DLDL": "o352", "DDLL": "o376", "LDLL": "o375", "DLLL": "o377", "LLDL": "o327", "LLLD": "o325", "LDDD": "o328", "DLDD": "o378", "DDLD": "o403", "DDDL": "o353",
+    "LLSS": "o201", "SSLL": "o251", "SLSL": "o228", "LSLS": "o225", "LLLS": "o200", "LLSL": "o203", "LSLL": "o250", "SLLL": "o253", "LSSS": "o202", "SLSS": "o177", "SSSL": "o178", "SSLS": "o252",
+    "SSCC": "p790", "LSCC": "p789", "SLCC": "p791", "CCSS": "p806", "CCLS": "p805", "CCSL": "p807", "SCSC": "p758", "LCSC": "p742", "SCLC": "p774", "CSCS": "p759", "CLCS": "p743", "CSCL": "p775",
+    "LLCC": "t611*4 t609*1", "CCLL": "t707*5 t673*3", "LCLC": "t675*3 t640*2", "CLCL": "t642 t643", "LCCC": "t705", "CLCC": "t704", "CCCL": "t738", "CCLC": "t706", "LLLC": "t608", "LLCL": "t610", "LCLL": "t672", "CLLL": "t674"
+  },
+  "sprites": {
+    "store": { "map": "Town", "cells": [38, 46, 48, 57], "from": "t" },
+    "smith": { "map": "Town", "cells": [89, 73, 104, 82], "from": "to", "without": "o436 o358 o359 o360 o409 o383 o384 o385 o434 o102 o381 o380 t651 t652 t680 t681 t682 t683 t684 t782 t783 t784 t785 t846 t847 t848 t849 t818 t819 t820 t850 t851 t852 t882 t883 t884 t910 t911 t912 t913 t878 t879 t880 t881 o102 o126 o156 o168 o329 o379 o380 t850 t851 t852" },
+    "museum": { "map": "Town", "cells": [99, 82, 108, 90], "from": "t", "without": "t864 t896 t897 t898 t899 t900 t928 t929 t930 t866 t802 t834 t770" },
+    "post": { "map": "Town", "cells": [7, 75, 15, 86], "from": "t", "without": "t46 t78 t739 t740 t770 t771 t800 t801 t802 t803 t804 t832 t833 t834 t835 t836 t768 t769 t770 t771 t772" },
+    "lamp": { "map": "Town", "cells": [24, 50, 25, 54], "from": "t" },
+    "cabin": { "sheet": "Buildings/Log Cabin", "rect": [160, 0, 80, 96], "solid": [2, 58, 76, 36] },
+    "mailbox": { "sheet": "Buildings/Mailbox", "rect": [0, 0, 16, 32], "solid": [3, 24, 10, 7] },
+    "stand": { "sheet": "Maps/Festivals", "rect": [464, 112, 48, 64], "solid": [0, 34, 48, 26] },
+    "oak": { "sheet": "Maps/spring_outdoorsTileSheet", "parts": [[0, 0, 48, 64, 0, 0], [16, 64, 16, 32, 16, 64]], "solid": [18, 86, 12, 8] },
+    "maple": { "sheet": "Maps/spring_outdoorsTileSheet", "parts": [[48, 0, 48, 64, 0, 0], [64, 64, 16, 32, 16, 64]], "solid": [18, 86, 12, 8] },
+    "pine": { "sheet": "Maps/spring_outdoorsTileSheet", "parts": [[160, 0, 48, 64, 0, 0], [176, 64, 16, 32, 16, 64]], "solid": [18, 86, 12, 8] },
+    "cherry": { "sheet": "Maps/spring_outdoorsTileSheet", "parts": [[256, 0, 96, 64, 0, 0], [288, 64, 32, 48, 32, 64]], "solid": [44, 98, 18, 10] },
+    "elm": { "sheet": "Maps/spring_town", "parts": [[224, 384, 64, 80, 0, 0], [240, 464, 32, 32, 16, 80]], "solid": [22, 100, 20, 10] },
+    "bush": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [208, 0, 48, 48], "solid": [4, 28, 40, 16] },
+    "shrub": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [208, 48, 32, 32], "solid": [2, 16, 28, 14] },
+    "berrybush": { "sheet": "TileSheets/bushes", "rect": [32, 96, 32, 32], "solid": [2, 14, 28, 14] },
+    "bench": { "sheet": "Maps/spring_town", "rect": [432, 528, 48, 32], "solid": [2, 12, 44, 16] },
+    "barrels": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [320, 944, 32, 32], "solid": [2, 14, 28, 16] },
+    "pots": { "sheet": "Maps/spring_town", "rect": [368, 480, 48, 32], "solid": [2, 14, 40, 16] },
+    "scarecrow": { "sheet": "TileSheets/Craftables", "rect": [0, 32, 16, 32], "solid": [4, 24, 8, 6] },
+    "coop": { "sheet": "Buildings/Coop", "parts": [[16, 112, 16, 16, 32, 96], [0, 0, 96, 112, 0, 0]], "solid": [2, 60, 92, 48] },
+    "fence": { "tiles": ["o361 o358 o359 o360 o359 o359 o360 o359 o359 o360 o361", "o386 o383 o384 o385 o384 o384 o385 o384 o384 o385 o386"] },
+    "fenceside": { "tiles": ["o386", "o386", "o386"], "allSolid": true },
+    "shade": { "comment": "The soft shadow the game draws in front of farm buildings: left, middle and right.", "sheet": "LooseSprites/Cursors", "rect": [656, 394, 48, 16], "wide": { "cabin": 5, "well": 3, "coop": 6 } },
+    "hay": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [320, 128, 32, 32], "solid": [2, 12, 28, 18] },
+    "well": { "sheet": "Buildings/Well", "rect": [0, 0, 48, 80], "solid": [2, 46, 44, 32] }
+  },
+  "standItems": {
+    "comment": "Object numbers in springobjects.png shown on each project stand.",
+    "trade": [336, 72, 336, 768, 336, 268], "gridiron": [192, 192, 192, 388, 709, 390], "teachly": [102, 79, 102, 102, 434, 102], "minewatch": [378, 60, 380, 64, 384, 66]
+  },
+  "animals": {
+    "comment": "size of one frame, how many side by side, and the row for each way they face. Left is right, flipped, when there is no row for it.",
+    "chicken": { "sheet": "Animals/White Chicken", "size": [16, 16], "frames": 4, "rows": { "down": 0, "right": 1, "up": 2, "left": 3 }, "frameMs": 180 },
+    "hen": { "sheet": "Animals/Brown Chicken", "size": [16, 16], "frames": 4, "rows": { "down": 0, "right": 1, "up": 2, "left": 3 }, "frameMs": 180 },
+    "duck": { "sheet": "Animals/Duck", "size": [16, 16], "frames": 4, "rows": { "down": 0, "right": 1, "up": 2, "left": 3 }, "frameMs": 260 },
+    "cow": { "sheet": "Animals/Brown Cow", "size": [32, 32], "frames": 4, "rows": { "down": 0, "right": 1, "up": 2 }, "frameMs": 240 }
+  },
+  "crops": {
+    "comment": "Cell in TileSheets/crops.png, 16 by 32 each, counted left to right.",
+    "sheet": "TileSheets/crops", "cells": [22, 5, 30, 45]
+  },
+  "ui": {
+    "comment": "Menu art. 9-slice frames keep their corners: slice is the corner size in art pixels.",
+    "frame": { "sheet": "Maps/MenuTiles", "shrink": 4, "grid9": [[0, 0], [32, 0], [48, 0], [0, 32], [16, 32], [48, 32], [0, 48], [32, 48], [48, 48]], "cell": 16, "trim": 4, "slice": 12 },
+    "box": { "sheet": "LooseSprites/Cursors", "rect": [384, 373, 18, 18], "slice": 6 },
+    "button": { "sheet": "LooseSprites/Cursors", "rect": [432, 439, 9, 9], "slice": 3 },
+    "scroll": { "sheet": "LooseSprites/Cursors", "rect": [325, 318, 25, 18], "slice": 12 },
+    "board": { "sheet": "LooseSprites/Billboard", "corner": 10, "size": [338, 198], "edgeAt": [100, 60], "slice": 10 },
+    "wood": { "sheet": "LooseSprites/Billboard", "rect": [269, 56, 58, 57] },
+    "paper": { "sheet": "LooseSprites/Billboard", "rect": [66, 18, 204, 162], "blank": [32, 12, 146, 118], "slice": [16, 26, 30, 34] },
+    "grass": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [16, 224, 16, 16] },
+    "cursor": { "sheet": "LooseSprites/Cursors", "rect": [0, 0, 16, 16] },
+    "hand": { "sheet": "LooseSprites/Cursors", "rect": [32, 0, 16, 16] }
+  }
+}

@@ -1,0 +1,30 @@
+---
+/* The character page, laid out like the game's own. Its behaviour is in src/farm/creator.ts. */
+import { NAME_LENGTH } from '../farm/visitor';
+const rows = [['skin', 'Skin', true], ['hair', 'Hair', false], ['hairColor', 'Hair colour', true], ['shirt', 'Shirt', false], ['pants', 'Trousers', false], ['pantsColor', 'Trouser colour', true]] as const;
+---
+<dialog id="creator" class="creator frame" aria-labelledby="creator-title">
+  <form>
+    <h2 id="creator-title" tabindex="-1">Your character</h2>
+    <div class="mirror">
+      <canvas width="32" height="48" aria-hidden="true"></canvas>
+      <button type="button" class="turn">Turn</button>
+    </div>
+    <div class="who-are-you">
+      <label for="visitor-name">Name</label>
+      <input id="visitor-name" maxlength={NAME_LENGTH} autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="name-note" />
+      <p id="name-note">Optional. Kept in this browser only.</p>
+      <button type="button" class="random"><img src="/art/ui-dice.png" width="20" height="20" alt="" />Random</button>
+    </div>
+    <div class="picks">
+      {rows.map(([part, label, coloured]) => (
+        <div class="pick" role="group" aria-label={label}>
+          <button type="button" data-part={part} data-step="-1" aria-label={`Previous ${label.toLowerCase()}`}><img src="/art/ui-left.png" width="24" height="22" alt="" /></button>
+          <p id={`pick-${part}`} aria-live="polite"><b>{label}</b><span>{coloured && <i class="swatch" />}<span class="value"></span></span></p>
+          <button type="button" data-part={part} data-step="1" aria-label={`Next ${label.toLowerCase()}`}><img src="/art/ui-right.png" width="24" height="22" alt="" /></button>
+        </div>
+      ))}
+    </div>
+    <div class="go"><button type="button" class="btn leave">Skip</button><button type="submit" class="btn start">Start</button></div>
+  </form>
+</dialog>

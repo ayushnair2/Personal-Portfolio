@@ -1,0 +1,37 @@
+---
+import '../styles/base.css';
+import { content } from '../content';
+
+interface Props { title?: string; description: string; bodyClass?: string; index?: boolean; /** fetch the fonts before the styles ask for them */ earlyFonts?: boolean }
+const { title, description, bodyClass, index = true, earlyFonts = true } = Astro.props;
+const fullTitle = title ? `${title}, ${content.name}` : content.name;
+/* Absolute links need the site address from src/config.ts. Until it is set, only the picture gets a (relative) link. */
+const canonical = Astro.site && index ? new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site).href : undefined;
+const preview = Astro.site ? new URL('/art/social.png', Astro.site).href : '/art/social.png';
+---
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#3a1a08" />
+    <link rel="icon" type="image/png" href="/art/favicon.png" />
+    <link rel="apple-touch-icon" href="/art/favicon.png" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {!index && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={content.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${content.name}. A pixel-art village square in spring.`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {earlyFonts && ['valley-letters', 'bitter-400', 'bitter-700'].map((font) => <link rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossorigin />)}
+  </head>
+  <body class={bodyClass}><slot /></body>
+</html>

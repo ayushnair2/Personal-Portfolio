@@ -1,0 +1,19 @@
+/* Home */
+.home{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.scene-wrap{position:relative;flex:1;display:flex;align-items:center;min-height:560px}
+.scene{position:absolute;inset:0;overflow:hidden}
+.hello{position:relative;width:min(500px,calc(100vw - 24px));margin:24px 24px 24px 40px;filter:drop-shadow(6px 8px 0 rgba(0,0,0,.3))}
+.hello .in{padding:10px 14px 12px}
+.hello h1{font-size:64px}
+.hello p{margin-top:14px;font-size:18px}
+.ways{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+@media (max-width:820px) and (min-height:501px){
+  .scene-wrap{flex-direction:column;align-items:stretch;min-height:0;background:url(/art/ui-wood.png) 0 0/116px 114px;image-rendering:pixelated}
+  .scene{position:relative;inset:auto;flex:1;min-height:250px;border-top:8px solid var(--dark)}
+  .hello{margin:10px auto;width:min(480px,calc(100vw - 16px));filter:none}.hello .in{padding:0 4px 2px}
+  .hello h1{font-size:48px}.hello p{font-size:17px;line-height:1.45;margin-top:8px}.plain{margin-top:2px}.ways{margin-top:4px}
+  .ways .btn{flex:1 1 auto}
+}
+@media (max-height:700px) and (min-width:821px){.hello{margin-block:10px}.hello .in{padding:0 10px 4px}.hello h1{font-size:48px}.hello p{margin-top:8px;font-size:17px;line-height:1.45}.scene-wrap{min-height:0}}
+@media (max-height:500px){.scene-wrap{min-height:0}.hello{margin:8px;width:min(430px,60vw)}.hello .in{padding:0 4px}.hello h1{font-size:48px}.hello p{font-size:16px;line-height:1.35;margin-top:4px}.plain{margin-top:0}.ways{margin-top:0;flex-wrap:nowrap}.ways .btn{min-height:46px;--px:1.5px;padding:0 6px;white-space:nowrap}}
+.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

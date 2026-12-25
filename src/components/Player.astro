@@ -1,0 +1,9 @@
+---
+/* Empty until the visitor asks for music. See src/music/player.ts. */
+import { howTo, music } from '../music/song';
+---
+<section id="player" class="player" aria-label="Music player" hidden>
+  <div class="player-head"><p>{howTo(music.picked)}</p><button type="button" class="close">Close player</button></div>
+  <div class="slot"></div>
+</section>
+<p id="player-status" class="sr-only" role="status"></p>

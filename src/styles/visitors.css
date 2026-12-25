@@ -1,0 +1,41 @@
+/* The character page */
+.creator{width:min(680px,calc(100vw - 12px));max-width:none;max-height:calc(100vh - 12px);max-height:calc(100svh - 12px);margin:auto;padding:0;background:none;color:inherit;overflow:auto}
+.creator::backdrop{background:rgba(10,14,34,.55)}
+.creator form{display:grid;grid-template-columns:128px 1fr;grid-template-rows:auto auto auto 1fr;gap:12px 26px;padding:2px 10px 4px}
+.creator h2{grid-column:1/-1}
+.creator button:not(.btn),.creator input{font-size:16px}
+.mirror{grid-row:2;display:grid;gap:4px;justify-items:center;align-content:start}.mirror canvas{width:128px;height:192px}
+.turn,.random,.answers>*{text-decoration:none;color:inherit;--px:2px;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;image-rendering:pixelated;background:none;min-height:48px;padding:0 8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.turn:hover,.random:hover,.answers>*:hover,.pick button:hover{filter:brightness(1.08)}
+.who-are-you{grid-row:3;grid-column:1;display:grid;gap:4px}.who-are-you label{font-weight:700}
+.who-are-you input{width:100%;min-height:44px;border:2px solid var(--ink);border-radius:0;background:var(--cream);color:var(--ink2);padding:0 8px;font-family:inherit;font-weight:700}
+.who-are-you p{font-size:14px;line-height:1.35}
+.picks{grid-column:2;grid-row:2/5;display:grid;gap:6px;align-content:start}
+.pick{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;border-bottom:2px solid #c98849;padding-bottom:6px}.pick:last-child{border:0}
+.pick button{border:0;background:none;padding:0;min-width:48px;min-height:48px;display:grid;place-items:center}
+.pick p{text-align:center;line-height:1.3;display:flex;flex-direction:column}.pick p>span{display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.swatch{width:18px;height:18px;border:2px solid var(--ink)}
+.go{grid-column:1/-1;grid-row:5;display:flex;justify-content:flex-end;gap:10px}
+@media (max-width:620px){
+  .creator form{grid-template-columns:128px 1fr;gap:6px 14px;padding:0}.who-are-you{grid-row:2;grid-column:2;align-content:start}
+  .mirror{position:relative}.picks{grid-column:1/-1;grid-row:3;gap:0}.pick{padding:0}.pick p{flex-direction:row;justify-content:space-between;gap:10px}
+  .go{grid-row:4}.go .btn{flex:1}.turn{min-height:44px}
+}
+
+/* The dialogue box: words on the left, the speaker on the right */
+.talk{width:min(860px,calc(100vw - 16px));max-width:none;max-height:calc(100svh - 16px);margin:auto auto 12px;padding:0;border:0;background:none;color:inherit;overflow:auto}
+.talk::backdrop{background:none}
+.talk-in{display:grid;grid-template-columns:1fr auto;gap:18px}
+.words{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:4px 0 2px 8px}
+.words .line{font-size:18px;overflow-wrap:anywhere}
+.answers{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.who{display:grid;justify-items:center;align-content:center;gap:10px;border-left:calc(1*var(--px)) solid #b14e05;padding:0 8px 0 20px}
+.portrait{border:4px solid #b14e05;background:#f0a963}.portrait img,.portrait canvas{width:128px;height:128px}
+@media (max-width:620px),(max-height:500px){.portrait img,.portrait canvas{width:64px;height:64px}.talk-in{gap:10px}.who{padding:0 0 0 10px;align-content:start}}
+@media (max-width:620px){.talk-in{grid-template-columns:1fr}.who{grid-row:1;display:flex;align-items:center;border:0;padding:0;gap:14px}.words{padding:0}.words .line{font-size:17px;line-height:1.45}.answers>*{flex:1 1 auto}}
+
+/* Change character, in the farm menu */
+@media (max-width:820px) and (min-height:501px){.farm-nav{position:relative}.farm-home{align-self:flex-start;margin-left:8px}.farm-nav .change{position:absolute;top:5px;right:4px}.farm{position:relative}.farm-nav .change>*{min-height:46px}}
+@media (max-width:800px) and (max-height:500px){.farm-nav{position:relative;z-index:1}.farm-nav .change{position:absolute;top:calc(100% + 8px);left:6px}}
+/* On short screens the page scrolls, and Skip and Start stay in view */
+@media (max-height:640px){.go{position:sticky;bottom:0;background:#f7b870;padding-top:6px}}

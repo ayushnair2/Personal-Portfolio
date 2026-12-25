@@ -1,0 +1,16 @@
+---
+import { content } from '../content';
+import Copy from './Copy.astro';
+---
+<ul class="jobs">
+  {content.work.map((job) => (
+    <li>
+      <p class="dates">{job.dates}</p>
+      <div>
+        <h3>{job.org}, {job.city}</h3>
+        <p class="role"><Copy text={job.role} /></p>
+        {job.text && <p>{job.text}</p>}
+      </div>
+    </li>
+  ))}
+</ul>

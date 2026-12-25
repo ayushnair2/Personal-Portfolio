@@ -1,0 +1,23 @@
+---
+import '../styles/home.css';
+import Copy from '../components/Copy.astro';
+import Credit from '../components/Credit.astro';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import { content } from '../content';
+import Page from '../layouts/Page.astro';
+---
+<Page description={content.intro}>
+  <div class="home">
+    <main class="scene-wrap">
+      <div class="scene"><canvas aria-hidden="true"></canvas><noscript><img class="still" src="/art/square.png" alt="" /></noscript></div>
+      <div class="hello frame"><div class="in">
+        <h1>{content.name}</h1>
+        <p><Copy text={content.intro} /></p>
+        <ul class="plain"><ProfileLinks /></ul>
+        <div class="ways"><a class="btn" href="/quick">Quick view</a><a class="btn" href="/farm">Walk the farm</a></div>
+      </div></div>
+    </main>
+    <Credit />
+  </div>
+  <script>import '../home/main';</script>
+</Page>

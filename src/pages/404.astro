@@ -1,0 +1,14 @@
+---
+import '../styles/board.css';
+import Credit from '../components/Credit.astro';
+import Page from '../layouts/Page.astro';
+---
+<Page title="Page not found" description="There is nothing at this address." index={false} bodyClass="quick lost">
+  <main class="board">
+    <div class="note c12 stub">
+      <div class="me"></div>
+      <div><h1>Page not found</h1><p>There is nothing at this address.</p><ul class="plain"><li><a href="/">Home</a></li><li><a href="/quick">Quick view</a></li><li><a href="/farm">Walk the farm</a></li></ul></div>
+    </div>
+  </main>
+  <Credit />
+</Page>

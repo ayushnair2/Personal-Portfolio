@@ -1,0 +1,6 @@
+---
+/* A link to another site, or to the resume. Opens in a new tab and says so. */
+interface Props { href: string; label: string; class?: string; name?: string }
+const { href, label, class: extra, name } = Astro.props;
+---
+<a class={extra} href={href} target="_blank" rel="noopener">{label}<span class="sr-only">{name && `, ${name}`} (opens in a new tab)</span></a>

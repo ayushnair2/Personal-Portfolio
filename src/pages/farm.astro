@@ -1,0 +1,67 @@
+---
+import '../styles/facts.css';
+import '../styles/farm.css';
+import '../styles/panel.css';
+import '../styles/player.css';
+import '../styles/visitors.css';
+import Certification from '../components/Certification.astro';
+import Creator from '../components/Creator.astro';
+import Credit from '../components/Credit.astro';
+import Education from '../components/Education.astro';
+import Interests from '../components/Interests.astro';
+import Jobs from '../components/Jobs.astro';
+import OutLink from '../components/OutLink.astro';
+import Panel from '../components/Panel.astro';
+import Player from '../components/Player.astro';
+import ProjectBody from '../components/ProjectBody.astro';
+import Stand from '../components/Stand.astro';
+import { content, placeIds, places } from '../content';
+import Page from '../layouts/Page.astro';
+
+const { github, linkedin } = content.links;
+---
+<Page title="Walk the farm" earlyFonts={false} description={`Walk through a small pixel-art village to see projects, work, education and interests of ${content.name}.`}>
+  <div class="farm">
+    <nav class="farm-nav" aria-label="Village places">
+      <a class="farm-home" href="/">{content.name}</a>
+      <ul>
+        {placeIds.map((id) => <li><button type="button" aria-haspopup="dialog" data-place={id}>{places[id].name}</button></li>)}
+        <li><a href="/quick">Quick view</a></li>
+        <li class="change"><button type="button" aria-haspopup="dialog" id="change">Change character</button></li>
+      </ul>
+    </nav>
+    <main class="stage-wrap">
+      <h1 class="sr-only">Walk the farm</h1>
+      <div id="stage" class="stage" tabindex="0" role="application" aria-label="Village map. Use the arrow keys or WASD to walk, and Enter or E to open a place or talk to someone. The village menu opens the same places without walking."><canvas aria-hidden="true"></canvas></div>
+      <div class="hint" id="hint">
+        <p class="for-touch">Tap the ground to walk. Tap a place to go in.</p>
+        <p class="for-keys">Arrow keys or WASD to walk. Enter or E to open a place. You can also click where you want to go.</p>
+        <button type="button" id="hint-close">Got it</button>
+      </div>
+      <div class="prompt-wrap" aria-live="polite"><button type="button" class="prompt" id="prompt" hidden></button></div>
+      <Player />
+      <p class="notice" id="load-failed" role="status" hidden>The map did not load. <a href="/quick">Quick view</a> has the same content.</p>
+      <noscript><style>.hint{'{'}display:none{'}'}</style><p class="notice">Walking the farm needs JavaScript. <a href="/quick">Quick view</a> has the same content.</p></noscript>
+    </main>
+    <Credit />
+  </div>
+
+  <Creator />
+  <dialog id="talk" class="talk" aria-labelledby="talk-name" aria-describedby="talk-line">
+    <div class="talk-in frame">
+      <div class="words"><p class="line" id="talk-line"></p><div class="answers"></div></div>
+      <div class="who"><div class="portrait"><img alt="" width="64" height="64" hidden /><canvas width="16" height="16" aria-hidden="true" hidden></canvas></div><h2 id="talk-name" tabindex="-1"></h2></div>
+    </div>
+  </dialog>
+
+  <Panel id="market">{content.projects.map((project) => <article class="project" id={`stall-${project.id}`}><Stand id={project.id} lazy /><ProjectBody project={project} /></article>)}</Panel>
+  <Panel id="workshop" scrolls><Jobs /></Panel>
+  <Panel id="post"><div class="lead"><OutLink href={github.url} label={github.label} /><OutLink href={linkedin.url} label={linkedin.label} /></div></Panel>
+  <Panel id="cabin" scrolls><Interests /></Panel>
+  <Panel id="library" scrolls={!content.resume}>
+    {content.resume && <div class="lead"><OutLink href={content.resume} label="Resume" /></div>}
+    <div class="study"><Education /></div>
+    <div class="study"><Certification /></div>
+  </Panel>
+  <script>import '../farm/main';</script>
+</Page>

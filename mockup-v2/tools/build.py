@@ -1,0 +1,115 @@
+"""Packs only the art the mockup uses into mockup-v2/art/. Run: python3 mockup-v2/tools/build.py"""
+import json, os, sys
+from PIL import Image, ImageDraw
+sys.path.insert(0, os.path.dirname(__file__))
+from game import CONFIG, ROOT, sheet, sprite, tile
+import farmer, ui, village as v
+
+OUT = os.path.join(ROOT, 'mockup-v2', 'art'); CELL = 4
+os.makedirs(OUT, exist_ok=True)
+def save(im, name): im.save(os.path.join(OUT, name), optimize=True)
+
+# ---- ground tiles that are really used ----
+used = sorted({k for layer in v.layers for row in layer for k in row if k}); at = {k: i + 1 for i, k in enumerate(used)}
+COLS = 16
+tiles = Image.new('RGBA', (COLS * 16, -(-len(used) // COLS) * 16))
+for k, i in at.items(): tiles.paste(tile(k), ((i - 1) % COLS * 16, (i - 1) // COLS * 16))
+save(tiles, 'tiles.png')
+
+# ---- sprites ----
+pics, solids = {}, {}
+for name in {t['name'] for t in v.things}: pics[name], solids[name] = sprite(CONFIG['sprites'][name])
+objects = sheet('Maps/springobjects')
+def item(n): return objects.crop((n % 24 * 16, n // 24 * 16, n % 24 * 16 + 16, n // 24 * 16 + 16))
+for key, ids in CONFIG['standItems'].items():
+    if key == 'comment': continue
+    im = pics['stand'].copy()
+    for i, n in enumerate(ids): im.alpha_composite(item(n), (2 + i % 3 * 14, 7 + i // 3 * 15))
+    pics['stand-' + key] = im
+for t in v.things:
+    if t.get('items'): t['name'] = 'stand-' + t['items']; solids[t['name']] = solids['stand']
+for key in v.STANDS: save(pics['stand-' + key], f'stand-{key}.png')
+pics.pop('stand')
+crops = sheet(CONFIG['crops']['sheet'])
+for i, n in enumerate(CONFIG['crops']['cells']): pics[f'crop{i}'] = crops.crop((n % 16 * 16, n // 16 * 32, n % 16 * 16 + 16, n // 16 * 32 + 32)); solids[f'crop{i}'] = []
+soil = sheet('TerrainFeatures/hoeDirt')
+def soil_tile(up, down, left, right):
+    col = {(0, 1): 1, (1, 1): 2, (1, 0): 3, (0, 0): 0}[(left, right)]; row = {(0, 1): 0, (1, 1): 1, (1, 0): 2, (0, 0): 3}[(up, down)]
+    return soil.crop((col * 16, row * 16, col * 16 + 16, row * 16 + 16))
+field = Image.new('RGBA', (v.fw * 16, v.fh * 16))
+for y in range(v.fh):
+    for x in range(v.fw): field.paste(soil_tile(int(y > 0), int(y < v.fh - 1), int(x > 0), int(x < v.fw - 1)), (x * 16, y * 16))
+pics['field'] = field
+shade = CONFIG['sprites']['shade']; ends = sheet(shade['sheet']).crop((shade['rect'][0], shade['rect'][1], shade['rect'][0] + 48, shade['rect'][1] + 16))
+for name, n in shade['wide'].items(): # one tile at each end and the middle repeated
+    im = Image.new('RGBA', (n * 16, 16))
+    for i in range(n): c = 0 if i == 0 else 32 if i == n - 1 else 16; im.paste(ends.crop((c, 0, c + 16, 16)), (i * 16, 0))
+    pics['shade-' + name] = im
+animals = {}
+for name, a in CONFIG['animals'].items():
+    if name == 'comment': continue
+    w, h = a['size']; rows = list(a['rows'].items()); sh = sheet(a['sheet']); im = Image.new('RGBA', (w * a['frames'], h * len(rows)))
+    for j, (_, r) in enumerate(rows): im.paste(sh.crop((0, r * h, w * a['frames'], r * h + h)), (0, j * h))
+    pics[name] = im; animals[name] = dict(w=w, h=h, frames=a['frames'], ms=a['frameMs'], rows={d: j for j, (d, _) in enumerate(rows)})
+for y in range(v.fh):
+    for x in range(v.fw):
+        if (x, y) not in ((3, 1), (6, 2)): v.put(f'crop{y % 4}', v.fx + x, v.fy + y + 1)
+
+for k, n in v.LABELS.items(): pics['label-' + k] = ui.label(n)
+boxes, x, y, h = {}, 0, 0, 0; WIDTH = 512
+for name, im in sorted(pics.items(), key=lambda p: (-p[1].height, p[0])):
+    if x + im.width > WIDTH: x, y, h = 0, y + h, 0
+    boxes[name] = [x, y, im.width, im.height]; x += im.width; h = max(h, im.height)
+atlas = Image.new('RGBA', (WIDTH, y + h))
+for name, (bx, by, _, _) in boxes.items(): atlas.paste(pics[name], (bx, by))
+save(atlas, 'sprites.png')
+
+# ---- where you cannot walk, in cells of 4 art pixels ----
+GW, GH = v.W * 16 // CELL, v.H * 16 // CELL
+solid = bytearray(GW * GH)
+def block(x, y, w, h):
+    for b in range(max(0, int(y // CELL)), min(GH, -int(-(y + h) // CELL))):
+        for a in range(max(0, int(x // CELL)), min(GW, -int(-(x + w) // CELL))): solid[b * GW + a] = 1
+for cx, cy in v.solid_cells: block(cx * 16, cy * 16, 16, 16)
+block(0, 0, v.W * 16, 40); block(0, 0, 22, v.H * 16); block(v.W * 16 - 22, 0, 22, v.H * 16); block(0, v.H * 16 - 40, v.W * 16, 40)
+block(v.fx * 16 + 3, v.fy * 16 + 3, v.fw * 16 - 6, v.fh * 16 - 6)
+placed = []
+for t in v.things:
+    w, hh = boxes[t['name']][2:]; top = t['y'] - hh
+    for a, b, c, d in solids[t['name']]: block(t['x'] + a, top + b, c, d)
+    placed.append([t['name'], t['x'], top])
+def runs(data):
+    out, last, n = [], 0, 0
+    for b in data:
+        if b == last: n += 1
+        else: out.append(n); last, n = b, 1
+    return out + [n]
+
+stalls = [dict(key=k, x=(x + 1.5) * 16, y=(y + 0.7) * 16) for k, (x, y) in v.STANDS.items()]
+data = dict(w=v.W * 16, h=v.H * 16, cols=v.W, rows=v.H, tileCols=COLS, layers=[[at[k] if k else 0 for row in l for k in row] for l in v.layers],
+            boxes=boxes, things=placed, field=[v.fx * 16, v.fy * 16], flats=v.flats, cell=CELL, gw=GW, gh=GH, solid=runs(solid), water=[list(c) for c in sorted(v.water_cells)], wet=[list(c) for c in sorted(v.wet_cells)],
+            doors={k: [round(d[0] * 16), round(d[1] * 16)] for k, d in v.DOORS.items() if d}, stalls=stalls, labels=v.LABEL_AT, hits=v.HITS, spawn=[round(n * 16) for n in v.SPAWN],
+            animals=animals, farmer=farmer.build(OUT), scale=CONFIG['scale'])
+ui.build(OUT)
+open(os.path.join(OUT, 'village.js'), 'w').write('window.VILLAGE = ' + json.dumps(data, separators=(',', ':')) + ';\n')
+
+water = sheet('LooseSprites/Cursors').crop((0, 2064, 640, 2256)).resize((160, 48), Image.NEAREST)
+save(water, 'water.png')
+if '--preview' in sys.argv:
+    im = Image.new('RGBA', (v.W * 16, v.H * 16))
+    for l in v.layers:
+        for y, row in enumerate(l):
+            for x, k in enumerate(row):
+                if k: im.alpha_composite(tile(k), (x * 16, y * 16))
+    im.alpha_composite(field, (v.fx * 16, v.fy * 16))
+    for name, x, y in v.flats: im.alpha_composite(pics[name], (x, y))
+    for name, x, top in sorted(placed, key=lambda p: p[2] + boxes[p[0]][3]):
+        p = pics[name]; sx, sy = max(0, -x), max(0, -top)
+        if sx < p.width and sy < p.height and x < im.width and top < im.height: im.alpha_composite(p.crop((sx, sy, p.width, p.height)), (max(0, x), max(0, top)))
+    if '--solid' in sys.argv:
+        o = Image.new('RGBA', im.size); d = ImageDraw.Draw(o)
+        for i, b in enumerate(solid):
+            if b: d.rectangle([i % GW * 4, i // GW * 4, i % GW * 4 + 3, i // GW * 4 + 3], fill=(255, 0, 0, 90))
+        im.alpha_composite(o)
+    im.convert('RGB').save(sys.argv[-1])
+print(len(used), 'tiles', tiles.size, 'sprites', atlas.size, {f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT))})

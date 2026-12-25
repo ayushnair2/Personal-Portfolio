@@ -1,0 +1,8 @@
+---
+/* Resume, GitHub and LinkedIn as list items. The resume shows only when the content file names one. */
+import { content } from '../content';
+import OutLink from './OutLink.astro';
+
+const links = [...(content.resume ? [{ label: 'Resume', url: content.resume }] : []), content.links.github, content.links.linkedin];
+---
+{links.map((l) => <li><OutLink href={l.url} label={l.label} /></li>)}

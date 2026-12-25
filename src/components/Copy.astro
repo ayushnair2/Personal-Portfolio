@@ -1,0 +1,5 @@
+---
+/* Text that keeps hyphenated words and a few word pairs whole at line ends. */
+const parts = (Astro.props as { text: string }).text.split(/(\S+-\S+|Sun Life|January 2027)/);
+---
+{parts.map((part, i) => (i % 2 ? <span class="nb">{part}</span> : part))}

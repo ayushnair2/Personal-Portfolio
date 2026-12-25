@@ -1,0 +1,48 @@
+---
+import '../styles/board.css';
+import '../styles/facts.css';
+import '../styles/player.css';
+import Certification from '../components/Certification.astro';
+import Copy from '../components/Copy.astro';
+import Credit from '../components/Credit.astro';
+import Education from '../components/Education.astro';
+import Interests from '../components/Interests.astro';
+import Jobs from '../components/Jobs.astro';
+import OutLink from '../components/OutLink.astro';
+import Player from '../components/Player.astro';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import ProjectBody from '../components/ProjectBody.astro';
+import Stand from '../components/Stand.astro';
+import { content } from '../content';
+import Page from '../layouts/Page.astro';
+import { music } from '../music/song';
+---
+<Page title="Quick view" description={`Projects, work, education and interests of ${content.name}, on one page.`} bodyClass="quick">
+  <nav class="quick-nav" aria-label="Other views"><a href="/">Home</a><a href="/farm">Walk the farm</a></nav>
+  <main class="board">
+    <section aria-labelledby="q-name">
+      <div class="note c8"><h1 id="q-name">{content.name}</h1><p><Copy text={content.intro} /></p><ul class="plain"><ProfileLinks /></ul></div>
+      <div class="note c4 stub"><div class="me"></div><div><p>The same content, on foot.</p><a href="/farm">Walk the farm</a></div></div>
+    </section>
+    <section aria-labelledby="q-projects">
+      <h2 class="sign" id="q-projects">Projects</h2>
+      {content.projects.map((project) => <article class="note c6 with-art"><div><ProjectBody project={project} /></div><Stand id={project.id} /></article>)}
+    </section>
+    <section aria-labelledby="q-work"><h2 class="sign" id="q-work">Work</h2><div class="note c12"><Jobs /></div></section>
+    <section aria-labelledby="q-education">
+      <h2 class="sign" id="q-education">Education</h2>
+      <div class="note c7 study"><Education /></div><div class="note c5 study"><Certification /></div>
+    </section>
+    <section aria-labelledby="q-interests"><h2 class="sign" id="q-interests">Interests</h2><div class="note c12">
+      <Interests />
+      <div class="music">
+        <p class="line">{music.line}</p>
+        <button type="button" class="listen" hidden>Listen</button>
+        <noscript><OutLink class="listen" href={music.url} label="Listen on Spotify" /></noscript>
+        <Player />
+      </div>
+    </div></section>
+  </main>
+  <Credit />
+  <script>import '../quick/main';</script>
+</Page>
