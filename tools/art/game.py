@@ -6,7 +6,7 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ART = os.path.join(ROOT, 'art-source')
 CONFIG = json.load(open(os.path.join(os.path.dirname(__file__), 'art.config.json')))
-SHEETS = {'o': 'spring_outdoorsTileSheet', 't': 'spring_town', 'p': 'spring_outdoorsTileSheet2', 's': 'spring_Shadows'}
+SHEETS = {'o': 'spring_outdoorsTileSheet', 't': 'spring_town', 'p': 'spring_outdoorsTileSheet2', 's': 'spring_Shadows', 'i': 'townInterior', 'j': 'townInterior_2'}
 KEYS = {v: k for k, v in SHEETS.items()}
 
 @lru_cache(None)
@@ -42,7 +42,7 @@ def sprite(spec):
     if 'map' in spec:
         m = game_map(spec['map']); x0, y0, x1, y1 = spec['cells']; drop = set(spec.get('without', '').split())
         im = Image.new('RGBA', ((x1 - x0) * 16, (y1 - y0) * 16)); solid = []
-        for name in ('Buildings', 'Buildings2', 'Front', 'AlwaysFront'):
+        for name in spec.get('layers') or ('Buildings', 'Buildings2', 'Front', 'Front2', 'Front3', 'AlwaysFront'):
             for y in range(y0, y1):
                 for x in range(x0, x1):
                     k = m.layers[name][y][x] if name in m.layers else None

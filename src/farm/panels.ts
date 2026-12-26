@@ -1,5 +1,6 @@
 /* The five place panels. The browser keeps the page behind an open one out of reach. */
-import type { PlaceId, ProjectId } from '../content';
+import type { PlaceId } from '../content';
+import type { Part } from '../village/data';
 
 const opener = new WeakMap<HTMLDialogElement, HTMLElement>();
 const get = (id: string) => document.getElementById(id)!;
@@ -8,10 +9,10 @@ export const dialogOpen = () => document.querySelector('dialog[open]') !== null;
 /** Shows a dialog, moves focus into it, and gives focus back when it closes. */
 export function show(dialog: HTMLDialogElement, from: HTMLElement, focus: HTMLElement) { opener.set(dialog, from); dialog.showModal(); focus.focus({ preventScroll: true }); }
 
-export function openPanel(id: PlaceId, from: HTMLElement, stall?: ProjectId) {
+export function openPanel(id: PlaceId, from: HTMLElement, part?: Part) {
   const panel = get(`panel-${id}`) as HTMLDialogElement;
   show(panel, from, panel.querySelector('h2')!); panel.querySelector('.panel-body')!.scrollTop = 0;
-  if (stall && stall !== 'trade') get(`stall-${stall}`).scrollIntoView();
+  if (part) document.getElementById(`part-${part}`)?.scrollIntoView({ block: 'start' });
 }
 
 export function setUpDialogs(closed: () => void) {

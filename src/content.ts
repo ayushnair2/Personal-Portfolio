@@ -1,5 +1,6 @@
 /**
- * Every fact on the site lives here. Home, Quick view and the farm panels all read this file.
+ * Every fact on the site lives here. Home, Quick view, the project pages and the farm panels all read this file.
+ * What the villagers say is in people.json, and each project's story is in its page under src/pages/projects/.
  */
 export type ProjectId = 'trade' | 'gridiron' | 'teachly' | 'minewatch';
 export type PlaceId = 'market' | 'workshop' | 'post' | 'cabin' | 'library';
@@ -14,7 +15,11 @@ export interface Project {
   repo?: string;
   /** Working live demo. Leave it out to show no link. */
   demo?: string;
+  /** true when it has a page of its own in src/pages/projects/. */
+  page?: boolean;
 }
+export type PageId = Exclude<ProjectId, 'minewatch'>;
+export interface SkillGroup { name: string; /** each skill, and the project pages that prove it */ skills: { name: string; proof: PageId[] }[] }
 export interface Job { org: string; city: string; role: string; dates: string; text?: string }
 
 interface Content {
@@ -28,6 +33,12 @@ interface Content {
   education: { school: string; degree: string; dates: string };
   certification: string;
   interests: string[];
+  race: { name: string; date: string };
+  /** What is happening now. Change the date with the text. */
+  now: { date: string; text: string };
+  skills: SkillGroup[];
+  /** From the resume, with no public project to show for them. */
+  alsoUsed: string[];
   /** A song to recommend. Fill in all three, or leave all three empty to offer the soundtrack. */
   pick: { title: string; artist: string; /** from Spotify: Share, then Copy Song Link */ link: string };
   soundtrack: Link;
@@ -47,6 +58,7 @@ export const content: Content = {
       name: 'Trade Superstars',
       text: 'A pixel-art trading game where athletes are the stocks. It teaches investing through simulated trades, with short tips after a purchase.',
       stack: ['React', 'FastAPI', 'PostgreSQL', 'Redis'],
+      page: true,
       repo: 'https://github.com/ayushnair2/Trade-Superstars',
     },
     {
@@ -54,6 +66,7 @@ export const content: Content = {
       name: 'Gridiron Warehouse',
       text: 'An NFL data pipeline and dashboard. It loads play-by-play and roster data into Snowflake, models it with dbt and shows it in Streamlit.',
       stack: ['Python', 'Snowflake', 'dbt', 'Streamlit'],
+      page: true,
       repo: 'https://github.com/ayushnair2/Gridiron-Warehouse',
     },
     {
@@ -61,6 +74,7 @@ export const content: Content = {
       name: 'Teachly',
       text: 'An AI coding tutor that asks guiding questions instead of giving answers. Built with teammates at Hack the 6ix.',
       stack: ['Next.js', 'React', 'FastAPI', 'Pyodide'],
+      page: true,
       repo: 'https://github.com/ayushnair2/Teachly',
     },
     {
@@ -78,6 +92,15 @@ export const content: Content = {
   education: { school: 'University of Waterloo', degree: 'Bachelor of Mathematics (Honours)', dates: 'September 2024 to April 2029' },
   certification: 'AWS Certified Solutions Architect, Associate',
   interests: ['Marathon running', 'Sports analytics', 'Statistics'],
+  race: { name: 'Toronto Waterfront Marathon', date: 'October 18, 2026' },
+  now: { date: 'December 2026', text: 'Starting at Super.com in January 2027. Building Trade Superstars and Gridiron Warehouse.' },
+  skills: [
+    { name: 'Languages', skills: [{ name: 'Python', proof: ['gridiron', 'trade', 'teachly'] }, { name: 'TypeScript', proof: ['teachly', 'trade'] }, { name: 'SQL', proof: ['gridiron'] }] },
+    { name: 'Web', skills: [{ name: 'React', proof: ['trade', 'teachly'] }, { name: 'Next.js', proof: ['teachly'] }, { name: 'FastAPI', proof: ['trade', 'teachly'] }, { name: 'Streamlit', proof: ['gridiron'] }] },
+    { name: 'Data', skills: [{ name: 'PostgreSQL', proof: ['trade'] }, { name: 'Redis', proof: ['trade'] }, { name: 'Snowflake', proof: ['gridiron'] }, { name: 'dbt', proof: ['gridiron'] }, { name: 'Airflow', proof: ['gridiron'] }] },
+    { name: 'Tools', skills: [{ name: 'Docker', proof: ['gridiron', 'teachly'] }, { name: 'Git', proof: ['trade', 'gridiron', 'teachly'] }] },
+  ],
+  alsoUsed: ['Java', 'C++', 'MySQL', 'Node.js', 'Kubernetes', 'OpenShift', 'Rancher', 'Jenkins', 'AWS Lambda, S3 and Bedrock'],
   pick: { title: '', artist: '', link: '' },
   /** Offered when there is no pick. Checked on Spotify: by ConcernedApe, 2016, 70 songs. */
   soundtrack: { label: 'Stardew Valley (Original Game Soundtrack)', url: 'https://open.spotify.com/album/0swXkrnGm7RP1BIHiqV8Jk' },
@@ -89,13 +112,9 @@ export const places: Record<PlaceId, { name: string; about: string }> = {
   workshop: { name: 'Workshop', about: 'Work experience' },
   post: { name: 'Post office', about: 'GitHub and LinkedIn' },
   cabin: { name: 'Cabin', about: 'Interests' },
-  library: { name: 'Library', about: content.resume ? 'Resume' : 'Education' },
+  library: { name: 'Library', about: content.resume ? 'Resume, education and skills' : 'Education and skills' },
 };
 export const placeIds = Object.keys(places) as PlaceId[];
 
-/** What the villagers say. */
-export const lines = {
-  greeting: (name: string) => `${name ? `Hey ${name}, welcome!` : 'Hey, welcome!'} Projects are at the market and work experience is at the workshop. Sam has some music for you.`,
-  pick: (song: string, artist: string) => `Ayush's pick right now is ${song} by ${artist}. Want to hear it?`,
-  noPick: 'Want to hear some classic valley music?',
-};
+/** The address of a project's own page, from the name of its repo. */
+export const projectPath = (project: Project) => `/projects/${project.name.toLowerCase().replaceAll(' ', '-')}`;

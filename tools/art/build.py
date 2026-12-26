@@ -3,7 +3,7 @@ import json, os, sys
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
 from game import CONFIG, ROOT, sheet, sprite, tile
-import farmer, ui, village as v
+import farmer, rooms, ui, village as v
 
 OUT = os.path.join(ROOT, 'public', 'art'); CELL = 4
 os.makedirs(OUT, exist_ok=True)
@@ -55,13 +55,32 @@ for y in range(v.fh):
     for x in range(v.fw):
         if (x, y) not in ((3, 1), (6, 2)): v.put(f'crop{y % 4}', v.fx + x, v.fy + y + 1)
 
-# ---- Sam, his music bubble and his portrait ----
-S = CONFIG['villagers']['sam']; w, h = S['size']; sam = sheet(S['sheet']); kept = [S['still']] + sorted(set(S['guitar']))
-strip = Image.new('RGBA', (w * len(kept), h))
-for i, n in enumerate(kept): strip.paste(sam.crop((n % 4 * w, n // 4 * h, n % 4 * w + w, n // 4 * h + h)), (i * w, 0))
-pics['sam'] = strip
-N = CONFIG['villagers']['note']; pics['note'] = sheet(N['sheet']).crop((0, N['row'] * 16, 64, N['row'] * 16 + 16))
-for mood, n in S['portraits'].items(): save(sheet('Portraits/Sam').crop((n % 2 * 64, n // 2 * 64, n % 2 * 64 + 64, n // 2 * 64 + 64)), f'sam-{mood}.png')
+# ---- people, and the small things ----
+os.makedirs(os.path.join(OUT, 'people'), exist_ok=True)
+for who, c in CONFIG['villagers'].items():
+    if who == 'comment': continue
+    sh, strip = sheet('Characters/' + who.capitalize()), Image.new('RGBA', (16 * len(c['frames']), 32))
+    for i, n in enumerate(c['frames']): strip.paste(sh.crop((n % 4 * 16, n // 4 * 32, n % 4 * 16 + 16, n // 4 * 32 + 32)), (i * 16, 0))
+    n = c['portrait']; save(strip, f'people/{who}.png'); save(sheet('Portraits/' + who.capitalize()).crop((n % 2 * 64, n // 2 * 64, n % 2 * 64 + 64, n // 2 * 64 + 64)), f'people/{who}-face.png')
+for name, c in CONFIG['extras'].items():
+    if name != 'comment': pics[name] = item(c['object']) if 'object' in c else sprite(c)[0]
+# ---- buildings with their lights on ----
+lights = []
+for name, c in CONFIG['lit'].items():
+    if name == 'comment': continue
+    im = pics[name].copy(); put = im.load(); at_ = [(t['x'], t['y'] - im.height) for t in v.things if t['name'] == name]
+    if 'swap' in c:
+        for y in range(16):
+            for x in range(16): put[x, y] = tile(c['swap'][1]).getpixel((x, y))
+        lights += [[x + 8, y + 9, 60] for x, y in at_]
+    for kind in ('bright', 'dark'):
+        for x0, y0, w, h in c.get(kind, []):
+            for y in range(y0, y0 + h):
+                for x in range(x0, x0 + w):
+                    r, g, b, a = put[x, y]
+                    if a and ((b > 120 and b >= r) if kind == 'bright' else r + g + b < 130): put[x, y] = (255, 226, 128, 255) if y - y0 < h * 0.6 else (250, 200, 96, 255)
+            lights += [[x + x0 + w // 2, y + y0 + h // 2, 16 + max(w, h)] for x, y in at_]
+    pics[name + '-lit'] = im
 save(sheet('LooseSprites/daybg').resize((32, 48), Image.NEAREST), 'mirror.png') # the backdrop of the game's own character page, back to one pixel per art pixel
 for k, n in v.LABELS.items(): pics['label-' + k] = ui.label(n)
 boxes, x, y, h = {}, 0, 0, 0; WIDTH = 512
@@ -81,7 +100,6 @@ def block(x, y, w, h):
 for cx, cy in v.solid_cells: block(cx * 16, cy * 16, 16, 16)
 block(0, 0, v.W * 16, 40); block(0, 0, 22, v.H * 16); block(v.W * 16 - 22, 0, 22, v.H * 16); block(0, v.H * 16 - 40, v.W * 16, 40)
 block(v.fx * 16 + 3, v.fy * 16 + 3, v.fw * 16 - 6, v.fh * 16 - 6)
-for px, py in v.PEOPLE.values(): block(px * 16 - 6, py * 16 - 7, 12, 8)
 placed = []
 for t in v.things:
     w, hh = boxes[t['name']][2:]; top = t['y'] - hh
@@ -98,8 +116,14 @@ stalls = [dict(key=k, x=(x + 1.5) * 16, y=(y + 0.7) * 16) for k, (x, y) in v.STA
 data = dict(w=v.W * 16, h=v.H * 16, cols=v.W, rows=v.H, tileCols=COLS, layers=[[at[k] if k else 0 for row in l for k in row] for l in v.layers],
             boxes=boxes, things=placed, field=[v.fx * 16, v.fy * 16], flats=v.flats, cell=CELL, gw=GW, gh=GH, solid=runs(solid), water=[list(c) for c in sorted(v.water_cells)], wet=[list(c) for c in sorted(v.wet_cells)],
             doors={k: [round(d[0] * 16), round(d[1] * 16)] for k, d in v.DOORS.items() if d}, stalls=stalls, labels=v.LABEL_AT, hits=v.HITS, spawn=[round(n * 16) for n in v.SPAWN],
-            animals=animals, people={k: [round(a * 16), round(b * 16)] for k, (a, b) in v.PEOPLE.items()}, sam=dict(w=S['size'][0], h=S['size'][1], ms=S['frameMs'], guitar=[kept.index(n) for n in S['guitar']]), farmer=farmer.build(OUT), scale=CONFIG['scale'])
+            animals=animals, spots={k: [round(a * 16), round(b * 16)] for k, (a, b) in v.SPOTS.items()}, lights=lights, farmer=farmer.build(OUT), scale=CONFIG['scale'])
 ui.build(OUT)
+me = Image.open(os.path.join(OUT, 'farmer.png')); strip = Image.new('RGBA', (64, 32))
+for i in range(4): strip.paste(me.crop((0, i * 32, 16, i * 32 + 32)), (i * 16, 0))
+save(strip, 'people/ayush.png')
+plans = {}
+for name, (im, plan) in rooms.build(CELL, runs, {'stand-' + k: (pics['stand-' + k], solids['stand-' + k]) for k in v.STANDS}).items(): save(im, f'room-{name}.png'); plans[name] = plan
+json.dump(plans, open(os.path.join(OUT, 'rooms.json'), 'w'), separators=(',', ':'))
 json.dump(farmer.wardrobe(OUT), open(os.path.join(ROOT, 'src', 'village', 'wardrobe.json'), 'w'), separators=(',', ':'))
 json.dump(data, open(os.path.join(OUT, 'village.json'), 'w'), separators=(',', ':'))
 

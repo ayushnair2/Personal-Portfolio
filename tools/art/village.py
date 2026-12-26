@@ -47,7 +47,9 @@ put('bench', 42.2, 23); put('pots', 21.8, 14.6); put('well', 13.4, 24.4); put('c
 put('bench', 15.4, 18.4); put('scarecrow', 12.2, 38.6)
 flat('shade-cabin', 4.5, 30); flat('shade-well', 13.4, 24.4); flat('shade-coop', 12.4, 35.4)
 
-DOORS = {'market': None, 'workshop': (46.5, 17.7), 'post': (48.5, 39.8), 'cabin': (7.1, 30.9), 'library': (7.5, 16.8)}
+put('race', 35.5, 28.2)
+
+DOORS = {'market': (31, 15.7), 'workshop': (46.5, 17.7), 'post': (48.5, 39.8), 'cabin': (7.1, 30.9), 'library': (7.5, 16.8)}
 
 # crops in a ploughed field, and a fenced meadow for the cows below it
 FIELD = (3, 34, 9, 4)
@@ -270,9 +272,9 @@ for y in range(8, H - 2):
 SPAWN = (30.5, 19.4)
 
 # name scrolls over each place, and the area that answers a click, in art pixels
-LABELS = {'market': 'Market', 'workshop': 'Workshop', 'post': 'Post office', 'cabin': 'Cabin', 'library': 'Library'}
-LABEL_AT = {'market': [480, 84], 'workshop': [729, 142], 'post': [784, 462], 'cabin': [112, 388], 'library': [152, 130]}
+LABELS = {'market': 'Market', 'workshop': 'Workshop', 'post': 'Post office', 'cabin': 'Cabin', 'library': 'Library', 'race': 'Race board'}
+LABEL_AT = {'market': [480, 84], 'workshop': [729, 142], 'post': [784, 462], 'cabin': [112, 388], 'library': [152, 130], 'race': [592, 408]}
 HITS = {'market': [400, 80, 160, 160], 'workshop': [688, 144, 80, 128], 'post': [720, 460, 128, 164], 'cabin': [72, 384, 80, 96], 'library': [80, 130, 144, 126]}
 
-# people: the middle of their feet, in tiles. "me" is the site's owner, near the start. Sam plays by the plaza's south steps.
-PEOPLE = {'me': (28, 17.3), 'sam': (26.3, 23.6)}
+# where each small thing is, in tiles. fish: where to stand, and where the bobber lands
+SPOTS = {'race': (39, 28.8), 'cat': (54.6, 37.6), 'letter': (35.8, 11.4), 'fish': (31.4, 41.7), 'bobber': (31.4, 38.6)}

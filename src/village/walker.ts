@@ -9,7 +9,7 @@ export class Walker {
   path: Point[] = [];
   /** what they look like, laid out like farmer.png. Without one they look like the site's owner. */
   sheet?: CanvasImageSource;
-  constructor(public x: number, public y: number, private ground: Ground, private speed: number) {}
+  constructor(public x: number, public y: number, public ground: Ground, private speed: number) {}
 
   get at(): Point { return [this.x, this.y]; }
   halt() { this.path = []; this.moving = false; }

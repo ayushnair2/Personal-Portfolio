@@ -90,10 +90,64 @@ One 16 x 32 frame, built from layers in this order: body, trousers, shirt, hair,
 - **Colours:** 12 for hair and 10 for trousers. The game lets players mix any colour, so these are my own list.
 - **Preview backdrop:** `mirror.png`, cut from LooseSprites/daybg.
 
-## Sam
-- **Playing guitar:** Characters/Sam, frames 20 to 23, in the order the game itself uses (its `sam_guitar` animation), 100 ms a frame. Frame 0 is packed as his still pose.
-- **Portraits:** Portraits/Sam, 0 (calm, when he offers the soundtrack) and 1 (happy, when he offers a picked song).
-- **Music bubble:** TileSheets/emotes, row 14, 4 frames.
+## People
+Frames are 16 x 32, counted left to right. They ship as `public/art/people/<name>.png`, with a 64 x 64 portrait beside them.
+
+| Name | Sheet | Frames | Portrait |
+|---|---|---|---|
+| sam | Characters/Sam | 0, 20, 21, 22, 23 | Portraits/Sam, 1 |
+| pierre | Characters/Pierre | 0, 4, 8, 12 | Portraits/Pierre, 0 |
+| clint | Characters/Clint | 0, 4, 8, 12 | Portraits/Clint, 0 |
+| gunther | Characters/Gunther | 0, 4, 8, 12 | Portraits/Gunther, 0 |
+| ayush | the farmer above | standing frames | his own face |
+
+Sam's guitar frames play in the order the game itself uses.
+
+## Small things in the village
+
+| Name | Sheet | Position |
+|---|---|---|
+| music | TileSheets/emotes | [0, 224, 64, 16] |
+| heart | TileSheets/emotes | [0, 80, 64, 16] |
+| alert | TileSheets/emotes | [0, 64, 64, 16] |
+| cat | Animals/cat | [[64, 128, 64, 32, 0, 0], [0, 160, 128, 32, 64, 0]] |
+| bobber | LooseSprites/Cursors | [170, 1903, 7, 8] |
+| letter | Maps/springobjects | object 79 |
+| carp | Maps/springobjects | object 142 |
+| sunfish | Maps/springobjects | object 145 |
+| bream | Maps/springobjects | object 132 |
+| weed | Maps/springobjects | object 153 |
+| race | Maps/Festivals | [64, 0, 48, 32] |
+
+**Lit windows** are the same buildings with their glass recoloured (`lit` in the config). The lit lamp is the game's own tile, 908 in the town sheet.
+
+## Rooms
+Each room is an original layout. The trim, walls, floors and windows come from Maps/townInterior and Maps/townInterior_2. The furniture was cut from these maps, by cell. Night windows are the game's own night tiles, 1253 and 1285.
+
+| Piece | Map | Cells |
+|---|---|---|
+| window | SeedShop | [2, 14, 3, 16] |
+| counter | SeedShop | [3, 16, 9, 19] |
+| fruit | SeedShop | [3, 20, 5, 23] |
+| cork | SeedShop | [9, 14, 12, 16] |
+| rug | SeedShop | [6, 20, 9, 22] |
+| forge | Blacksmith | [8, 7, 12, 13] |
+| anvil | Blacksmith | [12, 12, 14, 14] |
+| desk | Blacksmith | [2, 12, 5, 15] |
+| table | Blacksmith | [9, 15, 13, 19] |
+| irons | Blacksmith | [5, 8, 7, 10] |
+| books | ArchaeologyHouse | [9, 1, 14, 5] |
+| reception | ArchaeologyHouse | [1, 7, 8, 10] |
+| reading | ArchaeologyHouse | [16, 9, 20, 13] |
+| fire | SeedShop | [25, 9, 27, 14] |
+| bed | LeahHouse | [2, 2, 4, 6] |
+| case | LeahHouse | [8, 2, 10, 5] |
+| bookswide | ArchaeologyHouse | [15, 1, 22, 5] |
+| menu | SeedShop | [6, 14, 8, 16] |
+| sofa | SamHouse | [3, 11, 6, 13] |
+| plant | SeedShop | [1, 17, 2, 19] |
+
+The Market also uses the four project stands from the plaza.
 
 ## Menus and lettering
 

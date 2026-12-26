@@ -1,5 +1,5 @@
 /* Where feet can go: collision and route finding on a grid of small cells. */
-import type { Point, Village } from './data';
+import type { Box, Land, Point } from './data';
 
 /** Half the width of the feet, and how far they reach above the ground line. */
 const FEET = { x: 5, up: 6 };
@@ -33,10 +33,12 @@ export class Ground {
   readonly reach: Uint8Array;
   private water: Set<number>;
 
-  constructor(private v: Village) {
+  /** `blocks` are more solid boxes, such as people. */
+  constructor(private v: Land, blocks: Box[] = []) {
     const size = v.gw * v.gh; this.solid = new Uint8Array(size); this.reach = new Uint8Array(size);
     let i = 0, on = false; for (const run of v.solid) { if (on) this.solid.fill(1, i, i + run); i += run; on = !on; }
-    this.water = new Set(v.water.map(([x, y]) => y * v.cols + x));
+    for (const [x, y, w, h] of blocks) for (let b = Math.floor(y / v.cell); b * v.cell < y + h; b++) for (let a = Math.floor(x / v.cell); a * v.cell < x + w; a++) this.solid[b * v.gw + a] = 1;
+    this.water = new Set((v.water ?? []).map(([x, y]) => y * v.cols! + x));
 
     const open = new Uint8Array(size); let start = 0, best = Infinity;
     for (let c = 0; c < size; c++) {
@@ -50,7 +52,7 @@ export class Ground {
   /** The middle of a cell. */
   middle(c: number): Point { const { gw, cell } = this.v; return [(c % gw) * cell + 2, Math.floor(c / gw) * cell + 2]; }
   isSolid(x: number, y: number) { const { gw, cell } = this.v; return this.solid[Math.floor(y / cell) * gw + Math.floor(x / cell)] === 1; }
-  isWater(x: number, y: number) { return this.water.has(Math.floor(y / 16) * this.v.cols + Math.floor(x / 16)); }
+  isWater(x: number, y: number) { return this.water.has(Math.floor(y / 16) * (this.v.cols ?? 0) + Math.floor(x / 16)); }
 
   /** Would feet at this spot touch something solid? */
   hits(x: number, y: number) {

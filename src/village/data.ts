@@ -1,41 +1,46 @@
 /* The map and the art positions, packed by tools/art/build.py into public/art. All sizes are in art pixels. */
 import type { PlaceId, ProjectId } from '../content';
 
+/** A part of a place: a project's stand, a shelf in the library, a desk in the post office. */
+export type Part = ProjectId | 'jobs' | 'now' | 'education' | 'skills' | 'resume' | 'interests' | 'race' | 'github' | 'linkedin';
+
 export type Way = 'down' | 'right' | 'up' | 'left';
 export type Point = readonly [number, number];
-type Box = [number, number, number, number];
-type Door = Exclude<PlaceId, 'market'>;
-/** "me" is the site's owner */
-export type Person = 'me' | 'sam';
+export type Box = [number, number, number, number];
 export interface AnimalSheet { w: number; h: number; frames: number; ms: number; rows: Partial<Record<Way, number>> }
 
-export interface Village {
+/** Ground to walk on: solid cells as run lengths, and where walking starts. */
+export interface Land { cell: number; gw: number; gh: number; solid: number[]; spawn: [number, number]; cols?: number; water?: [number, number][] }
+export interface FarmerSheet { w: number; h: number; rows: Record<Way, number>; frames: number; ms: number; speed: number }
+
+export interface Village extends Land {
   w: number; h: number; cols: number; rows: number;
   tileCols: number; layers: number[][];
   /** where each sprite sits in sprites.png */
   boxes: Record<string, Box>;
   things: [string, number, number][]; flats: [string, number, number][]; field: [number, number];
-  /** solid ground in small cells, as run lengths */
-  cell: number; gw: number; gh: number; solid: number[];
   water: [number, number][]; wet: [number, number][];
-  doors: Record<Door, [number, number]>;
+  doors: Record<PlaceId, [number, number]>;
   stalls: { key: ProjectId; x: number; y: number }[];
-  labels: Record<PlaceId, [number, number]>; hits: Record<PlaceId, Box>;
-  spawn: [number, number];
+  labels: Record<PlaceId | 'race', [number, number]>; hits: Record<PlaceId, Box>;
   animals: Record<string, AnimalSheet>;
-  farmer: { w: number; h: number; rows: Record<Way, number>; frames: number; ms: number; speed: number };
-  /** where the villagers stand, and Sam's guitar loop as frames of his strip */
-  people: Record<Person, [number, number]>;
-  sam: { w: number; h: number; ms: number; guitar: number[] };
+  farmer: FarmerSheet;
+  /** the race board, the three secrets, and where the bobber lands */
+  spots: Record<'race' | 'cat' | 'letter' | 'fish' | 'bobber', [number, number]>;
+  /** what shines at night: x, y and how far */
+  lights: [number, number, number][];
   scale: { desktop: number; phone: number };
 }
 
-export async function loadVillage(): Promise<Village> {
-  const reply = await fetch('/art/village.json');
-  if (!reply.ok) throw new Error(`The map did not load: ${reply.status}`);
-  return reply.json();
+/** A room as packed by tools/art/rooms.py. Its picture is /art/room-<place>.png. */
+export interface Plan extends Omit<Land, 'spawn'> {
+  w: number; h: number; boxes: Record<string, Box>; things: [string, number, number][];
+  start: [number, number]; exit: [number, number]; spots: { at: [number, number]; part: Part }[];
 }
 
-export async function loadPicture(name: string): Promise<HTMLImageElement> {
-  const image = new Image(); image.src = `/art/${name}.png`; await image.decode(); return image;
-}
+async function load<T>(name: string): Promise<T> { const reply = await fetch(`/art/${name}.json`); if (!reply.ok) throw new Error(`${name} did not load: ${reply.status}`); return reply.json(); }
+export const loadVillage = () => load<Village>('village');
+export const loadPlans = () => load<Record<PlaceId, Plan>>('rooms');
+
+export async function loadImage(path: string): Promise<HTMLImageElement> { const image = new Image(); image.src = path; await image.decode(); return image; }
+export const loadPicture = (name: string) => loadImage(`/art/${name}.png`);

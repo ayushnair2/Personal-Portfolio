@@ -19,9 +19,28 @@
     "pantsColors": [["Navy", "#2e3f63"], ["Denim", "#4a78b8"], ["Black", "#34323c"], ["Grey", "#83868f"], ["Brown", "#76502f"], ["Tan", "#c9a26a"], ["White", "#ece8dc"], ["Red", "#b23a3a"], ["Green", "#4b7d46"], ["Purple", "#7a4e9e"]]
   },
   "villagers": {
-    "comment": "People who stand in the village. Sam's guitar frames and their order come from the game's own sam_guitar animation, 100 ms each. note is the music bubble in TileSheets/emotes.",
-    "sam": { "sheet": "Characters/Sam", "size": [16, 32], "still": 0, "guitar": [20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23, 22, 22, 22, 23, 23, 23], "frameMs": 100, "portraits": { "calm": 0, "happy": 1 } },
-    "note": { "sheet": "TileSheets/emotes", "row": 14 }
+    "comment": "Pictures for src/people.json, saved to public/art/people/. frames are numbers in the sheet, counted left to right: facing down, right, up and left, or a loop. Sam's guitar frames are the game's own. portrait is a number in the matching Portraits sheet.",
+    "sam": { "frames": [0, 20, 21, 22, 23], "portrait": 1 },
+    "pierre": { "sheet": "Pierre", "frames": [0, 4, 8, 12], "portrait": 0 },
+    "clint": { "sheet": "Clint", "frames": [0, 4, 8, 12], "portrait": 0 },
+    "gunther": { "sheet": "Gunther", "frames": [0, 4, 8, 12], "portrait": 0 }
+  },
+  "extras": {
+    "comment": "Small things in the village: the bubbles over people's heads, the cat, the hidden note, the bobber and the fish. A rect is x, y, width and height.",
+    "music": { "sheet": "TileSheets/emotes", "rect": [0, 224, 64, 16] }, "heart": { "sheet": "TileSheets/emotes", "rect": [0, 80, 64, 16] }, "alert": { "sheet": "TileSheets/emotes", "rect": [0, 64, 64, 16] },
+    "cat": { "sheet": "Animals/cat", "parts": [[64, 128, 64, 32, 0, 0], [0, 160, 128, 32, 64, 0]] },
+    "bobber": { "sheet": "LooseSprites/Cursors", "rect": [170, 1903, 7, 8] },
+    "letter": { "object": 79 }, "carp": { "object": 142 }, "sunfish": { "object": 145 }, "bream": { "object": 132 }, "weed": { "object": 153 }
+  },
+  "lit": {
+    "comment": "Glass that glows at night, as x, y, width and height in the sprite. bright: pale blue glass. dark: dark glass between lighter bars.",
+    "store": { "bright": [[13, 138, 16, 20], [48, 83, 12, 12], [75, 83, 6, 3], [81, 146, 30, 29]] },
+    "smith": { "dark": [[65, 79, 16, 20], [84, 117, 6, 5]] },
+    "museum": { "bright": [[16, 96, 6, 12]], "dark": [[67, 51, 12, 12]] },
+    "post": { "bright": [[48, 97, 16, 14], [20, 132, 17, 27], [84, 132, 17, 27], [52, 147, 8, 8]] },
+    "cabin": { "dark": [[34, 40, 11, 11], [11, 62, 9, 18], [60, 62, 9, 18]] },
+    "coop": { "dark": [[24, 63, 16, 13]] },
+    "lamp": { "swap": ["t907", "t908"] }
   },
   "ground": {
     "comment": "Terrain corners (top left, top right, bottom left, bottom right). L light grass, D dark grass, S soil, C cobble. o = spring_outdoorsTileSheet, t = spring_town. Numbers after * are how often a tile is picked.",
@@ -52,6 +71,7 @@
     "bench": { "sheet": "Maps/spring_town", "rect": [432, 528, 48, 32], "solid": [2, 12, 44, 16] },
     "barrels": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [320, 944, 32, 32], "solid": [2, 14, 28, 16] },
     "pots": { "sheet": "Maps/spring_town", "rect": [368, 480, 48, 32], "solid": [2, 14, 40, 16] },
+    "race": { "sheet": "Maps/Festivals", "rect": [64, 0, 48, 32], "solid": [0, 23, 48, 9] },
     "scarecrow": { "sheet": "TileSheets/Craftables", "rect": [0, 32, 16, 32], "solid": [4, 24, 8, 6] },
     "coop": { "sheet": "Buildings/Coop", "parts": [[16, 112, 16, 16, 32, 96], [0, 0, 96, 112, 0, 0]], "solid": [2, 60, 92, 48] },
     "fence": { "tiles": ["o361 o358 o359 o360 o359 o359 o360 o359 o359 o360 o361", "o386 o383 o384 o385 o384 o384 o385 o384 o384 o385 o386"] },

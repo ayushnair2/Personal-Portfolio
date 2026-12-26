@@ -1,124 +1,175 @@
-/* The farm page: keys, clicks and taps, doors, stalls and people. */
-import { content, lines, placeIds, places, type PlaceId, type ProjectId } from '../content';
+/* The farm page: keys, clicks and taps, doors, rooms, stalls and people. */
+import { content, placeIds, places, type PlaceId } from '../content';
 import { Player } from '../music/player';
 import { music } from '../music/song';
-import { loadPicture, type Person, type Point, type Way } from '../village/data';
+import { loadPicture, type Box, type Part, type Point, type Way } from '../village/data';
 import { dress, randomLook } from '../village/dress';
+import { nextSky, sky } from '../village/light';
 import { Loop, calm, onCalmChange } from '../village/motion';
+import type { Villager } from '../village/people';
+import { Room } from '../village/room';
+import type { Scene, Standing, View } from '../village/scene';
 import { Walker } from '../village/walker';
-import { World, type View } from '../village/world';
+import { World } from '../village/world';
 import { Creator } from './creator';
 import { dialogOpen, openPanel, setUpDialogs } from './panels';
+import { NOTE, Secrets } from './secrets';
 import { say } from './talk';
 import { saveVisitor, savedVisitor, setGreeted, wasGreeted, type Visitor } from './visitor';
 
-/** Somewhere to walk to and open, or someone to talk to. The market has one stall per project. */
-type Spot = { id: PlaceId; stall?: ProjectId } | { person: Person };
-const same = (a: Spot | null, b: Spot | null) => JSON.stringify(a) === JSON.stringify(b);
-const names: Record<Person, string> = { me: content.name.split(' ')[0]!, sam: 'Sam' };
+/** Somewhere to walk to and do something. `does` finishes the sentence "Press E to". */
+interface Spot { id: string; at: Point; hits: Box[]; does: () => string; run: (from: HTMLElement) => void; /** the sign that lifts */ sign?: string; reach?: Point; /** no sign of it, so nothing marks it in a room */ quiet?: boolean }
+
 const get = (id: string) => document.getElementById(id)!;
-const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt');
-const projectName = Object.fromEntries(content.projects.map((p) => [p.id, p.name]));
+const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt'), inside = get('inside'), told = get('told'), fade = get('fade'), skyButton = get('sky');
+const partNames: Record<Part, string> = { ...Object.fromEntries(content.projects.map((p) => [p.id, p.name])) as Record<'trade' | 'gridiron' | 'teachly' | 'minewatch', string>, jobs: 'job board', now: 'what is happening now', education: 'education', skills: 'skills', resume: 'resume', interests: 'interests', race: 'race board', github: 'GitHub', linkedin: 'LinkedIn' };
 const hideHint = () => { hint.hidden = true; };
 
-let wake = () => {}, open = (spot: Spot, from: HTMLElement) => { if (!dialogOpen() && 'id' in spot) openPanel(spot.id, from, spot.stall); };
+let wake = () => {}, openPlace = (id: PlaceId, from: HTMLElement, part?: Part) => { if (!dialogOpen()) openPanel(id, from, part); };
 setUpDialogs(() => wake());
-for (const button of document.querySelectorAll<HTMLElement>('[data-place]')) button.addEventListener('click', () => open({ id: button.dataset.place as PlaceId }, button));
+for (const button of document.querySelectorAll<HTMLElement>('[data-place]')) button.addEventListener('click', () => openPlace(button.dataset.place as PlaceId, button));
 get('hint-close').addEventListener('click', () => { hideHint(); stage.focus({ preventScroll: true }); });
+let telling = 0;
+/** A short line at the top of the map, read out by screen readers too. */
+const tell = (text: string) => { told.textContent = text; told.classList.add('on'); clearTimeout(telling); telling = window.setTimeout(() => told.classList.remove('on'), 5000); };
 
-const [world, wardrobe, mirror] = await Promise.all([World.load(), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; throw error; });
-const { v, ground } = world, me = new Walker(...v.spawn, ground, v.farmer.speed), keys = new Set<Way>();
-let view: View = world.fit(canvas, stage.clientWidth, stage.clientHeight), near: Spot | null = null, hover: Spot | null = null, goal: Spot | null = null, owner: Way = 'down';
+const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; throw error; });
+const { v } = world, me = new Walker(...v.spawn, world.ground, v.farmer.speed), keys = new Set<Way>();
+let scene: Scene = world, view: View = world.fit(canvas, stage.clientWidth, stage.clientHeight), near: Spot | null = null, hover: Spot | null = null, goal: Spot | null = null, busy = false;
 
-const camera = () => world.camera(view, me.x, me.y - 16);
-const draw = () => { const lifted = new Set<PlaceId>(); for (const s of [near, hover]) if (s && 'id' in s) lifted.add(s.id); world.draw(view, camera(), me, lifted, owner); };
+const camera = () => scene.camera(view, me.x, me.y - 16);
+const inRoom = () => (scene instanceof Room ? scene : null);
+const secrets = new Secrets(world, tell, () => { showPrompt(); if (!loop.running) draw(); });
+function extras(): Standing[] {
+  if (scene === world) return secrets.standing(me.at, calm());
+  return spots.filter((s) => !s.quiet && s !== near).map((s) => ({ y: 9999, draw: (cx) => scene.bubble(cx, 'alert', s.at[0], s.at[1], 30) })); // marks what can be opened
+}
+const draw = () => scene.draw(view, camera(), me, hover?.sign ?? near?.sign, extras());
 const loop = new Loop((dt) => {
   if (keys.size) goal = null;
-  const arrived = me.step(dt, keys); if (me.moving) hideHint(); if (!calm()) world.step(dt);
+  const arrived = me.step(dt, keys); if (me.moving) { hideHint(); secrets.stop(); } if (!calm()) scene.step(dt);
   if (arrived) arrive();
+  if (!busy && inRoom() && me.y > inRoom()!.plan.exit[1]) void leave();
   findNear(); draw(); if (dialogOpen() || (calm() && !keys.size)) loop.stop();
 });
 wake = () => { if (dialogOpen() || document.hidden) loop.stop(); else if (calm() && !keys.size) { loop.stop(); draw(); } else loop.start(); };
 
-const spotAt = (s: Spot): Point => { if ('person' in s) { const [x, y] = v.people[s.person]; return [x + (s.person === 'sam' ? -18 : 18), y + 4]; } if (s.id !== 'market') return v.doors[s.id]; const stall = v.stalls.find((t) => t.key === s.stall) ?? v.stalls[0]!; return [stall.x, stall.y]; };
-function findNear() {
-  let best: Spot | null = null, reach = 20;
-  const look = (spot: Spot, x: number, y: number) => { const d = Math.hypot(x - me.x, y - me.y); if (d < reach) { reach = d; best = spot; } };
-  for (const s of v.stalls) look({ id: 'market', stall: s.key }, s.x, s.y);
-  for (const id of placeIds) if (id !== 'market') look({ id }, ...v.doors[id]);
-  for (const person of ['me', 'sam'] as const) look({ person }, ...v.people[person]);
-  const found = best as Spot | null; if (same(found, near)) return;
-  near = found; prompt.hidden = !near; if (!near) return;
-  const what = 'person' in near ? `talk to ${names[near.person]}` : `open: ${near.stall ? `${projectName[near.stall]} stall` : places[near.id].name}`;
+/* What there is to do, outdoors and in each room. */
+const personSpot = (p: Villager): Spot => ({ id: p.who.id, at: p.from, reach: p.at, hits: [[p.at[0] - 11, p.at[1] - 34, 22, 37]], quiet: true, does: () => `talk to ${p.who.name}`, run: (from) => talk(p, from) });
+const outside: Spot[] = [
+  ...world.people.map(personSpot),
+  { id: 'cat', at: [v.spots.cat[0] - 18, v.spots.cat[1]], reach: v.spots.cat, hits: [[v.spots.cat[0] - 10, v.spots.cat[1] - 24, 20, 26]], does: () => 'pet the cat', run: () => secrets.pet() },
+  { id: 'letter', at: [v.spots.letter[0], v.spots.letter[1] + 12], hits: [[v.spots.letter[0] - 9, v.spots.letter[1] - 17, 18, 19]], does: () => 'read the note', run: (from) => say({ who: 'A folded note', text: NOTE, answers: [{ label: 'Put it back' }] }, from) },
+  { id: 'fish', at: v.spots.fish, hits: [[v.spots.bobber[0] - 26, v.spots.bobber[1] - 18, 52, 40]], does: () => secrets.prompt, run: () => { me.facing = 'up'; secrets.fish(); } },
+  { id: 'race', sign: 'race', at: v.spots.race, hits: [[v.labels.race[0] - 46, v.labels.race[1] - 11, 92, 52]], does: () => 'read the race board', run: (from) => openPanel('cabin', from, 'race') },
+  ...v.stalls.map((s): Spot => ({ id: s.key, sign: 'market', at: [s.x, s.y], hits: [[s.x - 26, s.y - 76, 52, 70]], does: () => `open: ${partNames[s.key]} stall`, run: (from) => openPlace('market', from, s.key) })),
+  ...placeIds.map((id): Spot => { const [x, y] = v.labels[id], w = v.boxes[`label-${id}`]![2]; return { id, sign: id, at: v.doors[id], hits: [v.hits[id], [x - w / 2, y - 11, w, 22]], does: () => `go into the ${places[id].name}`, run: () => void enter(id) }; }),
+];
+const indoors = (room: Room): Spot[] => [
+  ...room.people.map(personSpot),
+  { id: 'exit', at: room.plan.exit, quiet: true, hits: [[room.plan.exit[0] - 24, room.plan.exit[1] - 22, 48, 60]], does: () => 'go outside', run: () => void leave() },
+  ...room.plan.spots.map((s): Spot => ({ id: s.part, at: s.at, hits: [[s.at[0] - 26, s.at[1] - 74, 52, 78]], does: () => `open: ${partNames[s.part]}`, run: (from) => openPlace(room.id, from, s.part) })),
+];
+let spots = outside;
+
+function showPrompt() {
+  prompt.hidden = !near; if (!near) return;
+  const what = near.does();
   if (matchMedia('(pointer: coarse)').matches) { prompt.textContent = `Tap to ${what}`; return; }
   const key = document.createElement('kbd'); key.textContent = 'E'; prompt.replaceChildren('Press ', key, ` to ${what}`);
 }
+function findNear() {
+  let best: Spot | null = null, reach = 20;
+  for (const s of spots) for (const [x, y] of s.reach ? [s.at, s.reach] : [s.at]) { const d = Math.hypot(x - me.x, y - me.y); if (d < reach) { reach = d; best = s; } }
+  if (best === near) return;
+  near = best; showPrompt();
+}
 
-open = (spot, from) => { if (dialogOpen()) return; me.halt(); keys.clear(); goal = null; findNear(); draw(); if ('person' in spot) talk[spot.person](from); else openPanel(spot.id, from, spot.stall); };
-function arrive() { const to = goal; goal = null; me.moving = false; if (to) { me.facing = 'up'; open(to, stage); } }
+function halt() { me.halt(); keys.clear(); goal = null; }
+openPlace = (id, from, part) => { if (dialogOpen() || busy) return; halt(); secrets.stop(); findNear(); draw(); openPanel(id, from, part); };
+function use(spot: Spot, from: HTMLElement) { if (dialogOpen() || busy) return; halt(); if (spot.id !== 'fish') secrets.stop(); findNear(); draw(); spot.run(from); }
+function arrive() { const to = goal; goal = null; me.moving = false; if (to) { me.facing = 'up'; use(to, stage); } }
 function walkTo(to: Point, spot: Spot | null = null) {
-  goal = spot; me.path = ground.route(me.at, to); hideHint(); if (!calm() && me.path.length) { wake(); return; }
-  const end = me.path.at(-1); if (end) [me.x, me.y] = end;
+  if (busy) return;
+  goal = spot; me.path = me.ground.route(me.at, to); hideHint(); if (!calm() && me.path.length) { wake(); return; }
+  const end = me.path.at(-1); if (end) { if (Math.hypot(end[0] - me.x, end[1] - me.y) > 1) secrets.stop(); [me.x, me.y] = end; }
   me.path = []; findNear(); draw(); arrive();
 }
 
-function spotUnder([x, y]: Point): Spot | null {
-  for (const person of ['me', 'sam'] as const) { const [a, b] = v.people[person]; if (Math.abs(x - a) < 11 && y > b - 34 && y < b + 3) return { person }; }
-  for (const s of v.stalls) if (Math.abs(x - s.x) < 26 && y > s.y - 76 && y < s.y - 6) return { id: 'market', stall: s.key };
-  for (const id of placeIds) {
-    const [a, b, w, h] = v.hits[id], [lx, ly] = v.labels[id], half = v.boxes[`label-${id}`]![2] / 2;
-    if ((x >= a && x <= a + w && y >= b && y <= b + h) || (Math.abs(x - lx) < half && Math.abs(y - ly) < 11)) return id === 'market' ? { id, stall: 'trade' } : { id };
-  }
-  return null;
+/* Doors. The picture fades for a moment, or simply changes with reduced motion. */
+const pause = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
+async function change(to: () => Promise<Scene>, at: (next: Scene) => Point, facing: Way, words: (next: Scene) => string) {
+  if (busy) return; busy = true; halt(); secrets.stop(); if (!calm()) { fade.classList.add('on'); await pause(180); }
+  try {
+    const next = await to(); scene = next; me.ground = next.ground; [me.x, me.y] = at(next); me.facing = facing; const room = inRoom();
+    spots = room ? indoors(room) : outside; near = hover = null; stage.classList.remove('can-open'); inside.hidden = !room; if (room) inside.querySelector('.room')!.textContent = room.name;
+    view = next.fit(canvas, stage.clientWidth, stage.clientHeight); hideHint(); prompt.hidden = true; findNear(); tell(words(next));
+  } catch { tell('That room did not load. The menu still opens everything in it.'); }
+  busy = false; draw(); fade.classList.remove('on'); wake();
 }
+const enter = (id: PlaceId) => change(() => Room.enter(id, world.kit), (room) => (room as Room).plan.start, 'up', () => `You are in the ${places[id].name}: ${places[id].about}.`);
+const leave = () => { const room = inRoom(); if (!room) return Promise.resolve(); const [x, y] = v.doors[room.id]; return change(() => Promise.resolve(world), () => [x, y + 4], 'down', () => 'You are back outside.'); };
+get('leave').addEventListener('click', () => { if (dialogOpen()) return; void leave().then(() => stage.focus({ preventScroll: true })); });
+
+const nameSky = () => { const now = sky(); skyButton.querySelector('span')!.textContent = now[0]!.toUpperCase() + now.slice(1); };
+skyButton.addEventListener('click', () => { nextSky(); nameSky(); draw(); });
+setInterval(() => { const was = skyButton.textContent; nameSky(); if (was !== skyButton.textContent && !loop.running) draw(); }, 60_000); nameSky();
+
+const within = ([x, y]: Point, [a, b, w, h]: Box) => x >= a && x <= a + w && y >= b && y <= b + h;
+/** People come first, then whatever is nearest to the pointer. */
+const spotUnder = (p: Point) => spots.filter((s) => s.hits.some((h) => within(p, h))).sort((a, b) => Number(!!b.reach) - Number(!!a.reach) || Number(placeIds.includes(a.id as PlaceId)) - Number(placeIds.includes(b.id as PlaceId)) || Math.abs(a.at[0] - p[0]) - Math.abs(b.at[0] - p[0]))[0] ?? null;
 
 const WAYS: Record<string, Way | undefined> = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down' };
 addEventListener('keydown', (e) => {
   if (dialogOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.toLowerCase(), way = WAYS[key];
-  if (way) { e.preventDefault(); if (document.activeElement !== stage) stage.focus({ preventScroll: true }); keys.add(way); wake(); return; }
+  if (way) { e.preventDefault(); if (document.activeElement !== stage) stage.focus({ preventScroll: true }); if (!busy) keys.add(way); wake(); return; }
   const control = (e.target as Element).closest<HTMLElement>('a, button');
-  if (near && !e.repeat && (key === 'e' || (key === 'enter' && !control))) { e.preventDefault(); open(near, control ?? stage); }
+  if (near && !e.repeat && (key === 'e' || (key === 'enter' && !control))) { e.preventDefault(); use(near, control ?? stage); }
 });
 addEventListener('keyup', (e) => { const way = WAYS[e.key.toLowerCase()]; if (way) keys.delete(way); });
 addEventListener('blur', () => keys.clear());
 
 const pointAt = (e: MouseEvent): Point => { const r = stage.getBoundingClientRect(), [ox, oy] = camera(); return [(e.clientX - r.left) / view.z + ox, (e.clientY - r.top) / view.z + oy]; };
-stage.addEventListener('click', (e) => { const p = pointAt(e), spot = spotUnder(p); if (spot) walkTo(spotAt(spot), spot); else walkTo(p); });
+stage.addEventListener('click', (e) => { const p = pointAt(e), spot = spotUnder(p); if (spot) walkTo(spot.at, spot); else walkTo(p); });
 stage.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; hover = spotUnder(pointAt(e)); stage.classList.toggle('can-open', !!hover); if (!loop.running) draw(); });
 stage.addEventListener('pointerleave', () => { hover = null; if (!loop.running) draw(); });
-prompt.addEventListener('click', () => { if (near) open(near, stage); });
-addEventListener('resize', () => { view = world.fit(canvas, stage.clientWidth, stage.clientHeight); draw(); });
+prompt.addEventListener('click', () => { if (near) use(near, stage); });
+addEventListener('resize', () => { view = scene.fit(canvas, stage.clientWidth, stage.clientHeight); draw(); });
 document.addEventListener('visibilitychange', () => wake()); onCalmChange(() => wake());
 
-/* People. Each of them turns to whoever talks to them. */
+/* People. Each of them turns to whoever talks to them, and says one line at a time. */
 const towards = ([x, y]: Point, [a, b]: Point): Way => { const dx = x - a, dy = y - b; return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; };
 let visitor: Visitor = { name: '', look: randomLook() };
 const wear = (next: Visitor) => { visitor = next; me.sheet = dress(next.look, wardrobe); draw(); };
 const player = new Player(() => stage.focus({ preventScroll: true }));
-const talk: Record<Person, (from: HTMLElement) => void> = {
-  me(from) {
-    owner = towards(me.at, v.people.me); me.facing = towards(v.people.me, me.at); draw(); setGreeted();
-    const show = (id: PlaceId, stall?: ProjectId) => () => { const spot: Spot = stall ? { id, stall } : { id }; walkTo(spotAt(spot), spot); };
-    say({ who: names.me, text: lines.greeting(visitor.name), face: { sheet: world.farmer }, answers: [{ label: 'Show me the projects', run: show('market', 'trade') }, { label: 'Show me the work', run: show('workshop') }, { label: "I'll look around" }] }, from);
-  },
-  sam(from) {
-    me.facing = towards(v.people.sam, me.at); draw();
-    say({ who: names.sam, text: music.line, face: { portrait: `/art/sam-${music.picked ? 'happy' : 'calm'}.png` }, answers: [{ label: 'Yes', run: () => player.open() }, { label: 'Not now' }] }, from);
-  },
-};
+
+/** Walks to a place outdoors, or opens it straight away from inside. */
+function show(id: PlaceId, from: HTMLElement) {
+  if (scene !== world) { openPlace(id, from); return; }
+  if (id !== 'market') { walkTo(v.doors[id], { id, at: v.doors[id], hits: [], does: () => '', run: (f) => openPlace(id, f) }); return; }
+  const stall = outside.find((s) => s.id === 'trade')!; walkTo(stall.at, stall);
+}
+function talk(person: Villager, from: HTMLElement) {
+  const { who } = person; person.facing = towards(me.at, person.at); me.facing = towards(person.at, me.at); draw(); if (who.id === 'ayush') setGreeted();
+  const lines = music.picked && who.withPick ? who.withPick : who.lines, fill = (text: string) => text.replace('{hey}', visitor.name ? `Hey ${visitor.name}, welcome!` : 'Hey, welcome!').replace('{song}', content.pick.title.trim()).replace('{artist}', content.pick.artist.trim());
+  const face = who.portrait ? { portrait: who.portrait } : { sheet: person.sheet };
+  const line = (i: number) => say({ who: who.name, text: fill(lines[i]!), face, answers: i < lines.length - 1 ? [{ label: 'Next', run: () => line(i + 1) }, { label: 'Bye' }] : who.answers.map(({ label, go }) => ({ label, run: go === 'music' ? () => player.open() : go ? () => show(go as PlaceId, from) : undefined })) }, from);
+  line(0);
+}
 stage.addEventListener('pointerdown', () => stage.focus({ preventScroll: true }));
 document.getElementById('player')!.addEventListener('pointerleave', () => { if (document.activeElement?.tagName === 'IFRAME') stage.focus({ preventScroll: true }); }); // so the arrow keys walk again after a click on play
 
 /* For browser checks: /farm?inspect shows the running farm. It changes nothing on the page. */
-if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, keys, loop, V: v, ground, walkTo, spotAt, camera, get view() { return view; }, get near() { return near; } } });
+if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, keys, loop, V: v, walkTo, go: (id: string) => { const s = spots.find((q) => q.id === id)!; walkTo(s.at, s); }, camera, secrets, enter, leave, findNear, get busy() { return busy; }, get scene() { return scene; }, get ground() { return scene.ground; }, get spots() { return spots; }, get view() { return view; }, get near() { return near; } } });
 
 /* Who is visiting: the saved character, or the character page on a first visit. */
-const creator = new Creator(wardrobe, mirror), change = get('change');
-change.addEventListener('click', () => { if (dialogOpen()) return; me.halt(); keys.clear(); goal = null; void creator.open(visitor, change).then((next) => { if (next) { wear(next); saveVisitor(next); } }); });
+const creator = new Creator(wardrobe, mirror), changeButton = get('change');
+changeButton.addEventListener('click', () => { if (dialogOpen() || busy) return; halt(); void creator.open(visitor, changeButton).then((next) => { if (next) { wear(next); saveVisitor(next); } }); });
 const saved = savedVisitor(); wear(saved ?? visitor); findNear(); wake();
 if (!saved) {
   hideHint(); const next = await creator.open(null, stage) ?? { name: '', look: randomLook() };
   wear(next); saveVisitor(next);
 }
-if (!wasGreeted()) talk.me(stage);
+const host = world.people.find((p) => p.who.id === 'ayush');
+if (!wasGreeted() && host && scene === world && !busy) talk(host, stage);

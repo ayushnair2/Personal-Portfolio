@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import '../styles/facts.css';
 import '../styles/farm.css';
 import '../styles/panel.css';
@@ -10,15 +11,27 @@ import Credit from '../components/Credit.astro';
 import Education from '../components/Education.astro';
 import Interests from '../components/Interests.astro';
 import Jobs from '../components/Jobs.astro';
+import Now from '../components/Now.astro';
 import OutLink from '../components/OutLink.astro';
 import Panel from '../components/Panel.astro';
 import Player from '../components/Player.astro';
 import ProjectBody from '../components/ProjectBody.astro';
+import Race from '../components/Race.astro';
+import Skills from '../components/Skills.astro';
 import Stand from '../components/Stand.astro';
-import { content, placeIds, places } from '../content';
+import tradeShot from '../assets/shots/trade-market.png';
+import gridironShot from '../assets/shots/gridiron-game.png';
+import teachlyShot from '../assets/shots/teachly-loop.png';
+import { content, placeIds, places, type ProjectId } from '../content';
 import Page from '../layouts/Page.astro';
 
 const { github, linkedin } = content.links;
+/** One picture for each project with a page. */
+const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
+  trade: { src: tradeShot, alt: 'The market screen, with athlete prices, small charts and a buy and sell panel.' },
+  gridiron: { src: gridironShot, alt: "A playoff game page with the Chiefs' win probability as a line." },
+  teachly: { src: teachlyShot, alt: 'A Python exercise stopped at the step limit, with a hint from the tutor beside it.' },
+};
 ---
 <Page title="Walk the farm" earlyFonts={false} description={`Walk through a small pixel-art village to see projects, work, education and interests of ${content.name}.`}>
   <div class="farm">
@@ -32,10 +45,14 @@ const { github, linkedin } = content.links;
     </nav>
     <main class="stage-wrap">
       <h1 class="sr-only">Walk the farm</h1>
-      <div id="stage" class="stage" tabindex="0" role="application" aria-label="Village map. Use the arrow keys or WASD to walk, and Enter or E to open a place or talk to someone. The village menu opens the same places without walking."><canvas aria-hidden="true"></canvas></div>
+      <div id="stage" class="stage" tabindex="0" role="application" aria-label="Village map. Use the arrow keys or WASD to walk, and Enter or E to go inside, open something or talk to someone. The village menu opens the same places without walking."><canvas aria-hidden="true"></canvas></div>
+      <div class="fade" id="fade"></div>
+      <div class="inside" id="inside" hidden><p class="room"></p><button type="button" id="leave">Go outside</button></div>
+      <button type="button" class="sky" id="sky">Time: <span>Day</span></button>
+      <p class="told" id="told" role="status"></p>
       <div class="hint" id="hint">
         <p class="for-touch">Tap the ground to walk. Tap a place to go in.</p>
-        <p class="for-keys">Arrow keys or WASD to walk. Enter or E to open a place. You can also click where you want to go.</p>
+        <p class="for-keys">Arrow keys or WASD to walk. Enter or E to go inside or talk. You can also click where you want to go.</p>
         <button type="button" id="hint-close">Got it</button>
       </div>
       <div class="prompt-wrap" aria-live="polite"><button type="button" class="prompt" id="prompt" hidden></button></div>
@@ -54,14 +71,15 @@ const { github, linkedin } = content.links;
     </div>
   </dialog>
 
-  <Panel id="market">{content.projects.map((project) => <article class="project" id={`stall-${project.id}`}><Stand id={project.id} lazy /><ProjectBody project={project} /></article>)}</Panel>
-  <Panel id="workshop" scrolls><Jobs /></Panel>
+  <Panel id="market">{content.projects.map((project) => <article class="project" id={`part-${project.id}`}><ProjectBody project={project} />{shots[project.id] ? <Image class="peek" src={shots[project.id]!.src} alt={shots[project.id]!.alt} widths={[400, 700]} sizes="(max-width: 740px) 85vw, 640px" quality={75} loading="lazy" /> : <Stand id={project.id} lazy />}</article>)}</Panel>
+  <Panel id="workshop" scrolls><div id="part-now"><Now /></div><div id="part-jobs"><Jobs /></div></Panel>
   <Panel id="post"><div class="lead"><OutLink href={github.url} label={github.label} /><OutLink href={linkedin.url} label={linkedin.label} /></div></Panel>
-  <Panel id="cabin" scrolls><Interests /></Panel>
-  <Panel id="library" scrolls={!content.resume}>
-    {content.resume && <div class="lead"><OutLink href={content.resume} label="Resume" /></div>}
-    <div class="study"><Education /></div>
+  <Panel id="cabin" scrolls><div id="part-interests"><Interests /></div><div id="part-race"><Race /></div></Panel>
+  <Panel id="library" >
+    {content.resume && <div class="lead" id="part-resume"><OutLink href={content.resume} label="Resume" /></div>}
+    <div class="study" id="part-education"><Education /></div>
     <div class="study"><Certification /></div>
+    <div class="study" id="part-skills"><Skills /></div>
   </Panel>
   <script>import '../farm/main';</script>
 </Page>
