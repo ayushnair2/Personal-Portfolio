@@ -2,6 +2,7 @@
 import lesson from '../../assets/shots/trade-lesson.png';
 import map from '../../assets/shots/trade-map.png';
 import market from '../../assets/shots/trade-market.png';
+import marketPhone from '../../assets/shots/trade-market-phone.png';
 import risk from '../../assets/shots/trade-risk.png';
 import Code from '../../components/Code.astro';
 import OutLink from '../../components/OutLink.astro';
@@ -15,23 +16,23 @@ if for_update:
     query = query.with_for_update()
 portfolio = session.scalar(query)`;
 ---
-<Project id="trade" summary="A pixel-art trading game where the stocks are real athletes. Prices follow how they play, and the game explains each idea as it comes up."
+<Project id="trade" summary="A pixel-art trading game where the stocks are real athletes. Prices follow their real past games, and the game explains each idea as it comes up."
   description="Trade Superstars: a pixel-art trading game built with React, FastAPI, PostgreSQL and Redis. How the market works and how two trades at once stay honest."
   alt="Trade Superstars. A heatmap of athlete prices in green and red.">
-  <div class="c8 floor"><Shot src={market} first sizes="(max-width: 820px) 92vw, 690px" alt="The market screen: a list of athletes and funds with small price charts, and a panel with buy and sell buttons for the selected fund.">The market. Run locally with the project's own data loaders.</Shot></div>
-  <section class="note c4 ticket"><h2>The problem</h2><p>Volatility and diversification are easier to grasp with a trade in front of you. The game hands out pretend money, and a purchase or a risky choice brings up a short lesson on the idea behind it.</p></section>
+  <div class="c8 floor"><Shot src={market} small={marketPhone} first sizes="(max-width: 820px) 92vw, 690px" alt="The market screen: a list of athletes and funds with prices and small charts, such as Nikola Jokić at $216.57. On a wide screen, the Blue Chip Index is open beside it with buy and sell buttons.">The market, run locally with real stats, simulated prices and a test account.</Shot></div>
+  <section class="note c4 ticket"><h2>The problem</h2><p>Volatility and diversification are easier to grasp with a trade in front of you. The game hands out pretend money, and a purchase or a risky choice can bring up a short lesson on the idea behind it.</p></section>
 
   <section class="note c12"><h2>How it works</h2>
     <div class="floors">
-      <div><h3>The market moves</h3><ol class="flow down"><li>Real game stats</li><li>A target price for each athlete</li><li>Small random steps towards it</li><li>PostgreSQL, then Redis</li><li>The screen asks again every 2 seconds</li></ol></div>
-      <div><h3>A player trades</h3><ol class="flow down"><li>React checks for risky choices</li><li>FastAPI takes the order</li><li>The player's portfolio is locked</li><li>Cash, shares and the trade are saved together</li><li>A short lesson appears</li></ol></div>
+      <div><h3>The market moves</h3><ol class="flow down"><li>Real stats from past games</li><li>A target price for each athlete</li><li>Small random steps towards it</li><li>PostgreSQL, then Redis</li><li>The screen asks again every 2 seconds</li></ol></div>
+      <div><h3>A player trades</h3><ol class="flow down"><li>React checks for risky choices</li><li>FastAPI takes the order</li><li>The player's portfolio is locked</li><li>Cash, shares and the trade are saved together</li><li>A short lesson may appear</li></ol></div>
     </div>
-    <p>Each athlete is compared with others in the same sport, so a goalie and a point guard can be priced on one scale. Redis only holds a copy of the latest prices. If it is down, the prices come from PostgreSQL.</p>
+    <p>The market replays each athlete's past games, then picks from them at random when they run out. Each athlete is compared with others in the same sport, so a goalie and a point guard can be priced on one scale. Soccer is the exception, and starts from transfer values. Redis only holds a copy of the latest prices. If it is down, the prices come from PostgreSQL.</p>
   </section>
 
   <div class="pair c12">
-    <Shot src={risk} sizes="(max-width: 820px) 92vw, 530px" alt="A warning box titled Heads up, saying that this purchase would put most of the portfolio in baseball, with Cancel and Proceed buttons.">A warning before a purchase that leans on one sport.</Shot>
-    <Shot src={lesson} sizes="(max-width: 820px) 92vw, 530px" alt="After buying shares in Aaron Judge, a lesson about volatility sits under the market and a small robot adds a tip about the first trade.">A lesson after a purchase.</Shot>
+    <Shot src={risk} sizes="(max-width: 820px) 92vw, 530px" alt="A box titled Heads up, warning that a purchase would put 43% of the portfolio in Shohei Ohtani and use 95% of the cash, with Cancel and Proceed buttons.">A warning before a purchase that leans on one player.</Shot>
+    <Shot src={lesson} sizes="(max-width: 820px) 92vw, 530px" alt="Part of the market screen after buying shares in Josh Allen. A small robot in the corner says that the roster now leans on several names, so one cold night barely dents the whole thing.">The robot gives a lesson after a purchase. This is the built-in text used when no AI model is connected.</Shot>
   </div>
 
   <section class="note c12"><h2>The hard decision: two trades at the same moment</h2>
@@ -42,15 +43,18 @@ portfolio = session.scalar(query)`;
     </div>
     <p>The fix locks one row in PostgreSQL: that player's portfolio. Every trade takes the lock before it reads any cash or shares. Other players are never held up, because their portfolios are different rows.</p>
     <Code code={code} label="Code from backend/app/trading.py" />
-    <p>The change and the numbers from the test are in <OutLink href={`${repo}/commit/3c9f9bb`} label="commit 3c9f9bb" />. The $100 above is only an example.</p>
+    <p>The lines above are from the current file. The change to the trade request and the numbers from the test are in <OutLink href={`${repo}/commit/3c9f9bb`} label="commit 3c9f9bb" />. The $100 above is only an example.</p>
   </section>
 
-  <div class="wide c12"><Shot src={map} alt="A heatmap of the whole market. Each athlete is a tile, grouped by sport, green when the price is up and red when it is down.">The whole market at once. Bigger tiles have higher prices.</Shot></div>
+  <div class="wide c12"><Shot src={map} alt="A heatmap of basketball, American football and baseball players. Each one is a tile, green when the price is up and red when it is down.">Three of the five sports, from the same local run. Bigger tiles have higher prices.</Shot></div>
 
   <section class="note c6"><h2>What is unfinished</h2>
     <ul class="points">
       <li>The public demo is not linked here. Its page opens, but the server behind it did not send any prices when last checked, in December 2026.</li>
       <li>Limit and stop orders work on the server, but there are no buttons for them yet.</li>
+      <li>The hockey and soccer loaders failed in the same check, because their sources had changed. The screenshots show the other three sports.</li>
+      <li>The database migrations fail on an empty database, because two of them create the same two tables.</li>
+      <li>The lesson box under the market always shows the same text. The robot gives the real lessons.</li>
       <li>There are no automated tests in the repo.</li>
     </ul>
   </section>
@@ -58,7 +62,7 @@ portfolio = session.scalar(query)`;
     <Proof repo={repo} commit={commit} files={[
       { what: 'React and TypeScript', path: 'client/src/App.tsx' },
       { what: 'Python and FastAPI', path: 'backend/app/main.py' },
-      { what: 'PostgreSQL lock', path: 'backend/app/trading.py', lines: 'L42-L69' },
+      { what: 'PostgreSQL lock', path: 'backend/app/trading.py', lines: 'L46-L69' },
       { what: 'Redis', path: 'backend/app/cache.py' },
       { what: 'Prices', path: 'backend/app/pricing.py' },
       { what: 'Risk warnings', path: 'client/src/riskRules.ts' },

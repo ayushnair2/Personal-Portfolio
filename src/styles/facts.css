@@ -6,6 +6,6 @@ h3+p{margin-top:8px}.stack{margin-top:8px;font-weight:700;font-size:16px;color:#
 .likes li{font:400 32px/1 var(--letters);padding:12px 0;border-top:2px solid #c98849}.likes li:first-child{border:0}
 .project-links{display:flex;flex-wrap:wrap;gap:0 24px}
 .now{margin-top:12px;border-left:6px solid #8c1d10;padding:2px 0 2px 14px}.now b{color:#8c1d10}
-.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px}.skills ul{margin-top:8px}.skills li{padding:7px 0;border-top:2px solid #c98849;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.skills li:first-child{border:0}.skills a{display:inline-block;padding:2px 0}
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px}.skills ul{margin-top:8px}.skills a{display:inline-block;min-height:44px;min-width:44px;padding:8px 0}.skills li{border-top:2px solid #c98849;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.skills li:first-child{border:0}
 .also{margin-top:18px}.race{padding:16px 0 12px;font-weight:700}
-@media (max-width:820px){.skills{grid-template-columns:minmax(0,1fr)}.jobs>li{grid-template-columns:1fr}.jobs .dates{padding:0}}
+@media (max-width:820px){.skills .rest{display:none}.skills{grid-template-columns:minmax(0,1fr)}.jobs>li{grid-template-columns:1fr}.jobs .dates{padding:0}}

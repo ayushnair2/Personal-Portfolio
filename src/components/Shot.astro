@@ -1,10 +1,14 @@
 ---
-/* A real screenshot, in sizes for phones and desktops. */
-import { Image } from 'astro:assets';
-interface Props { src: ImageMetadata; alt: string; first?: boolean; phone?: boolean; sizes?: string; class?: string }
-const { src, alt, first = false, phone = false, sizes = '(max-width: 820px) 92vw, 1040px', class: name } = Astro.props;
+/* A real screenshot, in sizes for phones and desktops. `small` is another shot of the same screen that is readable on a phone. */
+import { getImage, Image } from 'astro:assets';
+interface Props { src: ImageMetadata; small?: ImageMetadata; alt: string; first?: boolean; phone?: boolean; sizes?: string; class?: string }
+const { src, small, alt, first = false, phone = false, sizes = '(max-width: 820px) 92vw, 1040px', class: name } = Astro.props;
+const onPhone = small && await getImage({ src: small, widths: [360, 540, small.width], sizes: '92vw', quality: 78 });
 ---
 <figure class:list={['shot', { phone }, name]}>
-  <Image src={src} alt={alt} widths={phone ? [320, 480, 780] : [400, 640, 900, 1280]} sizes={phone ? '300px' : sizes} quality={78} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : 'auto'} />
+  <picture>
+    {small && onPhone && <source media="(max-width: 820px)" srcset={onPhone.srcSet.attribute} sizes="92vw" width={small.width} height={small.height} />}
+    <Image src={src} alt={alt} widths={phone ? [320, 480, 780] : [400, 640, 900, 1280]} sizes={phone ? '300px' : sizes} quality={78} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : 'auto'} />
+  </picture>
   <figcaption><slot /></figcaption>
 </figure>

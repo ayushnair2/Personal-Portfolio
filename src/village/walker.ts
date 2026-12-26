@@ -43,9 +43,10 @@ export class Walker {
     const hits = (x: number, y: number) => this.ground.hits(x, y), d = dx && dy ? far * Math.SQRT1_2 : far;
     const mx = dx && !hits(this.x + dx * d, this.y) ? dx * d : 0, my = dy && !hits(this.x + mx, this.y + dy * d) ? dy * d : 0;
     if (mx || my) { this.go(mx, my); return; }
-    for (const s of [1, -1]) { // slip round a corner instead of catching on it
-      if (dx && !dy && !hits(this.x + dx * 3, this.y + s * 6) && !hits(this.x, this.y + s * d)) { this.go(0, s * d); return; }
-      if (dy && !dx && !hits(this.x + s * 6, this.y + dy * 3) && !hits(this.x + s * d, this.y)) { this.go(s * d, 0); return; }
+    for (const s of [6, -6, 2, -2]) { // slip round a corner, or into a narrow gap, instead of catching on it
+      const way = Math.sign(s);
+      if (dx && !dy && !hits(this.x + dx * 3, this.y + s) && !hits(this.x, this.y + way * d)) { this.go(0, way * d); return; }
+      if (dy && !dx && !hits(this.x + s, this.y + dy * 3) && !hits(this.x + way * d, this.y)) { this.go(way * d, 0); return; }
     }
   }
 }

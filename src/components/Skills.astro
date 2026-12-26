@@ -8,7 +8,7 @@ const address = Object.fromEntries(content.projects.map((p) => [p.id, projectPat
   {content.skills.map((group) => (
     <section>
       <h3>{group.name}</h3>
-      <ul>{group.skills.map((skill) => <li><b>{skill.name}</b> <span>{skill.proof.map((id, i) => <>{i > 0 && ', '}<a href={address[id]} aria-label={`${skill.name} in ${name[id]}`}>{name[id]}</a></>)}</span></li>)}</ul>
+      <ul>{group.skills.map((skill) => <li><b>{skill.name}</b> <span>{skill.proof.map((id, i) => <>{i > 0 && ', '}<a href={address[id]} aria-label={`${skill.name} in ${name[id]}`}>{name[id].split(' ')[0]}<span class="rest">{name[id].replace(/^\S+/, '')}</span></a></>)}</span></li>)}</ul>
     </section>
   ))}
 </div>

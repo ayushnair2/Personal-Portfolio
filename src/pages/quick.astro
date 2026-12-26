@@ -20,18 +20,18 @@ import { content } from '../content';
 import Page from '../layouts/Page.astro';
 import { music } from '../music/song';
 ---
-<Page title="Quick view" description={`Projects, work, education and interests of ${content.name}, on one page.`} bodyClass="quick">
+<Page title="Quick view" description={`Work, projects, education and interests of ${content.name}, on one page.`} bodyClass="quick">
   <nav class="quick-nav" aria-label="Other views"><a href="/">Home</a><a href="/farm">Walk the farm</a></nav>
   <main class="board">
     <section aria-labelledby="q-name">
       <div class="note c8"><h1 id="q-name">{content.name}</h1><p><Copy text={content.intro} /></p><ul class="plain"><ProfileLinks /></ul><Now /></div>
       <div class="note c4 stub"><div class="me"></div><div><p>The same content, on foot.</p><a href="/farm">Walk the farm</a></div></div>
     </section>
+    <section aria-labelledby="q-work"><h2 class="sign" id="q-work">Work</h2><div class="note c12"><Jobs /></div></section>
     <section aria-labelledby="q-projects">
       <h2 class="sign" id="q-projects">Projects</h2>
       {content.projects.map((project) => <article class="note c6 with-art"><div><ProjectBody project={project} /></div><Stand id={project.id} /></article>)}
     </section>
-    <section aria-labelledby="q-work"><h2 class="sign" id="q-work">Work</h2><div class="note c12"><Jobs /></div></section>
     <section aria-labelledby="q-skills"><h2 class="sign" id="q-skills">Skills</h2><div class="note c12"><Skills /></div></section>
     <section aria-labelledby="q-education">
       <h2 class="sign" id="q-education">Education</h2>
