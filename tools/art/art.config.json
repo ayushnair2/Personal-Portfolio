@@ -106,6 +106,8 @@
     "grass": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [16, 224, 16, 16] },
     "left": { "sheet": "LooseSprites/Cursors", "rect": [352, 495, 12, 11] },
     "right": { "sheet": "LooseSprites/Cursors", "rect": [365, 495, 12, 11] },
+    "portrait": { "sheet": "LooseSprites/Cursors", "rect": [583, 413, 115, 92] },
+    "talkfill": { "sheet": "LooseSprites/Cursors", "rect": [306, 320, 16, 16] },
     "dice": { "sheet": "LooseSprites/Cursors", "rect": [381, 361, 10, 10] },
     "cursor": { "sheet": "LooseSprites/Cursors", "rect": [0, 0, 16, 16] },
     "hand": { "sheet": "LooseSprites/Cursors", "rect": [32, 0, 16, 16] }

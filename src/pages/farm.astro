@@ -40,7 +40,7 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
       <ul>
         {placeIds.map((id) => <li><button type="button" aria-haspopup="dialog" data-place={id}>{places[id].name}</button></li>)}
         <li><a href="/quick">Quick view</a></li>
-        <li class="change"><button type="button" aria-haspopup="dialog" id="change">Change character</button></li>
+        <li class="change"><button type="button" aria-haspopup="dialog" id="change" aria-label="Change character">Character</button></li>
       </ul>
     </nav>
     <main class="stage-wrap">
@@ -65,13 +65,13 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
 
   <Creator />
   <dialog id="talk" class="talk" aria-labelledby="talk-name" aria-describedby="talk-line">
-    <div class="talk-in frame">
+    <div class="talk-in">
+      <div class="who"><div class="panelled"><div class="portrait"><img alt="" width="64" height="64" hidden /><canvas width="16" height="16" aria-hidden="true" hidden></canvas></div><h2 id="talk-name" tabindex="-1"></h2></div></div>
       <div class="words"><p class="line" id="talk-line"></p><div class="answers"></div></div>
-      <div class="who"><div class="portrait"><img alt="" width="64" height="64" hidden /><canvas width="16" height="16" aria-hidden="true" hidden></canvas></div><h2 id="talk-name" tabindex="-1"></h2></div>
     </div>
   </dialog>
 
-  <Panel id="market">{content.projects.map((project) => <article class="project" id={`part-${project.id}`}><ProjectBody project={project} />{shots[project.id] ? <Image class="peek" src={shots[project.id]!.src} alt={shots[project.id]!.alt} widths={[400, 700]} sizes="(max-width: 740px) 85vw, 640px" quality={75} loading="lazy" /> : <Stand id={project.id} lazy />}</article>)}</Panel>
+  <Panel id="market">{content.projects.map((project) => <article class="project" id={`part-${project.id}`}><ProjectBody project={project} />{shots[project.id] ? <Image class="peek" src={shots[project.id]!.src} alt={shots[project.id]!.alt} widths={[400, 700]} sizes="(max-width: 860px) 85vw, 760px" quality={75} loading="lazy" /> : <Stand id={project.id} lazy />}</article>)}</Panel>
   <Panel id="workshop" scrolls><div id="part-now"><Now /></div><div id="part-jobs"><Jobs /></div></Panel>
   <Panel id="post"><div class="lead"><OutLink href={github.url} label={github.label} /><OutLink href={linkedin.url} label={linkedin.label} /></div></Panel>
   <Panel id="cabin" scrolls><div id="part-interests"><Interests /></div><div id="part-race"><Race /></div></Panel>

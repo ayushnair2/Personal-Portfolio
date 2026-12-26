@@ -71,6 +71,6 @@ The packed pictures in `public/art` are committed, so building the site needs no
 | `src/styles` | One stylesheet per part of the site |
 | `tools/art` | Cuts and packs the game art. Run by hand, never by the site build |
 | `public/art` | The packed art. Every piece is listed in `docs/art-inventory.md` |
-| `public/fonts` | Bitter (SIL OFL 1.1) and the game's heading letters |
+| `public/fonts` | Two small web fonts made from the game's own lettering: Valley Text for reading and Valley Letters for titles, signs and dialogue |
 | `docs/screenshots`, `docs/lighthouse` | How the built site looks, and its Lighthouse reports |
 | `mockup`, `mockup-v2` | Earlier designs. Not part of the build |

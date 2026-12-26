@@ -1,36 +1,36 @@
 /* Farm */
 .farm{height:100vh;height:100svh;display:flex;flex-direction:column}
 .farm-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px;background:url(/art/ui-wood.png) 0 0/174px 171px;border-bottom:4px solid var(--dark);image-rendering:pixelated}
-.farm-home{font:400 32px/1 var(--letters);text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;white-space:nowrap;border:solid transparent;border-width:0 24px;min-height:44px;background:linear-gradient(transparent,transparent);position:relative;z-index:0}
+.farm-home{font:400 calc(32*var(--p))/calc(36*var(--p)) var(--letters);letter-spacing:0;text-shadow:none;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;white-space:nowrap;border:solid transparent;border-width:0 calc(24*var(--p));min-height:44px;position:relative;z-index:0}
 .farm-home::before{content:'';position:absolute;inset:4px -24px;z-index:-1;border:solid transparent;border-width:0 24px;border-image:url(/art/ui-scroll.png) 0 12 fill / 0 24px stretch;image-rendering:pixelated}
-.farm-nav ul{display:flex;gap:4px}
-.farm-nav li>*{--px:2px;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;background:none;image-rendering:pixelated;min-height:48px;padding:0 6px;font-weight:700;font-size:16px;line-height:1.2;color:var(--ink2);display:flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
-.farm-nav a:not(.farm-home){text-decoration:underline;text-decoration-thickness:2px}
+.farm-nav ul{display:flex;gap:2px}
+.farm-nav li>*{--px:2px;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;background:none;image-rendering:pixelated;min-height:48px;padding:0 3px;color:var(--ink2);display:flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.farm-nav a:not(.farm-home){text-decoration:underline;text-decoration-thickness:var(--u)}
 .farm-nav li>*:hover{filter:brightness(1.08)}
 .stage-wrap{position:relative;flex:1;min-height:0}
 .stage{position:absolute;inset:0;overflow:hidden;touch-action:manipulation}
 .stage:focus-visible{outline-offset:-5px;box-shadow:none}
-.hint{position:absolute;left:12px;bottom:12px;max-width:min(440px,calc(100% - 24px));--px:2px;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;image-rendering:pixelated;padding:4px 8px;font-size:16px;line-height:1.45}
-.hint button{border:0;background:none;padding:0;min-height:44px;min-width:44px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px}
+.hint{position:absolute;left:12px;bottom:12px;max-width:min(440px,calc(100% - 24px));--px:2px;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;image-rendering:pixelated;padding:4px 8px}
+.hint button{border:0;background:none;padding:0;min-height:44px;min-width:44px;text-decoration:underline;text-decoration-thickness:var(--u)}
 .for-touch{display:none}@media (pointer:coarse){.for-touch{display:block}.for-keys{display:none}}
 .prompt-wrap{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;pointer-events:none}
-.prompt{pointer-events:auto;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;background:none;image-rendering:pixelated;min-height:52px;padding:0 10px;font-weight:700}
+.prompt{pointer-events:auto;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;background:none;image-rendering:pixelated;min-height:52px;padding:0 10px}
 kbd{font:inherit;border:2px solid var(--ink);padding:0 7px}
 .notice{position:absolute;inset:auto 16px 50%;margin:auto;max-width:420px;background:var(--cream);padding:18px;text-align:center}
 @media (max-width:1000px){.farm-nav li>*{padding:0 1px}}
 @media (max-width:820px){.farm-nav{flex-wrap:wrap;padding:4px 6px}.farm-nav ul{flex-wrap:wrap}}
 @media (max-width:820px) and (min-height:501px){
-  .farm-nav{display:contents}.farm-home{order:0;align-self:center;margin:5px}.farm-nav ul{order:2;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;background:url(/art/ui-wood.png) 0 0/116px 114px;border-top:4px solid var(--dark)}
+  .farm-nav{display:contents}.farm-home{order:0;align-self:center;margin:5px}.farm-nav ul{order:2;flex-wrap:wrap;gap:2px;padding:4px;background:url(/art/ui-wood.png) 0 0/116px 114px;border-top:4px solid var(--dark)}
   .farm{background:url(/art/ui-wood.png) 0 0/116px 114px;image-rendering:pixelated}.stage-wrap{order:1;border-top:4px solid var(--dark)}.farm .credit{order:3}
-  .farm-nav li>*{width:100%;min-height:48px;padding:0}
+  .farm-nav li:not(.change){flex:1 1 30%}.farm-nav li>*{width:100%;min-height:48px;padding:0}
 }
 @media (max-height:500px){.farm .credit{padding:1px 8px}.farm-nav{padding:2px 6px;flex-wrap:nowrap}.farm-nav ul{flex-wrap:nowrap}.farm-home{display:none}.farm-nav ul{flex:1;justify-content:space-between}}
 
 /* Over the map: the fade at a door, the room's name and way out, the time of day, and short news */
 .fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .18s;pointer-events:none}.fade.on{opacity:1}
 .inside{position:absolute;left:12px;top:12px;display:flex;align-items:stretch;gap:4px}
-.inside>*,.sky,.told{border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;background:none;image-rendering:pixelated;min-height:48px;padding:0 6px;font-weight:700;font-size:16px;line-height:1.2;color:var(--ink2);display:flex;align-items:center}
-.inside .room{font:400 32px/1 var(--letters)}.inside button{text-decoration:underline;text-decoration-thickness:2px}
+.inside>*,.sky,.told{border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;background:none;image-rendering:pixelated;min-height:48px;padding:0 6px;color:var(--ink2);display:flex;align-items:center}
+.inside .room{font:400 calc(32*var(--p))/calc(36*var(--p)) var(--letters);letter-spacing:0;text-shadow:none}.inside button{text-decoration:underline;text-decoration-thickness:var(--u)}
 .sky{position:absolute;right:12px;top:12px;gap:.3em}
 .told{position:absolute;left:50%;top:68px;transform:translateX(-50%);width:max-content;max-width:min(460px,calc(100% - 24px));opacity:0;transition:opacity .2s;pointer-events:none}.told.on{opacity:1}
 .inside button:hover,.sky:hover{filter:brightness(1.08)}

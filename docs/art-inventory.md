@@ -167,5 +167,6 @@ The Market also uses the four project stands from the plaza.
 | dice | LooseSprites/Cursors | [381, 361, 10, 10] |
 
 - **Tab icon:** `favicon.png` is my initials in the same lettering on a small card.
-- **Lettering:** Fonts/font_bold, turned into a small web font with only the characters needed. It is used for short headings and signs. Reading text is Bitter, a normal web font.
+- **Lettering:** two small web fonts, made by `tools/art/ui.py`. Valley Text is `Fonts/SmallFont`, for reading text, menus and buttons. Valley Letters is `LooseSprites/font_bold`, for titles, signs and dialogue. The game's small font has pictures in place of `$ * < = > @`, and has no `ć`. Those seven are drawn to match, from the strokes of its other letters.
+- **Dialogue box:** the frame, fill, post and portrait panel from `LooseSprites/Cursors`, put together the way the game does.
 - The words and notes on the game's notice board were painted out before packing.

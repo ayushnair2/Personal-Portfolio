@@ -1,4 +1,6 @@
-/* The game's dialogue box: one person, one line, and a few answers. */
+/* The game's dialogue box: one person, one line that types itself out, and a few answers. */
+import { calm } from '../village/motion';
+import { sharpen } from '../sharp';
 import { show } from './panels';
 
 export interface Answer { label: string; run?: () => void }
@@ -9,17 +11,38 @@ export interface Line {
 }
 
 const box = document.getElementById('talk') as HTMLDialogElement, find = <T extends Element>(part: string) => box.querySelector<T>(part)!;
-const portrait = find<HTMLImageElement>('.portrait img'), face = find<HTMLCanvasElement>('.portrait canvas');
+const portrait = find<HTMLImageElement>('.portrait img'), face = find<HTMLCanvasElement>('.portrait canvas'), line = find<HTMLElement>('.line'), answers = find<HTMLElement>('.answers');
 
-export function say(line: Line, from: HTMLElement) {
-  find('h2').textContent = line.who; find('.line').textContent = line.text; // always as text, never as HTML
-  const picture = line.face, drawn = !!picture && 'sheet' in picture; find<HTMLElement>('.portrait').hidden = !picture; portrait.hidden = drawn; face.hidden = !drawn;
+/** The game's pace: one letter every 30 milliseconds. */
+const LETTER = 30;
+let typing = 0, whole = '';
+/** The whole line is in the page from the start, so nothing moves and screen readers get all of it. Letters still to come are see-through. */
+function type(text: string) {
+  finish(); whole = text; answers.classList.add('wait'); if (calm()) { finish(); return; }
+  const letters = [...text], rest = document.createElement('span'), shown = document.createTextNode(''); rest.className = 'rest'; rest.textContent = text; line.replaceChildren(shown, rest);
+  let start = 0, n = 0; const tick = (now: number) => {
+    start ||= now; const next = Math.min(letters.length, Math.floor((now - start) / LETTER)); if (next >= letters.length) { finish(); return; }
+    if (next !== n) { n = next; shown.data = letters.slice(0, n).join(''); rest.textContent = letters.slice(n).join(''); }
+    typing = requestAnimationFrame(tick);
+  };
+  typing = requestAnimationFrame(tick);
+}
+/** Shows the full line and its answers. True when there was something left to type. */
+function finish(): boolean { const was = typing !== 0; cancelAnimationFrame(typing); typing = 0; line.textContent = whole; answers.classList.remove('wait'); return was; }
+
+export function say(words: Line, from: HTMLElement) {
+  find('h2').textContent = words.who;
+  const picture = words.face, drawn = !!picture && 'sheet' in picture; box.classList.toggle('no-face', !picture); portrait.hidden = drawn || !picture; face.hidden = !drawn;
   if (picture && 'sheet' in picture) { const cx = face.getContext('2d')!; cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, 16, 16); cx.drawImage(picture.sheet, 0, 1, 16, 16, 0, 0, 16, 16); } else if (picture) portrait.src = picture.portrait;
-  find('.answers').replaceChildren(...line.answers.map(({ label, run }) => {
+  answers.replaceChildren(...words.answers.map(({ label, run }) => {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
     button.addEventListener('click', () => { box.close(); run?.(); }); return button;
   }));
+  type(words.text); // always as text, never as HTML
   if (!box.open) show(box, from, find('h2')); else find<HTMLElement>('h2').focus();
+  sharpen(box);
 }
-// a click on the village behind the box closes it
-box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+// a click or a key shows the rest of the line at once; after that, a click on the village behind the box closes it
+box.addEventListener('click', (e) => { if (!finish() && e.target === box) box.close(); });
+box.addEventListener('keydown', (e) => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== 'Escape' && e.key !== 'Shift' && finish() && e.key !== 'Tab') e.preventDefault(); });
+box.addEventListener('close', () => { finish(); });
