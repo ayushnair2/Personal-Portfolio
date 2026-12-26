@@ -40,3 +40,14 @@ h2:focus-visible{outline:0;box-shadow:none}
   :is(.panel-body,.talk,.talk .line,.creator,.code)::-webkit-scrollbar{width:12px;height:12px;background:#f0a963}
   :is(.panel-body,.talk,.talk .line,.creator,.code)::-webkit-scrollbar-thumb{background:#dc7b05;border:2px solid #b14e05}
 }
+/* High contrast: the bold letters have colours of their own, so the plain ones, which follow the system's, take their place */
+@media (forced-colors:active){:root{--letters:var(--text);--shade:none}}
+/* On paper: the words without the board around them */
+@media print{
+  :root{--letters:var(--text);--shade:none}body,.quick{background:none;color:#000}
+  .quick-nav,.music,.me{display:none!important}.board,.sign{border:0!important;border-image:none!important;background:none!important;padding:0!important}.sign{height:auto!important;margin-top:16px}
+  .note{padding:8px 0!important}.note::before,.note::after{display:none!important}.board,.board>section:not(.note){gap:4px 20px!important}
+  h1,h2,h3{break-after:avoid;color:#000}.project,.jobs>li,.skills section,.shot,.flow>li,.race-lanes>div,.tries li,.talkers li{break-inside:avoid}.code{white-space:pre-wrap}
+  .board,.board>section,.skills{display:block!important}.note+.note,.skills section+section{margin-top:14px}
+  .shot,.shot figcaption,.code{background:none!important;color:#000!important}.shot{width:60%!important;margin:12px 0!important}.pair{display:block!important}
+}
