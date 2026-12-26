@@ -30,7 +30,7 @@ setUpDialogs(() => wake());
 for (const button of document.querySelectorAll<HTMLElement>('[data-place]')) button.addEventListener('click', () => openPlace(button.dataset.place as PlaceId, button));
 get('hint-close').addEventListener('click', () => { hideHint(); stage.focus({ preventScroll: true }); });
 let telling = 0;
-/** A short line at the top of the map, read out by screen readers too. */
+/** A short line over the map, read out by screen readers too. */
 const tell = (text: string) => { told.textContent = text; told.classList.add('on'); clearTimeout(telling); telling = window.setTimeout(() => told.classList.remove('on'), 5000); };
 
 const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; throw error; });
@@ -122,6 +122,7 @@ const spotUnder = (p: Point) => spots.filter((s) => s.hits.some((h) => within(p,
 
 const WAYS: Record<string, Way | undefined> = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down' };
 addEventListener('keydown', (e) => {
+  if (e.key === 'Meta') keys.clear(); // a Mac never says that a key was let go while Command is down
   if (dialogOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.toLowerCase(), way = WAYS[key];
   if (way) { e.preventDefault(); if (document.activeElement !== stage) stage.focus({ preventScroll: true }); if (!busy) keys.add(way); wake(); return; }
@@ -129,14 +130,15 @@ addEventListener('keydown', (e) => {
   if (near && !e.repeat && (key === 'e' || (key === 'enter' && !control))) { e.preventDefault(); use(near, control ?? stage); }
 });
 addEventListener('keyup', (e) => { const way = WAYS[e.key.toLowerCase()]; if (way) keys.delete(way); });
-addEventListener('blur', () => keys.clear());
+for (const lost of ['blur', 'contextmenu']) addEventListener(lost, () => keys.clear());
 
 const pointAt = (e: MouseEvent): Point => { const r = stage.getBoundingClientRect(), [ox, oy] = camera(); return [(e.clientX - r.left) / view.z + ox, (e.clientY - r.top) / view.z + oy]; };
 stage.addEventListener('click', (e) => { const p = pointAt(e), spot = spotUnder(p); if (spot) walkTo(spot.at, spot); else walkTo(p); });
 stage.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; hover = spotUnder(pointAt(e)); stage.classList.toggle('can-open', !!hover); if (!loop.running) draw(); });
 stage.addEventListener('pointerleave', () => { hover = null; if (!loop.running) draw(); });
 prompt.addEventListener('click', () => { if (near) use(near, stage); });
-addEventListener('resize', () => { view = scene.fit(canvas, stage.clientWidth, stage.clientHeight); draw(); });
+const refit = () => { view = scene.fit(canvas, stage.clientWidth, stage.clientHeight); draw(); };
+addEventListener('resize', refit); new ResizeObserver(refit).observe(stage); // the menu can change height without the window doing so
 document.addEventListener('visibilitychange', () => wake()); onCalmChange(() => wake());
 
 /* People. Each of them turns to whoever talks to them, and says one line at a time. */
@@ -166,7 +168,7 @@ if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, k
 
 /* Who is visiting: the saved character, or the character page on a first visit. */
 const creator = new Creator(wardrobe, mirror), changeButton = get('change');
-changeButton.addEventListener('click', () => { if (dialogOpen() || busy) return; halt(); void creator.open(visitor, changeButton).then((next) => { if (next) { wear(next); saveVisitor(next); } }); });
+changeButton.addEventListener('click', () => { if (dialogOpen() || busy) return; halt(); secrets.stop(); void creator.open(visitor, changeButton).then((next) => { if (next) { wear(next); saveVisitor(next); } }); });
 const saved = savedVisitor(); wear(saved ?? visitor); findNear(); wake();
 /* Once the page is quiet, get the rooms, the faces and the night ready, so nothing loads or decodes during a walk. */
 const later = (run: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 1500));
