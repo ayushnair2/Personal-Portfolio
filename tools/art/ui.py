@@ -20,6 +20,7 @@ def frame(u):
                 if (i, j) != (1, 1): im.paste(sh.crop((xs[i], ys[j], xs[i] + c, ys[j] + c)), (i * c, j * c))
         return im
     x, y, w, h = u['rect']; im = sh.crop((x, y, x + w, y + h))
+    if 'shrink' in u: n = u['shrink']; im = im.resize((w // n, h // n), Image.NEAREST) # drawn at screen size in the sheet
     if 'blank' in u: # paint over the game's own words
         bx, by, bw, bh = u['blank']; im.paste(im.getpixel((bx, by + bh - 1)), (bx, by, bx + bw, by + bh))
     return im

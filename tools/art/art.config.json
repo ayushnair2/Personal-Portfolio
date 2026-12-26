@@ -105,6 +105,7 @@
     "comment": "Menu art. 9-slice frames keep their corners: slice is the corner size in art pixels.",
     "frame": { "sheet": "Maps/MenuTiles", "shrink": 4, "grid9": [[0, 0], [32, 0], [48, 0], [0, 32], [16, 32], [48, 32], [0, 48], [32, 48], [48, 48]], "cell": 16, "trim": 4, "slice": 12 },
     "box": { "sheet": "LooseSprites/Cursors", "rect": [384, 373, 18, 18], "slice": 6 },
+    "field": { "sheet": "LooseSprites/textBox", "rect": [4, 0, 188, 48], "shrink": 4, "slice": 3 },
     "scroll": { "sheet": "LooseSprites/Cursors", "rect": [325, 318, 25, 18], "slice": 12 },
     "board": { "sheet": "LooseSprites/Billboard", "corner": 10, "size": [338, 198], "edgeAt": [100, 60], "slice": 10 },
     "wood": { "sheet": "LooseSprites/Billboard", "rect": [269, 56, 58, 57] },

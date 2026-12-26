@@ -1,7 +1,7 @@
 /* Quick view: the town notice board */
 .quick{background:url(/art/ui-grass.png) 0 0/calc(16*var(--px));image-rendering:pixelated}
 .quick-nav{max-width:1160px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between}
-.quick-nav a{--px:2px;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;min-height:48px;padding:0 6px;display:inline-flex;align-items:center}
+.quick-nav a{--px:2px;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;min-height:48px;padding:0 6px;display:inline-flex;align-items:center;text-decoration:none}
 .board{max-width:1160px;margin:0 auto 32px;border:calc(10*var(--px)) solid transparent;border-image:url(/art/ui-board.png) 10 / calc(10*var(--px)) stretch;background:url(/art/ui-wood.png) 0 0/calc(58*var(--px)) calc(57*var(--px)) padding-box;image-rendering:pixelated;padding:22px 24px 30px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:stretch}
 .board>section:not(.note){grid-column:1/-1;display:grid;grid-template-columns:subgrid;gap:14px 20px}
 .sign{grid-column:1/-1;justify-self:start;margin-top:10px;font-size:calc(48*var(--p));line-height:calc(48*var(--p));height:calc(72*var(--p));padding-top:calc(9*var(--p));border:solid transparent;border-width:0 calc(48*var(--p));border-image:url(/art/ui-scroll.png) 0 12 fill / 0 calc(48*var(--p)) stretch;image-rendering:pixelated}
@@ -16,12 +16,13 @@
 @media (max-width:820px){
   .sign{font-size:calc(32*var(--p));line-height:calc(32*var(--p));height:calc(54*var(--p));padding-top:calc(7*var(--p));border-width:0 calc(36*var(--p));border-image-width:0 calc(36*var(--p))}
   .board{padding:12px 6px 20px;gap:14px 0}.board>section:not(.note){gap:12px 0}.c4,.c5,.c6,.c7,.c8{grid-column:1/-1}.quick-nav{padding:8px}
-  .note{padding:42px 22px 46px 26px}.note h1{font-size:calc(48*var(--p));line-height:calc(52*var(--p))}.with-art img{display:none}
+  .note{padding:42px 22px 46px 30px}.note h1{font-size:calc(48*var(--p));line-height:calc(52*var(--p))}.with-art img{display:none}
 }
 
 /* Page not found */
 .lost{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 .lost .quick-nav{width:100%}.lost .board{width:calc(100% - 24px);margin:auto}
 .lost h1{font-size:calc(48*var(--p));line-height:calc(52*var(--p))}
+@media (max-width:480px){.lost h1{font-size:calc(32*var(--p));line-height:calc(36*var(--p))}}
 .credits h2{margin-top:22px}.credits p{margin-top:8px}.credits .repo{display:inline-flex;min-height:44px;align-items:center}
 @media (max-width:350px){.note h1{font-size:calc(32*var(--p));line-height:calc(36*var(--p))}}

@@ -33,3 +33,10 @@ h2:focus-visible{outline:0;box-shadow:none}
 .btn:hover,.close:hover{filter:brightness(1.08)}.btn:active,.close:active{transform:translateY(2px)}
 .plain{display:flex;flex-wrap:wrap;gap:0 26px;white-space:nowrap;margin-top:8px}.plain a{display:inline-flex;min-height:44px;min-width:44px;align-items:center}
 @media (max-width:820px),(max-height:500px){h3{font-size:calc(16*var(--u));line-height:calc(18*var(--u))}}
+/* Anything that scrolls shows a bar in the game's wood, so cut-off rows read as more to come */
+.panel-body,.talk,.talk .line,.creator,.code{scrollbar-color:#b14e05 #f0a963}
+@supports selector(::-webkit-scrollbar){
+  .panel-body,.talk,.talk .line,.creator,.code{scrollbar-color:auto}
+  :is(.panel-body,.talk,.talk .line,.creator,.code)::-webkit-scrollbar{width:12px;height:12px;background:#f0a963}
+  :is(.panel-body,.talk,.talk .line,.creator,.code)::-webkit-scrollbar-thumb{background:#dc7b05;border:2px solid #b14e05}
+}
