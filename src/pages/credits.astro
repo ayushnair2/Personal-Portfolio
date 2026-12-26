@@ -1,0 +1,21 @@
+---
+/* Reached from the farm menu and the book in the Library, and from nowhere else. */
+import '../styles/board.css';
+import OutLink from '../components/OutLink.astro';
+import Page from '../layouts/Page.astro';
+---
+<Page title="Credits" description="Who made the art, the lettering and the data shown on this site." bodyClass="quick lost">
+  <nav class="quick-nav" aria-label="Other views"><a href="/quick">Quick view</a><a href="/farm">Walk the farm</a></nav>
+  <main class="board">
+    <div class="note c12 credits">
+      <h1>Credits</h1>
+      <h2>Art and lettering</h2>
+      <p>Stardew Valley art by ConcernedApe. The letters on this site are made from the game's own lettering.</p>
+      <p>None of it is covered by a licence for this site's code, and none of it is for reuse.</p>
+      <p><OutLink class="repo" href="https://www.stardewvalley.net/" label="Stardew Valley website" /></p>
+      <h2>Data</h2>
+      <p>The football data in the Gridiron Warehouse screenshots is from nflverse, under CC BY 4.0.</p>
+      <p><OutLink class="repo" href="https://creativecommons.org/licenses/by/4.0/" label="Read the CC BY 4.0 licence" /></p>
+    </div>
+  </main>
+</Page>

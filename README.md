@@ -65,6 +65,7 @@ The packed pictures in `public/art` are committed, so building the site needs no
 | Folder | What it holds |
 |---|---|
 | `src/pages` | The pages, with one per project in `projects` |
+| `src/pages/credits.astro` | The credits. The farm menu and the book in the Library lead to it |
 | `src/village` | The village itself: map data, rooms, people, collision, routes, animals, day and night, and painting |
 | `src/farm`, `src/home` | What each page does with the village. The farm also has the character page, the dialogue and the three secrets |
 | `src/music`, `src/quick` | The song pick and the Spotify player |

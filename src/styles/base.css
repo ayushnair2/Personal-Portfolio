@@ -31,7 +31,5 @@ h2:focus-visible{outline:0;box-shadow:none}
 .btn,.close{--px:calc(2*var(--p));display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink2);min-height:52px;padding:2px 10px}
 .btn{font:400 calc(32*var(--p))/calc(36*var(--p)) var(--letters);letter-spacing:0;text-shadow:none;min-height:60px;padding:0 10px}
 .btn:hover,.close:hover{filter:brightness(1.08)}.btn:active,.close:active{transform:translateY(2px)}
-.credit{background:var(--dark);color:var(--cream);font-size:14px;line-height:1.35;text-align:center;padding:8px 14px}
-.credit a{text-decoration-thickness:1px;display:inline-block;padding:3px 0}
 .plain{display:flex;flex-wrap:wrap;gap:0 26px;white-space:nowrap;margin-top:8px}.plain a{display:inline-flex;min-height:44px;min-width:44px;align-items:center}
 @media (max-width:820px),(max-height:500px){h3{font-size:calc(16*var(--u));line-height:calc(18*var(--u))}}

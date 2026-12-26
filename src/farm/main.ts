@@ -22,7 +22,7 @@ interface Spot { id: string; at: Point; hits: Box[]; does: () => string; run: (f
 
 const get = (id: string) => document.getElementById(id)!;
 const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt'), inside = get('inside'), told = get('told'), fade = get('fade'), skyButton = get('sky');
-const partNames: Record<Part, string> = { ...Object.fromEntries(content.projects.map((p) => [p.id, p.name])) as Record<'trade' | 'gridiron' | 'teachly' | 'minewatch', string>, jobs: 'job board', now: 'what is happening now', education: 'education', skills: 'skills', resume: 'resume', interests: 'interests', race: 'race board', github: 'GitHub', linkedin: 'LinkedIn' };
+const partNames: Record<Part, string> = { ...Object.fromEntries(content.projects.map((p) => [p.id, p.name])) as Record<'trade' | 'gridiron' | 'teachly' | 'minewatch', string>, jobs: 'job board', now: 'what is happening now', education: 'education', skills: 'skills', resume: 'resume', interests: 'interests', race: 'race board', github: 'GitHub', linkedin: 'LinkedIn', credits: 'credits' };
 const hideHint = () => { if (!hint.hidden) hint.hidden = true; };
 
 let wake = () => {}, openPlace = (id: PlaceId, from: HTMLElement, part?: Part) => { if (!dialogOpen()) openPanel(id, from, part); };
@@ -68,7 +68,7 @@ const outside: Spot[] = [
 const indoors = (room: Room): Spot[] => [
   ...room.people.map(personSpot),
   { id: 'exit', at: room.plan.exit, quiet: true, hits: [[room.plan.exit[0] - 24, room.plan.exit[1] - 22, 48, 60]], does: () => 'go outside', run: () => void leave() },
-  ...room.plan.spots.map((s): Spot => ({ id: s.part, at: s.at, hits: [[s.at[0] - 26, s.at[1] - 74, 52, 78]], does: () => `open: ${partNames[s.part]}`, run: (from) => openPlace(room.id, from, s.part) })),
+  ...room.plan.spots.map((s): Spot => ({ id: s.part, at: s.at, hits: [[s.at[0] - 26, s.at[1] - 74, 52, 78]], does: () => (s.part === 'credits' ? 'read the credits book' : `open: ${partNames[s.part]}`), run: (from) => { if (s.part === 'credits') location.href = '/credits'; else openPlace(room.id, from, s.part); } })),
 ];
 let spots = outside;
 

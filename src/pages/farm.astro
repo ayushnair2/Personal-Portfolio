@@ -7,7 +7,6 @@ import '../styles/player.css';
 import '../styles/visitors.css';
 import Certification from '../components/Certification.astro';
 import Creator from '../components/Creator.astro';
-import Credit from '../components/Credit.astro';
 import Education from '../components/Education.astro';
 import Interests from '../components/Interests.astro';
 import Jobs from '../components/Jobs.astro';
@@ -41,6 +40,7 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
         {placeIds.map((id) => <li><button type="button" aria-haspopup="dialog" data-place={id}>{places[id].name}</button></li>)}
         <li><a href="/quick">Quick view</a></li>
         <li class="change"><button type="button" aria-haspopup="dialog" id="change" aria-label="Change character">Character</button></li>
+        <li><a href="/credits">Credits</a></li>
       </ul>
     </nav>
     <main class="stage-wrap">
@@ -60,7 +60,6 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
       <p class="notice" id="load-failed" role="status" hidden>The map did not load. <a href="/quick">Quick view</a> has the same content.</p>
       <noscript><style>.hint{'{'}display:none{'}'}</style><p class="notice">Walking the farm needs JavaScript. <a href="/quick">Quick view</a> has the same content.</p></noscript>
     </main>
-    <Credit />
   </div>
 
   <Creator />

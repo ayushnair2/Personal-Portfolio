@@ -2,7 +2,7 @@
 import type { PlaceId, ProjectId } from '../content';
 
 /** A part of a place: a project's stand, a shelf in the library, a desk in the post office. */
-export type Part = ProjectId | 'jobs' | 'now' | 'education' | 'skills' | 'resume' | 'interests' | 'race' | 'github' | 'linkedin';
+export type Part = ProjectId | 'jobs' | 'now' | 'education' | 'skills' | 'resume' | 'interests' | 'race' | 'github' | 'linkedin' | 'credits';
 
 export type Way = 'down' | 'right' | 'up' | 'left';
 export type Point = readonly [number, number];

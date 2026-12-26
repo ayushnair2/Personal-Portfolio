@@ -4,7 +4,6 @@ import '../styles/board.css';
 import '../styles/facts.css';
 import '../styles/project.css';
 import Copy from '../components/Copy.astro';
-import Credit from '../components/Credit.astro';
 import OutLink from '../components/OutLink.astro';
 import { content, projectPath, type PageId } from '../content';
 import Page from './Page.astro';
@@ -29,5 +28,4 @@ const project = content.projects.find((p) => p.id === id)!, others = content.pro
     <slot />
     <nav class="note c12 more" aria-label="More projects"><h2>More projects</h2><ul>{others.map((p) => <li><a href={projectPath(p)}>{p.name}</a></li>)}<li><a href="/quick#q-projects">All projects</a></li></ul></nav>
   </main>
-  <Credit />
 </Page>

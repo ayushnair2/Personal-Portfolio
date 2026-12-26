@@ -22,6 +22,7 @@
     "irons": {"map": "Blacksmith", "cells": [5, 8, 7, 10]},
     "books": {"map": "ArchaeologyHouse", "cells": [9, 1, 14, 5]},
     "reception": {"map": "ArchaeologyHouse", "cells": [1, 7, 8, 10]},
+    "book": {"sheet": "Maps/springobjects", "parts": [[96, 64, 16, 16, 0, 0], [96, 64, 1, 1, 0, 28]]},
     "reading": {"map": "ArchaeologyHouse", "cells": [16, 9, 20, 13]},
     "fire": {"map": "SeedShop", "cells": [25, 9, 27, 14]},
     "bed": {"map": "LeahHouse", "cells": [2, 2, 4, 6]},
@@ -54,8 +55,8 @@
       "door": 9,
       "wall": "green",
       "flats": [["window", 8.5, 3], ["rug", 8, 9]],
-      "things": [["books", 1.8, 4.4], ["bookswide", 10, 4.4], ["reception", 1.2, 8.2], ["reading", 12, 10]],
-      "spots": [{"at": [4.5, 5.2], "part": "education"}, {"at": [13.5, 5.2], "part": "skills"}, {"at": [14, 10.6], "part": "resume"}]
+      "things": [["books", 1.8, 4.4], ["bookswide", 10, 4.4], ["reception", 1.2, 8.2], ["book", 3.6, 8.3], ["reading", 12, 10]],
+      "spots": [{"at": [4.5, 5.2], "part": "education"}, {"at": [13.5, 5.2], "part": "skills"}, {"at": [14, 10.6], "part": "resume"}, {"at": [4.1, 8.9], "part": "credits"}]
     },
     "cabin": {
       "size": [14, 13],
