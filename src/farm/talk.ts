@@ -36,7 +36,7 @@ export function ready(path: string) { if (faces.has(path)) return; const image =
 
 export function say(words: Line, from: HTMLElement) {
   find('h2').textContent = words.who;
-  const picture = words.face, drawn = !!picture && 'sheet' in picture; box.classList.toggle('no-face', !picture); portrait.hidden = drawn || !picture; face.hidden = !drawn;
+  const picture = words.face, drawn = !!picture && 'sheet' in picture; box.classList.toggle('no-face', !picture); box.classList.toggle('long', words.text.length > 240); portrait.hidden = drawn || !picture; face.hidden = !drawn;
   if (picture && 'sheet' in picture) { const cx = face.getContext('2d')!; cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, 16, 16); cx.drawImage(picture.sheet, 0, 1, 16, 16, 0, 0, 16, 16); } else if (picture) portrait.src = picture.portrait;
   answers.replaceChildren(...words.answers.map(({ label, run }) => {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = label;

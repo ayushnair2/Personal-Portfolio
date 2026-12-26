@@ -1,5 +1,5 @@
 /* The character page */
-.creator{width:min(780px,calc(100vw - 12px));max-width:none;max-height:calc(100vh - 12px);max-height:calc(100svh - 12px);margin:auto;padding:0;background:none;color:inherit;overflow:auto}
+.creator{width:min(780px,calc(100vw - 12px));max-width:none;max-height:calc(100vh - 12px);max-height:calc(100svh - 12px);margin:auto;padding:0;background:none;color:inherit;overflow:hidden auto}
 .creator::backdrop{background:rgba(10,14,34,.55)}
 .creator form{display:grid;grid-template-columns:180px 1fr;grid-template-rows:auto auto auto 1fr;gap:12px 26px;padding:2px 10px 4px}
 .creator h2{grid-column:1/-1}
@@ -27,7 +27,7 @@
   background:url(/art/ui-talkfill.png) calc(11*var(--d)) calc(7*var(--d))/calc(100% - 21*var(--d)) calc(100% - 17*var(--d)) no-repeat border-box;image-rendering:pixelated}
 .words{grid-area:1/1;display:flex;flex-direction:column;gap:calc(4*var(--w));min-width:0;padding-right:calc(3*var(--d))}
 .words .line,.answers,.who h2{font:400 calc(16*var(--w))/calc(18*var(--w)) var(--letters);letter-spacing:0;text-shadow:none;color:var(--ink)}
-.words .line{overflow-wrap:anywhere}.words .rest{opacity:0}
+.words .line{overflow-wrap:anywhere}.words .rest{opacity:0}.talk.long .line{max-height:40svh;overflow:auto}
 .answers{display:grid;justify-items:stretch;margin-top:auto}.answers.wait{visibility:hidden}
 .answers button{border:var(--d) solid transparent;background:none;padding:calc(1*var(--w)) calc(3*var(--w));min-height:44px;text-align:left}
 .answers button:hover,.answers button:focus-visible{border-color:#ff3700}
