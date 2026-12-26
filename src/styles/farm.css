@@ -38,3 +38,4 @@ kbd{font:inherit;border:2px solid var(--ink);padding:0 7px}
 @media (max-width:820px){.inside,.sky{top:8px}.inside{left:8px}.sky{right:8px}}
 @media (max-width:480px){.inside .room{display:none}}
 @media (max-height:500px){.told{top:58px}}
+@media (max-width:350px){.farm-home{font-size:calc(16*var(--u));line-height:calc(18*var(--u))}}

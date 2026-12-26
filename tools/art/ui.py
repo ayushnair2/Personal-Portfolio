@@ -3,7 +3,7 @@ import json, os
 from PIL import Image
 from game import ART, CONFIG, sheet
 
-DARK, GOLD = (86, 22, 12), (219, 116, 57)
+DARK, LIGHT, SHADE = (86, 22, 12), (224, 150, 80), (193, 124, 60) # the only colours in the bold lettering
 
 def frame(u):
     sh = sheet(u['sheet'])
@@ -66,22 +66,21 @@ def outline(on, w, h, x0, top):
 def save_font(path, name, glyphs, widths, cmap, ascent, descent, layers=None, palette=None):
     from fontTools.fontBuilder import FontBuilder
     for g in glyphs.values(): g.recalcBounds(None) if g.numberOfContours else None
-    metrics = {n: (widths[n] * U, getattr(g, 'xMin', 0) or 0) for n, g in glyphs.items()} # the left edge must be stated or the two colours slip apart
+    metrics = {n: (widths[n] * U, getattr(g, 'xMin', 0) or 0) for n, g in glyphs.items()} # the left edge must be stated or the colours slip apart
     fb = FontBuilder(16 * U, isTTF=True); fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs); fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=ascent * U, descent=-descent * U); fb.setupNameTable({'familyName': name, 'styleName': 'Regular'}); fb.setupOS2(sTypoAscender=ascent * U, sTypoDescender=-descent * U, usWinAscent=ascent * U, usWinDescent=descent * U); fb.setupPost()
     if layers: fb.setupCOLR(layers); fb.setupCPAL([[tuple(v / 255 for v in c) + (1,) for c in palette]])
     fb.font['head'].created = fb.font['head'].modified = 3850000000; fb.font.recalcTimestamp = False; fb.font.flavor = 'woff2'; fb.save(path) # no dates, so the same art always gives the same file
 
 def letters_font(path):
-    """The bold lettering of titles, signs and dialogue, in its own two colours. The sheet has icons in place of nine characters; those fall back to the text font."""
+    """The bold lettering of titles, signs and dialogue, in its own three colours. The sheet has icons in place of nine characters; those fall back to the text font."""
     near = lambda p, q: sum((a - b) ** 2 for a, b in zip(p, q))
     glyphs, widths, cmap, layers = {'.notdef': outline(lambda x, y: False, 0, 0, 0, 0)}, {'.notdef': 8}, {}, {}
     for ch in (chr(c) for c in range(32, 127) if chr(c) not in '$+<=>@\\^`'):
-        px = cell(ch).load(); n = f'u{ord(ch)}'; cmap[ord(ch)] = n; dark = lambda p: near(p, DARK) < near(p, GOLD)
-        for name, want in ((n, dark), (n + '.g', lambda p: not dark(p))):
-            glyphs[name] = outline(lambda x, y: px[x, y][3] > 128 and want(px[x, y]), 8, 16, PULL.get(ch, 0), 13 + lift(ch)); widths[name] = 8 + 2 * PULL.get(ch, 0)
-        layers[n] = [(n + '.g', 0), (n, 1)]
-    save_font(path, 'Valley Letters', glyphs, widths, cmap, 13, 3, layers, (GOLD, DARK))
+        px = cell(ch).load(); n = f'u{ord(ch)}'; cmap[ord(ch)] = n; tones = (DARK, LIGHT, SHADE); layers[n] = [(n + '.l', 1), (n + '.s', 2), (n, 0)]
+        for name, tone in zip((n, n + '.l', n + '.s'), tones):
+            glyphs[name] = outline(lambda x, y: px[x, y][3] > 128 and min(tones, key=lambda c: near(px[x, y], c)) == tone, 8, 16, PULL.get(ch, 0), 13 + lift(ch)); widths[name] = 8 + 2 * PULL.get(ch, 0)
+    save_font(path, 'Valley Letters', glyphs, widths, cmap, 13, 3, layers, (DARK, LIGHT, SHADE))
 
 # The game's small font has little pictures in place of these, or lacks them. Drawn from its own strokes: rows down from `top` pixels above the baseline.
 DRAWN = {

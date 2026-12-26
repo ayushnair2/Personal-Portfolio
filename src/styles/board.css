@@ -24,3 +24,4 @@
 .lost .quick-nav{width:100%}.lost .board{width:calc(100% - 24px);margin:auto}
 .lost h1{font-size:calc(48*var(--p));line-height:calc(52*var(--p))}
 .credits h2{margin-top:22px}.credits p{margin-top:8px}.credits .repo{display:inline-flex;min-height:44px;align-items:center}
+@media (max-width:350px){.note h1{font-size:calc(32*var(--p));line-height:calc(36*var(--p))}}
