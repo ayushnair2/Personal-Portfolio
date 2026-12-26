@@ -9,3 +9,4 @@ art-source/
 __pycache__/
 # My own working notes
 docs/decisions.md
+docs/run-report.md
