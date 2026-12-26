@@ -112,7 +112,7 @@ const enter = (id: PlaceId) => change(() => Room.enter(id, world.kit), (room) =>
 const leave = () => { const room = inRoom(); if (!room) return Promise.resolve(); const [x, y] = v.doors[room.id]; return change(() => Promise.resolve(world), () => [x, y + 4], 'down', () => 'You are back outside.'); };
 get('leave').addEventListener('click', () => { if (dialogOpen()) return; void leave().then(() => stage.focus({ preventScroll: true })); });
 
-const nameSky = () => { const now = sky(); skyButton.querySelector('span')!.textContent = now[0]!.toUpperCase() + now.slice(1); };
+const nameSky = () => { const now = sky(); skyButton.querySelector('.hour')!.textContent = now[0]!.toUpperCase() + now.slice(1); };
 skyButton.addEventListener('click', () => { nextSky(); nameSky(); draw(); });
 setInterval(() => { const was = skyButton.textContent; nameSky(); if (was !== skyButton.textContent && !loop.running) draw(); }, 60_000); nameSky();
 

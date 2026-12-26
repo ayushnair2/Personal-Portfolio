@@ -48,7 +48,7 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
       <div id="stage" class="stage" tabindex="0" role="application" aria-label="Village map. Use the arrow keys or WASD to walk, and Enter or E to go inside, open something or talk to someone. The village menu opens the same places without walking."><canvas aria-hidden="true"></canvas></div>
       <div class="fade" id="fade"></div>
       <div class="inside" id="inside" hidden><p class="room"></p><button type="button" id="leave">Go outside</button></div>
-      <button type="button" class="sky" id="sky">Time: <span>Day</span></button>
+      <button type="button" class="sky" id="sky"><span>Time: </span><span class="hour">Day</span></button>
       <p class="told" id="told" role="status"></p>
       <div class="hint" id="hint">
         <p class="for-touch">Tap the ground to walk. Tap a place to go in.</p>

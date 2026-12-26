@@ -2,6 +2,7 @@
 import { choices, dress, hairColor, pantsColor, pantsName, parts, randomLook, skinTone, type Look, type Part } from '../village/dress';
 import type { Way } from '../village/data';
 import { calm } from '../village/motion';
+import { sharpen } from '../sharp';
 import { show } from './panels';
 import { cleanName, type Visitor } from './visitor';
 
@@ -38,7 +39,7 @@ export class Creator {
   open(now: Visitor | null, from: HTMLElement): Promise<Visitor | null> {
     this.look = now?.look ?? randomLook(); this.name.value = now?.name ?? ''; this.way = 0; this.turnedAt = performance.now();
     this.page.querySelector('.start')!.textContent = now ? 'Done' : 'Start'; this.page.querySelector('.leave')!.textContent = now ? 'Cancel' : 'Skip';
-    this.refresh(); show(this.page, from, this.page.querySelector('h2')!);
+    this.refresh(); show(this.page, from, this.page.querySelector('h2')!); sharpen(this.page);
     const tick = (t: number) => { if (!this.page.open) return; if (!calm()) this.paint(t); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
     return new Promise((resolve) => { this.done = resolve; });
