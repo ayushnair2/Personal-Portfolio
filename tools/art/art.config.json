@@ -5,8 +5,14 @@
     "comment": "hair: number in hairstyles.png, counted left to right. shirt: number in shirts.png. pants: 0 long trousers, 1 shorts. skin: row in skinColors.png, 0 to 23. Colours are #rrggbb.",
     "skin": 5, "hair": 0, "hairColor": "#3a2418", "eyeColor": "#3b2314",
     "shirt": 43, "pants": 0, "pantsColor": "#2e3f63", "shoes": 2,
-    "speed": 78, "frameMs": 130,
-    "walk": { "down": [1, 0, 2, 0], "right": [7, 6, 8, 6], "up": [13, 12, 14, 12], "left": [7, 6, 8, 6] }
+    "speed": 80,
+    "runComment": "The game's own run. frames: numbers in farmer_base.png, standing first. steps: which of those frames, for how many milliseconds, and how far the body lifts, in quarters of an art pixel. Left is right, flipped.",
+    "frames": { "down": [0, 1, 18, 2, 19], "right": [6, 20, 11, 21, 17], "up": [12, 13, 22, 14, 23] },
+    "steps": {
+      "down": [[0, 90, 0], [1, 60, 2], [2, 120, 4], [1, 60, 2], [0, 90, 0], [3, 60, 2], [4, 120, 4], [3, 60, 2]],
+      "right": [[0, 80, 0], [0, 10, 1], [1, 140, 2], [2, 100, 0], [0, 80, 0], [0, 10, 1], [3, 140, 2], [4, 100, 0]],
+      "up": [[0, 90, 0], [1, 60, 2], [2, 120, 3], [1, 60, 2], [0, 90, 0], [3, 60, 2], [4, 120, 3], [3, 60, 2]]
+    }
   },
   "wardrobe": {
     "comment": "What visitors can choose. The numbers mean the same as in farmer, and the first tone or colour is only a starting point: Random picks any. Only these pieces are packed.",

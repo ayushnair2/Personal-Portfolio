@@ -14,7 +14,7 @@ import { World } from '../village/world';
 import { Creator } from './creator';
 import { dialogOpen, openPanel, setUpDialogs } from './panels';
 import { NOTE, Secrets } from './secrets';
-import { say } from './talk';
+import { ready, say } from './talk';
 import { saveVisitor, savedVisitor, setGreeted, wasGreeted, type Visitor } from './visitor';
 
 /** Somewhere to walk to and do something. `does` finishes the sentence "Press E to". */
@@ -23,7 +23,7 @@ interface Spot { id: string; at: Point; hits: Box[]; does: () => string; run: (f
 const get = (id: string) => document.getElementById(id)!;
 const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt'), inside = get('inside'), told = get('told'), fade = get('fade'), skyButton = get('sky');
 const partNames: Record<Part, string> = { ...Object.fromEntries(content.projects.map((p) => [p.id, p.name])) as Record<'trade' | 'gridiron' | 'teachly' | 'minewatch', string>, jobs: 'job board', now: 'what is happening now', education: 'education', skills: 'skills', resume: 'resume', interests: 'interests', race: 'race board', github: 'GitHub', linkedin: 'LinkedIn' };
-const hideHint = () => { hint.hidden = true; };
+const hideHint = () => { if (!hint.hidden) hint.hidden = true; };
 
 let wake = () => {}, openPlace = (id: PlaceId, from: HTMLElement, part?: Part) => { if (!dialogOpen()) openPanel(id, from, part); };
 setUpDialogs(() => wake());
@@ -80,7 +80,8 @@ function showPrompt() {
 }
 function findNear() {
   let best: Spot | null = null, reach = 20;
-  for (const s of spots) for (const [x, y] of s.reach ? [s.at, s.reach] : [s.at]) { const d = Math.hypot(x - me.x, y - me.y); if (d < reach) { reach = d; best = s; } }
+  const far = ([x, y]: Point) => Math.hypot(x - me.x, y - me.y);
+  for (const s of spots) { const d = s.reach ? Math.min(far(s.at), far(s.reach)) : far(s.at); if (d < reach) { reach = d; best = s; } }
   if (best === near) return;
   near = best; showPrompt();
 }
@@ -96,12 +97,12 @@ function walkTo(to: Point, spot: Spot | null = null) {
   me.path = []; findNear(); draw(); arrive();
 }
 
-/* Doors. The picture fades for a moment, or simply changes with reduced motion. */
-const pause = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
+/* Doors. The picture fades to black and back at the game's pace, or simply changes with reduced motion. */
+const FADE = 530, pause = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 async function change(to: () => Promise<Scene>, at: (next: Scene) => Point, facing: Way, words: (next: Scene) => string) {
-  if (busy) return; busy = true; halt(); secrets.stop(); if (!calm()) { fade.classList.add('on'); await pause(180); }
+  if (busy) return; busy = true; halt(); secrets.stop(); const coming = to(); coming.catch(() => {}); if (!calm()) { fade.classList.add('on'); await pause(FADE); }
   try {
-    const next = await to(); scene = next; me.ground = next.ground; [me.x, me.y] = at(next); me.facing = facing; const room = inRoom();
+    const next = await coming; scene = next; me.ground = next.ground; [me.x, me.y] = at(next); me.facing = facing; const room = inRoom();
     spots = room ? indoors(room) : outside; near = hover = null; stage.classList.remove('can-open'); inside.hidden = !room; if (room) inside.querySelector('.room')!.textContent = room.name;
     view = next.fit(canvas, stage.clientWidth, stage.clientHeight); hideHint(); prompt.hidden = true; findNear(); tell(words(next));
   } catch { tell('That room did not load. The menu still opens everything in it.'); }
@@ -167,6 +168,10 @@ if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, k
 const creator = new Creator(wardrobe, mirror), changeButton = get('change');
 changeButton.addEventListener('click', () => { if (dialogOpen() || busy) return; halt(); void creator.open(visitor, changeButton).then((next) => { if (next) { wear(next); saveVisitor(next); } }); });
 const saved = savedVisitor(); wear(saved ?? visitor); findNear(); wake();
+/* Once the page is quiet, get the rooms, the faces and the night ready, so nothing loads or decodes during a walk. */
+const later = (run: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 1500));
+later(() => world.warm()); for (const id of placeIds) later(() => { void Room.enter(id, world.kit).then((room) => { for (const { who } of room.people) if (who.portrait) ready(who.portrait); }).catch(() => {}); });
+for (const { who } of world.people) if (who.portrait) later(() => ready(who.portrait!));
 if (!saved) {
   hideHint(); const next = await creator.open(null, stage) ?? { name: '', look: randomLook() };
   wear(next); saveVisitor(next);

@@ -21,7 +21,7 @@ export const pantsName = (i: number) => wardrobe.pants[i]!;
 export const skinTone = (i: number) => `rgb(${wardrobe.skins[i]![2]!.join()})`;
 
 const W = 16, H = 32;
-/** A sheet laid out like farmer.png: standing plus four steps, for down, right, up and left. */
+/** A sheet laid out like farmer.png: standing plus four frames of a run, for down, right, up and left. */
 export function dress(look: Look, sheet: CanvasImageSource): HTMLCanvasElement {
   const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })!] as const; };
   const [out, to] = canvas(W * 5, H * 4), [scrap, s] = canvas(W, H);

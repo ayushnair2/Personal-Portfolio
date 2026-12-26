@@ -49,18 +49,15 @@ def frame(n, way):
     return out
 
 def build(out):
-    walk = C['walk']; ways = ('down', 'right', 'up', 'left')
-    im = Image.new('RGBA', (16 * 5, 32 * 4))
+    ways = ('down', 'right', 'up', 'left'); im = Image.new('RGBA', (16 * 5, 32 * 4)); side = lambda way: 'right' if way == 'left' else way
     for r, way in enumerate(ways):
-        frames = [{'down': 0, 'right': 6, 'up': 12, 'left': 6}[way]] + walk[way]
-        for c, n in enumerate(frames):
-            f = frame(n, 'right' if way == 'left' else way)
-            im.paste(f.transpose(Image.FLIP_LEFT_RIGHT) if way == 'left' else f, (c * 16, r * 32))
+        for c, n in enumerate(C['frames'][side(way)]):
+            f = frame(n, side(way)); im.paste(f.transpose(Image.FLIP_LEFT_RIGHT) if way == 'left' else f, (c * 16, r * 32))
     im.save(os.path.join(out, 'farmer.png'), optimize=True)
-    return dict(w=16, h=32, rows={w: i for i, w in enumerate(ways)}, frames=4, ms=C['frameMs'], speed=C['speed'])
+    return dict(w=16, h=32, rows={w: i for i, w in enumerate(ways)}, speed=C['speed'], run={w: C['steps'][side(w)] for w in ways})
 
 
-FRAMES = [0, 1, 2, 6, 7, 8, 12, 13, 14] # standing and walking, for down, right and up
+FRAMES = [n for way in ('down', 'right', 'up') for n in C['frames'][way]]
 def wardrobe(out):
     """Every piece a visitor can choose, uncoloured. src/village/dress.ts puts them together like frame() does."""
     w = CONFIG['wardrobe']; base, pants, hair, shirts = (sheet('Characters/Farmer/' + n) for n in ('farmer_base', 'pants', 'hairstyles', 'shirts'))
@@ -78,5 +75,5 @@ def wardrobe(out):
     return dict(hair=[dict(at=i, up=int(n >= 16)) for i, n in enumerate(w['hair'])], shirts=len(w['shirt']), pants=[name for _, name in w['pants']], skins=[tones(skins, 3, n) for n in w['skin']], naturalSkins=w['naturalSkins'], hairColors=w['hairColors'], pantsColors=w['pantsColors'],
                 shoes=tones(shoes, 4, C['shoes']), eyes=list(rgb(C['eyeColor'])), bob=[BOB[n] for n in FRAMES], hairRow=rows, shirtAt=len(FRAMES) * 16,
                 base=dict(skin=[list(c) for c in SKIN], sleeve=[list(c) for c in SLEEVE], shoe=[list(c) for c in SHOE], eyes=list(EYE)),
-                walk={way: [{'down': 0, 'right': 3, 'up': 6}[way]] + [FRAMES.index(n) for n in C['walk'][way]] for way in ('down', 'right', 'up')},
+                walk={way: [FRAMES.index(n) for n in C['frames'][way]] for way in ('down', 'right', 'up')},
                 me=dict(skin=w['skin'].index(C['skin']), hair=w['hair'].index(C['hair']), shirt=w['shirt'].index(C['shirt']), pants=[p for p, _ in w['pants']].index(C['pants'])))

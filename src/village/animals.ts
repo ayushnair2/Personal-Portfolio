@@ -32,9 +32,9 @@ export class Animal {
     if (this.going <= 0 || !this.free(x, y)) { this.wait = 1.5 + Math.random() * 4; this.going = 0; } else { this.x = x; this.y = y; }
   }
 
-  draw(cx: CanvasRenderingContext2D, sprites: CanvasImageSource) {
+  draw(cx: CanvasRenderingContext2D, sprites: CanvasImageSource, d: number) {
     const a = this.v.animals[this.kind]!, flip = a.rows[this.way] === undefined, row = a.rows[flip ? 'right' : this.way]!, [bx, by] = this.v.boxes[this.kind]!;
-    const frame = this.going > 0 ? Math.floor((this.time * 1000) / a.ms) % a.frames : 0, x = Math.round(this.x - a.w / 2), y = Math.round(this.y - a.h);
+    const frame = this.going > 0 ? Math.floor((this.time * 1000) / a.ms) % a.frames : 0, x = Math.round((this.x - a.w / 2) * d) / d, y = Math.round((this.y - a.h) * d) / d;
     cx.save();
     if (flip) { cx.translate(2 * x + a.w, 0); cx.scale(-1, 1); }
     cx.drawImage(sprites, bx + frame * a.w, by + row * a.h, a.w, a.h, x, y, a.w, a.h); cx.restore();

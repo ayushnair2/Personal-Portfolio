@@ -70,7 +70,7 @@ def save_font(path, name, glyphs, widths, cmap, ascent, descent, layers=None, pa
     fb = FontBuilder(16 * U, isTTF=True); fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs); fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=ascent * U, descent=-descent * U); fb.setupNameTable({'familyName': name, 'styleName': 'Regular'}); fb.setupOS2(sTypoAscender=ascent * U, sTypoDescender=-descent * U, usWinAscent=ascent * U, usWinDescent=descent * U); fb.setupPost()
     if layers: fb.setupCOLR(layers); fb.setupCPAL([[tuple(v / 255 for v in c) + (1,) for c in palette]])
-    fb.font.flavor = 'woff2'; fb.save(path)
+    fb.font['head'].created = fb.font['head'].modified = 3850000000; fb.font.recalcTimestamp = False; fb.font.flavor = 'woff2'; fb.save(path) # no dates, so the same art always gives the same file
 
 def letters_font(path):
     """The bold lettering of titles, signs and dialogue, in its own two colours. The sheet has icons in place of nine characters; those fall back to the text font."""

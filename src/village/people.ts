@@ -19,7 +19,7 @@ export class Villager {
   /** where a visitor stands to talk */
   readonly from: Point;
   facing: Way = 'down';
-  constructor(readonly who: Person, readonly sheet: HTMLImageElement) { this.at = inPixels(who.at); this.from = who.talkFrom ? inPixels(who.talkFrom) : [this.at[0] + 18, this.at[1] + 4]; }
+  constructor(readonly who: Person, readonly sheet: ImageBitmap) { this.at = inPixels(who.at); this.from = who.talkFrom ? inPixels(who.talkFrom) : [this.at[0] + 18, this.at[1] + 4]; }
 
   static in(place: Person['place']) { return Promise.all(people.filter((p) => p.place === place).map(async (p) => new Villager(p, await loadImage(p.sprite)))); }
   /** Their feet, which nobody can walk through. */

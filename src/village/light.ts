@@ -1,4 +1,7 @@
 /* Day, evening and night, by the visitor's own clock unless they press the button. */
+import type { Point } from './data';
+import type { View } from './scene';
+
 export type Sky = 'day' | 'evening' | 'night';
 export const skies: Sky[] = ['day', 'evening', 'night'];
 
@@ -22,20 +25,24 @@ function hole(cx: CanvasRenderingContext2D, [x, y, far]: Light) {
   }
 }
 
-/** The dark over a map, with a soft hole for every light. The fixed lights are painted once, so a frame only adds the visitor's own. */
+/** The dark over a map, with a soft hole for every light. The fixed lights are painted once, so a frame only adds the visitor's own, in a small box around them. */
 export class Dark {
   private still: Partial<Record<Sky, HTMLCanvasElement>> = {};
-  private frame = canvas(1, 1);
+  private box = canvas(1, 1);
   private own: HTMLCanvasElement;
   constructor(private w: number, private h: number, private lights: readonly Light[], private far = 44) { const cx = canvas(far * 2, far * 2); hole(cx, [far, far, far]); this.own = cx.canvas; }
 
-  over(cx: CanvasRenderingContext2D, [ox, oy]: readonly [number, number], x: number, y: number) {
+  over({ cx, d }: View, [ox, oy]: Point, x: number, y: number) {
     const now = sky(); if (now === 'day') return;
-    const { width, height } = cx.canvas, { frame, far } = this; if (frame.canvas.width !== width || frame.canvas.height !== height) { frame.canvas.width = width; frame.canvas.height = height; }
-    frame.globalCompositeOperation = 'copy'; frame.drawImage(this.still[now] ??= this.paint(TINT[now]), -ox, -oy);
-    frame.globalCompositeOperation = 'destination-out'; frame.drawImage(this.own, Math.round(x) - ox - far, Math.round(y) - oy - far);
-    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(frame.canvas, 0, 0); cx.restore();
+    const { box, far } = this, dark = this.at(now), size = far * 2 * d, left = Math.round(x * d) - far * d, top = Math.round(y * d) - far * d, cam = [Math.round(ox * d), Math.round(oy * d)] as const, { width, height } = cx.canvas;
+    if (box.canvas.width !== size) { box.canvas.width = box.canvas.height = size; box.imageSmoothingEnabled = false; }
+    box.setTransform(d, 0, 0, d, -left, -top); box.globalCompositeOperation = 'copy'; box.drawImage(dark, 0, 0);
+    box.setTransform(1, 0, 0, 1, 0, 0); box.globalCompositeOperation = 'destination-out'; box.drawImage(this.own, 0, 0, size, size);
+    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(box.canvas, left - cam[0], top - cam[1]);
+    cx.beginPath(); cx.rect(0, 0, width, height); cx.rect(left - cam[0], top - cam[1], size, size); cx.clip('evenodd');
+    cx.setTransform(d, 0, 0, d, -cam[0], -cam[1]); cx.drawImage(dark, 0, 0); cx.restore();
   }
 
+  at(now: Exclude<Sky, 'day'>) { return (this.still[now] ??= this.paint(TINT[now])); }
   private paint(tint: string) { const cx = canvas(this.w, this.h); cx.fillStyle = tint; cx.fillRect(0, 0, this.w, this.h); cx.globalCompositeOperation = 'destination-out'; for (const light of this.lights) hole(cx, light); return cx.canvas; }
 }

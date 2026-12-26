@@ -1,10 +1,11 @@
 /* Someone on foot: held keys, or a route to follow. */
-import type { Point, Way } from './data';
+import type { FarmerSheet, Point, Way } from './data';
 import type { Ground } from './ground';
 
 export class Walker {
   facing: Way = 'down';
   moving = false;
+  /** how far since the last stop, in art pixels */
   walked = 0;
   path: Point[] = [];
   /** what they look like, laid out like farmer.png. Without one they look like the site's owner. */
@@ -14,25 +15,29 @@ export class Walker {
   get at(): Point { return [this.x, this.y]; }
   halt() { this.path = []; this.moving = false; }
 
-  private go(dx: number, dy: number) {
-    if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) return;
-    this.x += dx; this.y += dy; this.walked += Math.hypot(dx, dy); this.moving = true;
-    if (Math.abs(dx) > Math.abs(dy) * 0.9) this.facing = dx < 0 ? 'left' : 'right'; else this.facing = dy < 0 ? 'up' : 'down';
+  /** The frame to show and how far it lifts. It follows the distance covered, so the feet never slide. */
+  pose(run: FarmerSheet['run']): readonly [frame: number, lift: number] {
+    if (!this.moving) return [0, 0];
+    const steps = run[this.facing]; let all = 0; for (const s of steps) all += s[1];
+    let t = ((this.walked / this.speed) * 1000 + steps[0]![1]) % all; // a run starts on the first step, not on the standing frame
+    for (const [frame, ms, lift] of steps) { if (t < ms) return [frame, lift]; t -= ms; }
+    return [0, 0];
   }
+
+  private go(dx: number, dy: number) { if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) return; this.x += dx; this.y += dy; this.walked += Math.hypot(dx, dy); this.moving = true; }
 
   /** Held keys win over a route. True when a route has just ended. */
   step(dt: number, keys: ReadonlySet<Way>): boolean {
     const dx = Number(keys.has('right')) - Number(keys.has('left')), dy = Number(keys.has('down')) - Number(keys.has('up'));
-    let left = this.speed * dt; this.moving = false;
+    let left = this.speed * dt; if (!this.moving) this.walked = 0; this.moving = false;
     if (dx || dy) {
-      this.path = []; this.push(dx, dy, left);
-      if (!this.moving) this.facing = dx ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
-      return false;
+      this.path = []; this.facing = dx ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; // the side view wins on a diagonal, as in the game
+      this.push(dx, dy, left); return false;
     }
     if (!this.path.length) return false;
     while (left > 0 && this.path.length) {
       const [x, y] = this.path[0]!, ex = x - this.x, ey = y - this.y, d = Math.hypot(ex, ey), g = Math.min(left, d);
-      if (d > 0.001) this.go((ex / d) * g, (ey / d) * g);
+      if (d > 0.001) { this.go((ex / d) * g, (ey / d) * g); this.facing = Math.abs(ex) > Math.abs(ey) * 0.9 ? (ex < 0 ? 'left' : 'right') : ey < 0 ? 'up' : 'down'; }
       if (d <= left) { this.x = x; this.y = y; this.path.shift(); }
       left -= g;
     }
@@ -40,13 +45,12 @@ export class Walker {
   }
 
   private push(dx: number, dy: number, far: number) {
-    const hits = (x: number, y: number) => this.ground.hits(x, y), d = dx && dy ? far * Math.SQRT1_2 : far;
-    const mx = dx && !hits(this.x + dx * d, this.y) ? dx * d : 0, my = dy && !hits(this.x + mx, this.y + dy * d) ? dy * d : 0;
-    if (mx || my) { this.go(mx, my); return; }
+    const { ground } = this, d = dx && dy ? far * Math.SQRT1_2 : far;
+    const mx = ground.along(this.x, this.y, dx * d), my = ground.up(this.x + mx, this.y, dy * d);
+    if (Math.abs(mx) > 1e-6 || Math.abs(my) > 1e-6) { this.go(mx, my); return; }
     for (const s of [6, -6, 2, -2]) { // slip round a corner, or into a narrow gap, instead of catching on it
-      const way = Math.sign(s);
-      if (dx && !dy && !hits(this.x + dx * 3, this.y + s) && !hits(this.x, this.y + way * d)) { this.go(0, way * d); return; }
-      if (dy && !dx && !hits(this.x + s, this.y + dy * 3) && !hits(this.x + way * d, this.y)) { this.go(way * d, 0); return; }
+      if (dx && !dy && !ground.hits(this.x + dx * 3, this.y + s)) { const slip = ground.up(this.x, this.y, Math.sign(s) * d); if (slip) { this.go(0, slip); return; } }
+      if (dy && !dx && !ground.hits(this.x + s, this.y + dy * 3)) { const slip = ground.along(this.x, this.y, Math.sign(s) * d); if (slip) { this.go(slip, 0); return; } }
     }
   }
 }

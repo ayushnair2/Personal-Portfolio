@@ -61,6 +61,16 @@ export class Ground {
     return false;
   }
 
+  /** How far feet can really go sideways, or up and down, when they want to go this far. They stop right against a wall, whatever the frame rate. */
+  along(x: number, y: number, want: number) { return this.until(want, (d) => this.hits(x + d, y), want > 0 ? x + FEET.x : x - FEET.x); }
+  up(x: number, y: number, want: number) { return this.until(want, (d) => this.hits(x, y + d), want > 0 ? y : y - FEET.up); }
+  private until(want: number, blocked: (d: number) => boolean, edge: number) {
+    if (!want || !blocked(want)) return want;
+    const { cell } = this.v, way = Math.sign(want);
+    for (let line = way > 0 ? Math.floor((edge + want) / cell) : Math.ceil((edge + want) / cell); (line * cell - edge) * way > 0; line -= way) { const d = line * cell - edge; if (!blocked(d)) return d; }
+    return 0;
+  }
+
   private nearest([x, y]: Point) {
     let found = 0, best = Infinity;
     for (let c = 0; c < this.reach.length; c++) if (this.reach[c]) { const [a, b] = this.middle(c), d = (a - x) ** 2 + (b - y) ** 2; if (d < best) { best = d; found = c; } }

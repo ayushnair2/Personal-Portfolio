@@ -30,6 +30,10 @@ function type(text: string) {
 /** Shows the full line and its answers. True when there was something left to type. */
 function finish(): boolean { const was = typing !== 0; cancelAnimationFrame(typing); typing = 0; line.textContent = whole; answers.classList.remove('wait'); return was; }
 
+const faces = new Map<string, HTMLImageElement>();
+/** Loads and unpacks a portrait before it is needed. */
+export function ready(path: string) { if (faces.has(path)) return; const image = new Image(); image.src = path; faces.set(path, image); image.decode().catch(() => faces.delete(path)); }
+
 export function say(words: Line, from: HTMLElement) {
   find('h2').textContent = words.who;
   const picture = words.face, drawn = !!picture && 'sheet' in picture; box.classList.toggle('no-face', !picture); portrait.hidden = drawn || !picture; face.hidden = !drawn;

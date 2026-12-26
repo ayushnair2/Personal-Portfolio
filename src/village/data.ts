@@ -11,7 +11,8 @@ export interface AnimalSheet { w: number; h: number; frames: number; ms: number;
 
 /** Ground to walk on: solid cells as run lengths, and where walking starts. */
 export interface Land { cell: number; gw: number; gh: number; solid: number[]; spawn: [number, number]; cols?: number; water?: [number, number][] }
-export interface FarmerSheet { w: number; h: number; rows: Record<Way, number>; frames: number; ms: number; speed: number }
+/** run: the frames of a run, each with its time in milliseconds and how far the body lifts, in quarters of an art pixel. */
+export interface FarmerSheet { w: number; h: number; rows: Record<Way, number>; speed: number; run: Record<Way, [frame: number, ms: number, lift: number][]> }
 
 export interface Village extends Land {
   w: number; h: number; cols: number; rows: number;
@@ -42,5 +43,6 @@ async function load<T>(name: string): Promise<T> { const reply = await fetch(`/a
 export const loadVillage = () => load<Village>('village');
 export const loadPlans = () => load<Record<PlaceId, Plan>>('rooms');
 
-export async function loadImage(path: string): Promise<HTMLImageElement> { const image = new Image(); image.src = path; await image.decode(); return image; }
+/** Unpacked once, here, so nothing is left to decode while someone is walking. */
+export async function loadImage(path: string): Promise<ImageBitmap> { const image = new Image(); image.src = path; await image.decode(); return createImageBitmap(image); }
 export const loadPicture = (name: string) => loadImage(`/art/${name}.png`);
