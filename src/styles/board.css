@@ -7,6 +7,12 @@
 .sign{grid-column:1/-1;justify-self:start;margin-top:10px;font-size:calc(48*var(--p));line-height:calc(48*var(--p));height:calc(72*var(--p));padding-top:calc(12*var(--p));border:solid transparent;border-width:0 calc(48*var(--p));border-image:url(/art/ui-scroll.png) 0 12 fill / 0 calc(48*var(--p)) stretch;image-rendering:pixelated}
 .note{position:relative;padding:46px 34px 52px 36px;z-index:0;min-width:0}
 .note::before{content:'';position:absolute;inset:0;z-index:-1;border:solid transparent;border-width:32px 52px 60px 68px;border-image:url(/art/ui-paper.png) 16 26 30 34 fill / 32px 52px 60px 68px repeat;image-rendering:pixelated}
+/* Two sheets side by side: the left one is as many whole repeats as fit, so its torn edge never jumps */
+@supports (width:round(down,1px,1px)){@media (min-width:821px){
+  .note{--left:calc(194px + round(down,100% - 290px,150px))}
+  .note::before{right:auto;box-sizing:border-box;width:var(--left);border-width:32px 0 60px 194px;border-image:url(/art/ui-paper-left.png) 16 0 30 97 fill / 32px 0 60px 194px round repeat}
+  .note::after{content:'';position:absolute;inset:0 0 0 var(--left);z-index:-1;border:solid transparent;border-width:32px 96px 60px 0;border-image:url(/art/ui-paper-right.png) 16 48 30 0 fill / 32px 96px 60px 0 stretch repeat;image-rendering:pixelated}
+}}
 .c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:1/-1}
 .note h1{font-size:calc(64*var(--p));line-height:calc(68*var(--p))}.note h1+p{margin-top:14px}.note p{max-width:940px}
 .with-art{display:flex;gap:20px;justify-content:space-between}.with-art img{flex:none;align-self:flex-start}

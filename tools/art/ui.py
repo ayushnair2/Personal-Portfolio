@@ -137,7 +137,12 @@ def narrow(paper):
     """The torn paper for phones: cut and joined where both its edges run flat, so the tear has no step in it."""
     im = Image.new('RGBA', (144, paper.height)); im.paste(paper.crop((0, 0, 92, paper.height)), (0, 0)); im.paste(paper.crop((152, 0, 204, paper.height)), (92, 0)); return im
 
+def wide(paper):
+    """The torn paper for wider notes, in two parts. The left part ends in 75 columns that repeat without a step. The right part starts flat, to fill what is left over."""
+    return paper.crop((0, 0, 172, paper.height)), paper.crop((152, 0, 204, paper.height))
+
 def build(out):
+    left, right = wide(frame(CONFIG['ui']['paper'])); left.save(os.path.join(out, 'ui-paper-left.png'), optimize=True); right.save(os.path.join(out, 'ui-paper-right.png'), optimize=True)
     narrow(frame(CONFIG['ui']['paper'])).save(os.path.join(out, 'ui-paper-narrow.png'), optimize=True)
     planks().save(os.path.join(out, 'ui-planks.png'), optimize=True)
     dialogue().save(os.path.join(out, 'ui-talk.png'), optimize=True); divider().save(os.path.join(out, 'ui-post.png'), optimize=True)

@@ -172,3 +172,4 @@ The Market also uses the four project stands from the plaza.
 - **Lettering:** two small web fonts, made by `tools/art/ui.py`. Valley Text is `Fonts/SmallFont`, for reading text, menus and buttons. Valley Letters is `LooseSprites/font_bold`, for titles, signs and dialogue. The game's small font has pictures in place of `$ * < = > @`, and has no `ć`. Those seven are drawn to match, from the strokes of its other letters.
 - **Dialogue box:** the frame, fill, post and portrait panel from `LooseSprites/Cursors`, put together the way the game does.
 - The words and notes on the game's notice board were painted out before packing.
+- **Torn paper on wide notes** is two pictures, `ui-paper-left` and `ui-paper-right`, cut from the same paper so the bottom edge repeats without a step.
