@@ -1,0 +1,7 @@
+---
+/* Where to check the page against the code. Links point at one commit, so the line numbers stay right. */
+import OutLink from './OutLink.astro';
+interface Props { repo: string; commit: string; files: { what: string; path: string; lines?: string }[] }
+const { repo, commit, files } = Astro.props;
+---
+<ul class="proof">{files.map(({ what, path, lines }) => <li><b>{what}</b> <OutLink href={path.startsWith('commit/') ? `${repo}/${path}` : `${repo}/blob/${commit}/${path}${lines ? `#${lines}` : ''}`} label={path.startsWith('commit/') ? `Commit ${path.slice(7, 14)}` : path} /></li>)}</ul>

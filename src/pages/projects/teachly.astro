@@ -1,0 +1,81 @@
+---
+import list from '../../assets/shots/teachly-list.png';
+import loop from '../../assets/shots/teachly-loop.png';
+import phone from '../../assets/shots/teachly-phone.png';
+import Code from '../../components/Code.astro';
+import OutLink from '../../components/OutLink.astro';
+import Proof from '../../components/Proof.astro';
+import Shot from '../../components/Shot.astro';
+import Project from '../../layouts/Project.astro';
+
+const repo = 'https://github.com/ayushnair2/Teachly', commit = '2269d199f426bb61b47daa125f94641803613bc5';
+const talk = [
+  { who: 'Student', text: 'Opens an exercise with broken code, changes it and runs the tests.' },
+  { who: 'Browser', text: 'Runs the Python in a separate worker with Pyodide. The visible tests show their details. The hidden ones only report pass or fail.' },
+  { who: 'Server', text: 'Receives the code and the results, and asks a tutor model for the next hint. It never runs the code.' },
+  { who: 'Checker', text: 'Has Gemini review the reply, then takes out runnable code unless the student asked for a solution.' },
+  { who: 'Tutor', text: 'Answers with a hint or a question. There are five hint levels, and the tutor is told to keep the full solution for the last one.' },
+];
+const code = `def _tracer(frame, event, arg, steps=steps):
+    if event == "line":
+        steps["n"] += 1
+        if steps["n"] > max_steps:
+            raise InfiniteLoopSuspected(
+                "Exceeded the step limit while running your code -- check your "
+                "loop's exit condition (this usually means an infinite loop)."
+            )
+    return _tracer
+
+sys.settrace(_tracer)`;
+---
+<Project id="teachly" summary="An AI coding tutor for beginners. Students fix broken Python in the browser and get a question back, not the answer." note="Built with teammates at Hack the 6ix."
+  description="Teachly: an AI coding tutor that asks questions instead of giving answers, built with teammates at Hack the 6ix. How it works and one hard decision."
+  alt="Teachly. A Python exercise with an infinite loop and a hint from the tutor.">
+  <section class="note c7 problem"><h2>The problem</h2><p>An AI model told to teach by asking questions can still give in when a student types "just tell me". Teachly checks the reply on the server before the student sees it, so the rule does not depend on the model alone.</p></section>
+  <div class="c5 margin"><Shot src={phone} phone first alt="Teachly on a phone: a countdown exercise in Python, two failed tests, a step limit warning and a tutor hint asking which value changes during one loop.">Run locally with the project's offline tutor. No AI model was used.</Shot></div>
+
+  <section class="note c12"><h2>One hint, step by step</h2>
+    <ol class="talkers">{talk.map((t) => <li><b>{t.who}</b><p>{t.text}</p></li>)}</ol>
+    <h3>The system</h3>
+    <div class="system">
+      <div><b>In the browser</b><ol class="flow"><li>Next.js editor</li><li>Pyodide worker</li><li>Test results</li></ol></div>
+      <div><b>Then on the server</b><ol class="flow"><li>FastAPI</li><li>Tutor model</li><li>Gemini review</li><li>Answer check</li></ol></div>
+    </div>
+  </section>
+
+  <section class="note c12"><h2>The hard decision: stopping a loop that never ends</h2>
+    <div class="columns">
+      <div><p>One exercise has a real infinite loop as its bug. The first version ran Python on the page itself, so that loop would freeze the whole tab.</p>
+        <p>Ayush's fix counts each line of Python as it runs and stops at one million. There was a catch: Python turns this counter off as soon as it stops a test, so every later test ran without it. The fix turns it on again before each test.</p>
+        <p>A teammate later moved the code to a worker that the page can shut down after 20 seconds, and kept the count for each test.</p></div>
+      <div><Code code={code} label="Code from web/lib/pyodide/index.ts at commit be69f97" /><p class="small">From the first version, in <OutLink href={`${repo}/commit/be69f97`} label="commit be69f97" />. The current file is different.</p></div>
+    </div>
+    <Shot src={loop} alt="The countdown exercise on a desktop screen: the code on the left was stopped at the step limit, and the tutor panel asks which value changes during one loop.">The same exercise on a desktop screen, run locally with the offline tutor. No AI model was used.</Shot>
+  </section>
+
+  <section class="note c6"><h2>Who built what</h2>
+    <h3>Ayush</h3>
+    <ul class="points"><li>The first exercise screen and the first 12 debugging exercises</li><li>The split between visible and hidden tests, and the first loop guard</li><li>The first Gemini calls, and Gemini as a main tutor</li><li>Voice input and output, and the Docker setup</li></ul>
+    <h3>Teammates</h3>
+    <ul class="points"><li>The Gemini review and the tutor's prompt</li><li>The current Python worker</li><li>Most of the lessons</li><li>Sign-in, saved progress and the first answer check</li></ul>
+  </section>
+  <section class="note c6"><h2>What is unfinished</h2>
+    <ul class="points">
+      <li>The tutor server is offline, so there is no demo link here. The public site still runs the editor and the tests, but not the hints.</li>
+      <li>The hidden tests are sent to the browser with the exercise. They are hidden on screen, not secret.</li>
+      <li>The answer check looks for blocks of code. It does not compare them with the real solution.</li>
+      <li>A tutoring session is kept in the server's memory, so a restart loses it.</li>
+    </ul>
+  </section>
+  <div class="wide c12"><Shot src={list} alt="Teachly's list of ten debugging exercises grouped by difficulty, starting with four easy ones.">The debugging exercises on the live site, December 2026.</Shot></div>
+  <section class="note c12"><h2>Check it in the code</h2>
+    <Proof repo={repo} commit={commit} files={[
+      { what: 'TypeScript and Pyodide', path: 'web/lib/pyodide/index.ts' },
+      { what: 'React and Next.js', path: 'web/components/learn/ExerciseLearnView.tsx' },
+      { what: 'Python and FastAPI', path: 'server/main.py' },
+      { what: 'Gemini review', path: 'server/models/gemini.py', lines: 'L334-L443' },
+      { what: 'Answer check', path: 'server/leakage.py' },
+      { what: 'Docker', path: 'Dockerfile' },
+    ]} />
+  </section>
+</Project>

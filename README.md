@@ -1,6 +1,6 @@
 # Ayush Nair, portfolio
 
-A small static site: a Home page, a Quick view with everything on one page, and a small village you can walk through. Visitors make their own character, and Sam offers some music. Built with [Astro](https://astro.build) and TypeScript.
+A small static site: a Home page, a Quick view with everything on one page, a page for each main project, and a small village you can walk through. Visitors make their own character, go inside all five buildings, and Sam offers some music. Built with [Astro](https://astro.build) and TypeScript.
 
 Stardew Valley art by ConcernedApe. It is not covered by any licence for this code and is not for reuse.
 
@@ -17,11 +17,24 @@ npm run preview   # look at the built site
 
 ## Edit the content
 
-Everything the pages say about me is in [src/content.ts](src/content.ts). Home, Quick view and the farm panels all read it.
+Everything the pages say about me is in [src/content.ts](src/content.ts). Home, Quick view, the project pages and the farm panels all read it.
 
 - **Add a live demo:** give the project a `demo` address. Leave it out to show no link.
 - **Update the resume:** replace `public/Ayush_Nair_Resume.pdf`. Home, Quick view and the Library link to it.
+- **Update the Now note:** change `now`, both the date and the text.
+- **Skills:** each skill in `skills` names the project pages that prove it. Anything without a public project goes in `alsoUsed`.
+- **A project's story:** each one has its own page in [src/pages/projects](src/pages/projects). Its screenshots are in `src/assets/shots`. After changing a lead screenshot, run `python3 tools/art/previews.py` to remake the link previews.
 - **Add a project:** it also needs a stand, in `standItems` in `tools/art/art.config.json` and `STANDS` in `tools/art/village.py`.
+
+## Change the villagers
+
+Everyone in the village is in one file, [src/people.json](src/people.json): their name, picture, portrait, place, position and lines. To swap someone for a person you know:
+
+1. Put their picture in `public/art/people/`. It needs four frames side by side, each 16 wide and 32 tall: facing down, right, up and left.
+2. Add a 64 by 64 portrait if you have one. Leave `portrait` out to show the face from the picture.
+3. Change the name, position and lines. Positions are in tiles of 16 pixels, counted from the top left of the village or the room.
+
+Nothing else needs to change, and there is no need to run the art scripts.
 
 ## Set the site address
 
@@ -44,15 +57,16 @@ Nothing loads from Spotify until a visitor presses Yes or Listen.
 The packed pictures in `public/art` are committed, so building the site needs nothing else. To change them you need the game's unpacked files in `art-source/` (never committed), Python 3, and `pip3 install --user pillow fonttools brotli`.
 
 1. Edit [tools/art/art.config.json](tools/art/art.config.json). The `farmer` part sets how I look, and `wardrobe` lists what visitors can choose from.
-2. Run `python3 tools/art/build.py`.
+2. The rooms are in [tools/art/rooms.config.json](tools/art/rooms.config.json): their size, furniture and what a visitor can open.
+3. Run `python3 tools/art/build.py`.
 
 ## Where things are
 
 | Folder | What it holds |
 |---|---|
-| `src/pages` | The four pages |
-| `src/village` | The village itself: map data, collision, routes, animals and painting |
-| `src/farm`, `src/home` | What each page does with the village. The farm also has the character page and the dialogue |
+| `src/pages` | The pages, with one per project in `projects` |
+| `src/village` | The village itself: map data, rooms, people, collision, routes, animals, day and night, and painting |
+| `src/farm`, `src/home` | What each page does with the village. The farm also has the character page, the dialogue and the three secrets |
 | `src/music`, `src/quick` | The song pick and the Spotify player |
 | `src/styles` | One stylesheet per part of the site |
 | `tools/art` | Cuts and packs the game art. Run by hand, never by the site build |

@@ -1,0 +1,33 @@
+---
+/* The frame every project page shares: the way back, the name, the summary, the links, and the other projects. */
+import '../styles/board.css';
+import '../styles/facts.css';
+import '../styles/project.css';
+import Copy from '../components/Copy.astro';
+import Credit from '../components/Credit.astro';
+import OutLink from '../components/OutLink.astro';
+import { content, projectPath, type PageId } from '../content';
+import Page from './Page.astro';
+
+interface Props { id: PageId; summary: string; description: string; alt: string; note?: string }
+const { id, summary, description, alt, note } = Astro.props;
+const project = content.projects.find((p) => p.id === id)!, others = content.projects.filter((p) => p.page && p.id !== id);
+---
+<Page title={project.name} description={description} bodyClass={`quick project-page ${id}`} image={{ name: `preview-${id}`, alt }}>
+  <nav class="quick-nav" aria-label="Other views"><a href="/quick">Quick view</a><a href="/farm">Walk the farm</a></nav>
+  <main class="board">
+    <header class="note c12 title">
+      <h1>{project.name}</h1>
+      <p class="summary"><Copy text={summary} /></p>
+      {note && <p>{note}</p>}
+      <ul class="stack" aria-label="Built with">{project.stack.map((s) => <><li>{s}</li>{' '}</>)}</ul>
+      <div class="project-links">
+        {project.demo && <OutLink class="repo" href={project.demo} label="Live demo" name={project.name} />}
+        {project.repo && <OutLink class="repo" href={project.repo} label="Code on GitHub" name={project.name} />}
+      </div>
+    </header>
+    <slot />
+    <nav class="note c12 more" aria-label="More projects"><h2>More projects</h2><ul>{others.map((p) => <li><a href={projectPath(p)}>{p.name}</a></li>)}<li><a href="/quick#q-projects">All projects</a></li></ul></nav>
+  </main>
+  <Credit />
+</Page>

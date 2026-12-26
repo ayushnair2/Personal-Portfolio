@@ -2,12 +2,12 @@
 import '../styles/base.css';
 import { content } from '../content';
 
-interface Props { title?: string; description: string; bodyClass?: string; index?: boolean; /** fetch the fonts before the styles ask for them */ earlyFonts?: boolean }
-const { title, description, bodyClass, index = true, earlyFonts = true } = Astro.props;
+interface Props { title?: string; description: string; bodyClass?: string; index?: boolean; /** fetch the fonts before the styles ask for them */ earlyFonts?: boolean; /** the picture for link previews, in public/art, 1200 by 630 */ image?: { name: string; alt: string } }
+const { title, description, bodyClass, index = true, earlyFonts = true, image = { name: 'social', alt: `${content.name}. A pixel-art village square in spring.` } } = Astro.props;
 const fullTitle = title ? `${title}, ${content.name}` : content.name;
 /* Absolute links need the site address from src/config.ts. Until it is set, only the picture gets a (relative) link. */
 const canonical = Astro.site && index ? new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site).href : undefined;
-const preview = Astro.site ? new URL('/art/social.png', Astro.site).href : '/art/social.png';
+const picture = `/art/${image.name}.png`, preview = Astro.site ? new URL(picture, Astro.site).href : picture;
 ---
 <!doctype html>
 <html lang="en-CA">
@@ -29,7 +29,7 @@ const preview = Astro.site ? new URL('/art/social.png', Astro.site).href : '/art
     <meta property="og:image" content={preview} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${content.name}. A pixel-art village square in spring.`} />
+    <meta property="og:image:alt" content={image.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     {earlyFonts && ['valley-letters', 'bitter-400', 'bitter-700'].map((font) => <link rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossorigin />)}
   </head>

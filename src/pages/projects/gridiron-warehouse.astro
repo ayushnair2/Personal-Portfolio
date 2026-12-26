@@ -1,0 +1,77 @@
+---
+import awards from '../../assets/shots/gridiron-awards.png';
+import game from '../../assets/shots/gridiron-game.png';
+import player from '../../assets/shots/gridiron-player.png';
+import Code from '../../components/Code.astro';
+import OutLink from '../../components/OutLink.astro';
+import Proof from '../../components/Proof.astro';
+import Shot from '../../components/Shot.astro';
+import Project from '../../layouts/Project.astro';
+
+const repo = 'https://github.com/ayushnair2/Gridiron-Warehouse', commit = '2a2fc84eaf8f839e36ca08aaf7e63ed67d5426b3';
+const lanes = [
+  { name: 'Load', by: 'Python', steps: ['nflverse data', 'Load script', 'Snowflake raw tables'], text: 'Five public datasets: plays, player stats, rosters, schedules and players. New rows go to a staging table, get checked, and are swapped in within one transaction.' },
+  { name: 'Model', by: 'dbt and scikit-learn', steps: ['Raw tables', 'dbt tables and tests', 'Projections and award estimates'], text: 'dbt builds one table per player per game and one per team per game. If a test fails, nothing after it is built and the last good tables stay.' },
+  { name: 'Show', by: 'Parquet and Streamlit', steps: ['Finished tables', 'Files on a GitHub release', 'Dashboard'], text: 'The results are written to files with a list of their hashes. The public dashboard reads those files.' },
+];
+const code = `def fetch(base_url: str, cache_dir: Path, entry: dict) -> Path:
+    """The local path of one manifest entry, downloading and verifying it if needed."""
+    path = cache_dir / entry["file"]
+    if path.exists() and sha256(path) == entry["sha256"]:
+        return path
+    data = _get(f"{base_url.rstrip('/')}/{entry['file']}")
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise ValueError(f"{entry['file']} does not match the manifest's hash")
+    _write_atomic(path, data)
+    return path`;
+---
+<Project id="gridiron" summary="An NFL data pipeline and dashboard, from raw play-by-play to player projections and award estimates."
+  description="Gridiron Warehouse: an NFL data pipeline built with Python, Snowflake, dbt and Airflow, with a Streamlit dashboard. How it works and one hard decision."
+  alt="Gridiron Warehouse. A win probability chart for a playoff game.">
+  <div class="wide c12"><Shot src={game} first alt="Game page for the Chiefs' 42 to 36 overtime playoff win over the Bills in January 2022, with a win probability line and the biggest plays numbered on it.">One game, play by play. The dashboard ran locally on the project's published data. Data from nflverse, CC BY 4.0.</Shot></div>
+
+  <section class="note c12"><h2>The problem</h2><p>Play-by-play data records every snap, but it does not say how one player's season compares with another's, or what may come next. This project turns the raw files into tested tables, then into pages anyone can read without a database login.</p></section>
+
+  <section class="note c12"><h2>How it works</h2>
+    <ol class="lanes">{lanes.map((lane) => <li><div class="lane-name"><h3>{lane.name}</h3><p>{lane.by}</p></div><div><ol class="flow">{lane.steps.map((s) => <li>{s}</li>)}</ol><p>{lane.text}</p></div></li>)}</ol>
+    <p class="runner"><b>What runs it:</b> a GitHub Actions schedule, set for Tuesdays, starts one Airflow run with four tasks in order: ingest, dbt build, project and export.</p>
+  </section>
+
+  <section class="note c12"><h2>The hard decision: a public site with no database password</h2>
+    <p>The dashboard first read Snowflake directly. Hosting that for the public would mean putting database credentials on the host.</p>
+    <ol class="tries">
+      <li><h3>First</h3><p>Live Snowflake queries. Simple, but every host needs a login.</p></li>
+      <li><h3>Then</h3><p>One set of exported files, loaded whole when the app starts.</p><p><OutLink href={`${repo}/commit/cbbef38`} label="Commit cbbef38" /></p></li>
+      <li class="kept"><h3>Now</h3><p>The files are split by season and fetched when a page needs them. Snowflake is still there for local use.</p><p><OutLink href={`${repo}/commit/6d819ee`} label="Commit 6d819ee" /></p></li>
+    </ol>
+    <p>Each file is checked against its hash before the app uses it. This is the function that does it:</p>
+    <Code code={code} label="Code from dashboard/snapshot.py" />
+    <p>A test starts a fresh Python process, loads every dataset and confirms that the Snowflake connector was never imported. The cost of this choice is freshness: the public data is only as new as the last export.</p>
+  </section>
+
+  <div class="pair c12">
+    <Shot src={player} sizes="(max-width: 820px) 92vw, 530px" alt="Josh Allen's 2026 player page with ranked season stats, a rest-of-season projection with ranges, percentile bars and a chart of each game.">A player page with a projection and its range, as of week 15 of the 2026 season.</Shot>
+    <Shot src={awards} sizes="(max-width: 820px) 92vw, 530px" alt="Award Races page with a bar chart of the model's estimates for the 2026 MVP award. Brock Purdy leads, ahead of Josh Allen.">Award estimates from the model as of week 15. They are not betting odds.</Shot>
+  </div>
+
+  <section class="note c6"><h2>What is unfinished</h2>
+    <ul class="points">
+      <li>The weekly schedule stopped for three weeks in December 2026, after GitHub switched it off for inactivity. It is on again, and the updates since then were started by hand.</li>
+      <li>There is no Airflow server running all the time. Each run starts one, uses it once and ends.</li>
+      <li>Projections assume a player misses no games.</li>
+      <li>Yardage ranges for quarterbacks held 65% of the time in past seasons. The target is 80%, and the player page says so.</li>
+      <li>Corrections to older seasons need a full reload by hand.</li>
+    </ul>
+  </section>
+  <section class="note c6"><h2>Check it in the code</h2>
+    <Proof repo={repo} commit={commit} files={[
+      { what: 'Python and Snowflake', path: 'ingest/load_raw.py', lines: 'L206-L233' },
+      { what: 'SQL and dbt', path: 'dbt/gridiron/models/marts/fct_player_game.sql' },
+      { what: 'Airflow', path: 'dags/gridiron_pipeline.py', lines: 'L27-L58' },
+      { what: 'Weekly schedule', path: '.github/workflows/weekly-pipeline.yml' },
+      { what: 'Docker', path: 'Dockerfile' },
+      { what: 'Streamlit', path: 'dashboard/public_app.py' },
+      { what: 'The no-password test', path: 'tests/dashboard/test_snapshot.py', lines: 'L97-L122' },
+    ]} />
+  </section>
+</Project>

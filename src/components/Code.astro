@@ -1,0 +1,4 @@
+---
+const { code, label } = Astro.props as { code: string; label: string };
+---
+<pre class="code" tabindex="0" role="region" aria-label={label}><code>{code}</code></pre>
