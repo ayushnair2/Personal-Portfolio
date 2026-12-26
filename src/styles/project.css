@@ -15,7 +15,7 @@
 .more ul{display:flex;flex-wrap:wrap;gap:0 28px}.more a{display:inline-flex;min-height:44px;align-items:center}
 /* Steps joined by arrows. They turn downwards on a phone. */
 .flow{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 34px}
-.flow>li{position:relative;border:3px solid var(--ink);background:#fff3d6;padding:8px 12px;display:flex;align-items:center}
+.flow>li{position:relative;border:3px solid var(--ink);background:#fff3d6;padding:8px 12px;display:flex;align-items:center;text-align:center}
 .flow>li+li::before{content:'';position:absolute;right:calc(100% + 13px);top:50%;width:18px;height:3px;background:var(--ink);transform:translateY(-50%)}
 .flow>li+li::after{content:'';position:absolute;right:calc(100% + 5px);top:50%;border:7px solid transparent;border-left:9px solid var(--ink);border-right:0;transform:translateY(-50%)}
 

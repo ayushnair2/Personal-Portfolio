@@ -133,7 +133,12 @@ def planks():
     for x in range(0, 115, 18): im.paste(p.crop((1, 12, 19, 68)), (x, 0))
     im.paste(p.crop((0, 12, 19, 68)), (0, 0)); im.paste(p.crop((96, 12, 115, 68)), (96, 0)); return im
 
+def narrow(paper):
+    """The torn paper for phones: cut and joined where both its edges run flat, so the tear has no step in it."""
+    im = Image.new('RGBA', (144, paper.height)); im.paste(paper.crop((0, 0, 92, paper.height)), (0, 0)); im.paste(paper.crop((152, 0, 204, paper.height)), (92, 0)); return im
+
 def build(out):
+    narrow(frame(CONFIG['ui']['paper'])).save(os.path.join(out, 'ui-paper-narrow.png'), optimize=True)
     planks().save(os.path.join(out, 'ui-planks.png'), optimize=True)
     dialogue().save(os.path.join(out, 'ui-talk.png'), optimize=True); divider().save(os.path.join(out, 'ui-post.png'), optimize=True)
     for name, u in CONFIG['ui'].items():
