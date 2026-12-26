@@ -33,9 +33,9 @@ let telling = 0;
 /** A short line over the map, read out by screen readers too. */
 const tell = (text: string) => { told.textContent = text; told.classList.add('on'); clearTimeout(telling); telling = window.setTimeout(() => told.classList.remove('on'), 5000); };
 
-const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; throw error; });
+const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; get('change').hidden = skyButton.hidden = true; throw error; });
 const { v } = world, me = new Walker(...v.spawn, world.ground, v.farmer.speed), keys = new Set<Way>();
-let scene: Scene = world, view: View = world.fit(canvas, stage.clientWidth, stage.clientHeight), near: Spot | null = null, hover: Spot | null = null, goal: Spot | null = null, busy = false;
+let scene: Scene = world, view: View = world.fit(canvas, stage.clientWidth, stage.clientHeight), near: Spot | null = null, hover: Spot | null = null, goal: Spot | null = null, busy = false, waiting: (() => void) | null = null;
 
 const camera = () => scene.camera(view, me.x, me.y - 16);
 const inRoom = () => (scene instanceof Room ? scene : null);
@@ -87,7 +87,7 @@ function findNear() {
 }
 
 function halt() { me.halt(); keys.clear(); goal = null; }
-openPlace = (id, from, part) => { if (dialogOpen() || busy) return; halt(); secrets.stop(); findNear(); draw(); openPanel(id, from, part); };
+openPlace = (id, from, part) => { if (busy) waiting = () => openPlace(id, from, part); if (dialogOpen() || busy) return; halt(); secrets.stop(); findNear(); draw(); openPanel(id, from, part); };
 function use(spot: Spot, from: HTMLElement) { if (dialogOpen() || busy) return; halt(); if (spot.id !== 'fish') secrets.stop(); findNear(); draw(); spot.run(from); }
 function arrive() { const to = goal; goal = null; me.moving = false; if (to) { me.facing = 'up'; use(to, stage); } }
 function walkTo(to: Point, spot: Spot | null = null) {
@@ -106,7 +106,7 @@ async function change(to: () => Promise<Scene>, at: (next: Scene) => Point, faci
     spots = room ? indoors(room) : outside; near = hover = null; stage.classList.remove('can-open'); inside.hidden = !room; if (room) inside.querySelector('.room')!.textContent = room.name;
     view = next.fit(canvas, stage.clientWidth, stage.clientHeight); hideHint(); prompt.hidden = true; findNear(); tell(words(next));
   } catch { tell('That room did not load. The menu still opens everything in it.'); }
-  busy = false; draw(); fade.classList.remove('on'); wake();
+  busy = false; draw(); fade.classList.remove('on'); wake(); const next = waiting; waiting = null; next?.(); // a menu button pressed during the fade
 }
 const enter = (id: PlaceId) => change(() => Room.enter(id, world.kit), (room) => (room as Room).plan.start, 'up', () => `You are in the ${places[id].name}: ${places[id].about}.`);
 const leave = () => { const room = inRoom(); if (!room) return Promise.resolve(); const [x, y] = v.doors[room.id]; return change(() => Promise.resolve(world), () => [x, y + 4], 'down', () => 'You are back outside.'); };

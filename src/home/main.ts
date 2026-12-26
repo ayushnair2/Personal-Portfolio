@@ -6,7 +6,8 @@ import { World } from '../village/world';
 
 const STOPS: Point[] = [[620, 414], [500, 372], [400, 352], [400, 270], [520, 270], [520, 352], [400, 414]];
 const box = document.querySelector<HTMLElement>('.scene')!, canvas = box.querySelector('canvas')!, card = document.querySelector('.hello')!;
-const world = await World.load(), me = new Walker(400, 414, world.ground, world.v.farmer.speed), nobody: ReadonlySet<never> = new Set();
+const world = await World.load().catch((error: unknown) => { const still = new Image(); still.className = 'still'; still.src = '/art/square.png'; still.alt = ''; canvas.replaceWith(still); throw error; });
+const me = new Walker(400, 414, world.ground, world.v.farmer.speed), nobody: ReadonlySet<never> = new Set();
 let next = 0, rest = 1.5, view = world.fit(canvas, box.clientWidth, box.clientHeight), camera: Point = [0, 0];
 
 const draw = () => world.draw(view, camera, me);
