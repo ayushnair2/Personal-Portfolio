@@ -1,0 +1,72 @@
+/* The parts with rules of their own: where feet can go, what is remembered, the time of day and the song pick. */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { runnerImport } from 'vite';
+
+const load = async (file) => (await runnerImport(new URL(`../src/${file}`, import.meta.url).pathname.replaceAll('%20', ' '), { logLevel: 'error' })).module;
+const art = (name) => JSON.parse(readFileSync(new URL(`../public/art/${name}.json`, import.meta.url)));
+const storage = (start = {}) => { const kept = { ...start }; globalThis.localStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, value) => { kept[k] = String(value); } }; return kept; };
+
+const { Ground } = await load('village/ground.ts'), { Walker } = await load('village/walker.ts');
+const village = art('village'), rooms = art('rooms'), people = JSON.parse(readFileSync(new URL('../src/people.json', import.meta.url))).people;
+const blocks = (place) => people.filter((p) => p.place === place).map((p) => [Math.round(p.at[0] * 16) - 6, Math.round(p.at[1] * 16) - 7, 12, 8]);
+const outside = new Ground(village, blocks('village'));
+
+/** Follows a route the way the farm does, and returns where it ends. */
+function follow(ground, from, to) {
+  const me = new Walker(...from, ground, village.farmer.speed); me.path = ground.route(from, to); let frames = 0;
+  while (me.path.length && frames++ < 60 * 60) { me.step(1 / 60, new Set()); assert.ok(!ground.hits(me.x, me.y), `inside something at ${me.at}`); }
+  return me.at;
+}
+const near = ([a, b], [x, y], far) => Math.hypot(a - x, b - y) <= far;
+
+test('every door, stall and secret can be reached on foot from the start', () => {
+  const { cat, letter, fish, race } = village.spots;
+  const places = { ...village.doors, ...Object.fromEntries(village.stalls.map((s) => [s.key, [s.x, s.y]])), cat: [cat[0] - 18, cat[1]], letter: [letter[0], letter[1] + 12], fish, race };
+  for (const [name, at] of Object.entries(places)) assert.ok(near(follow(outside, village.spawn, at), at, 20), `${name} is out of reach`);
+});
+
+test('everything in a room, and the way out, can be reached', () => {
+  for (const [id, room] of Object.entries(rooms)) {
+    const ground = new Ground({ ...room, spawn: room.start }, blocks(id));
+    for (const at of [room.exit, ...room.spots.map((s) => s.at)]) assert.ok(near(follow(ground, room.start, at), at, 20), `${id}: ${at} is out of reach`);
+  }
+});
+
+test('walking covers the same ground at 30, 60 and 120 frames a second, and never enters a wall', () => {
+  const ends = [30, 60, 120].map((rate) => {
+    const me = new Walker(...village.spawn, outside, village.farmer.speed);
+    for (const [way, seconds] of [['left', 2], ['up', 1], ['right', 3], ['down', 2]]) for (let i = 0; i < seconds * rate; i++) { me.step(1 / rate, new Set([way])); assert.ok(!outside.hits(me.x, me.y)); }
+    return me.at;
+  });
+  for (const end of ends) assert.ok(near(end, ends[1], 2), `${ends.join(' and ')}`);
+});
+
+test('a diagonal is no faster, and stops at once', () => {
+  const open = { hits: () => false, along: (_x, _y, want) => want, up: (_x, _y, want) => want };
+  const far = (keys) => { const me = new Walker(0, 0, open, 80); for (let i = 0; i < 60; i++) me.step(1 / 60, new Set(keys)); const at = me.at; me.step(1 / 60, new Set()); assert.deepEqual(me.at, at); assert.equal(me.moving, false); return Math.hypot(...at); };
+  assert.ok(Math.abs(far(['left']) - 80) < 0.01); assert.ok(Math.abs(far(['left', 'up']) - 80) < 0.01); assert.equal(far(['left', 'right']), 0);
+});
+
+test('names are cut to one short line', async () => {
+  storage(); const { cleanName, NAME_LENGTH } = await load('farm/visitor.ts');
+  assert.equal(cleanName('  Robin  '), 'Robin'); assert.equal(cleanName('a\nb\u202Ec'), 'abc'); assert.equal([...cleanName('🐔'.repeat(40))].length, NAME_LENGTH); assert.equal(cleanName(' \t '), '');
+});
+
+test('a saved character comes back, and a damaged one is ignored', async () => {
+  const { saveVisitor, savedVisitor } = await load('farm/visitor.ts'), look = { skin: 1, hair: 2, hairColor: 3, shirt: 4, pants: 0, pantsColor: 1 };
+  const kept = storage(); assert.equal(savedVisitor(), null); assert.equal(saveVisitor({ name: 'Sky', look }), true); assert.deepEqual(savedVisitor(), { name: 'Sky', look });
+  for (const bad of ['{', '3', '{}', '{"name":4,"look":{}}', JSON.stringify({ name: 'x', look: { ...look, hair: 999 } }), JSON.stringify({ name: 'x', look: { ...look, skin: -1 } })]) { kept['village-visitor'] = bad; storage(kept); assert.equal(savedVisitor(), null, bad); }
+  globalThis.localStorage = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } }; assert.equal(savedVisitor(), null); assert.equal(saveVisitor({ name: '', look }), false);
+});
+
+test('day, evening and night start on the hour', async () => {
+  const { skyAt } = await load('village/light.ts');
+  assert.deepEqual([0, 5, 6, 16, 17, 19, 20, 23].map(skyAt), ['night', 'night', 'day', 'day', 'evening', 'evening', 'night', 'night']);
+});
+
+test('music points at Spotify and nowhere else', async () => {
+  const { music } = await load('music/song.ts');
+  assert.match(music.url, /^https:\/\/open\.spotify\.com\/(track|album)\/[A-Za-z0-9]{22}$/); assert.match(music.player, /^https:\/\/open\.spotify\.com\/embed\/(track|album)\/[A-Za-z0-9]{22}$/); assert.doesNotMatch(music.line, /[{}]/);
+});

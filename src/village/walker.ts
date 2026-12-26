@@ -2,6 +2,9 @@
 import type { FarmerSheet, Point, Way } from './data';
 import type { Ground } from './ground';
 
+/** The longest step taken at once, in art pixels: one frame at 60 a second. Slower screens take several, so everyone meets the same walls and gaps. */
+const STRIDE = 80 / 60;
+
 export class Walker {
   facing: Way = 'down';
   moving = false;
@@ -32,7 +35,8 @@ export class Walker {
     let left = this.speed * dt; if (!this.moving) this.walked = 0; this.moving = false;
     if (dx || dy) {
       this.path = []; this.facing = dx ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; // the side view wins on a diagonal, as in the game
-      this.push(dx, dy, left); return false;
+      for (const n = Math.max(1, Math.round(left / STRIDE)), piece = left / n; left > 1e-9; left -= piece) this.push(dx, dy, piece);
+      return false;
     }
     if (!this.path.length) return false;
     while (left > 0 && this.path.length) {

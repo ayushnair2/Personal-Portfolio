@@ -71,6 +71,7 @@ The packed pictures in `public/art` are committed, so building the site needs no
 | `src/music`, `src/quick` | The song pick and the Spotify player |
 | `src/styles` | One stylesheet per part of the site |
 | `tools/art` | Cuts and packs the game art. Run by hand, never by the site build |
+| `tests` | Quick checks of the walking, the saved character and the built pages. Run them with `npm test` |
 | `public/art` | The packed art. Every piece is listed in `docs/art-inventory.md` |
 | `public/fonts` | Two small web fonts made from the game's own lettering: Valley Text for reading and Valley Letters for titles, signs and dialogue |
 | `docs/screenshots`, `docs/lighthouse` | How the built site looks, and its Lighthouse reports |
