@@ -59,6 +59,12 @@ Packed into `sprites.png`. For pieces taken from the Town map, only the building
 | shade | LooseSprites/Cursors, 656,394,48,16 | 48 x 16 |
 | hay | Maps/spring_outdoorsTileSheet, 320,128,32,32 | 32 x 32 |
 | well | Buildings/Well, 0,0,48,80 | 48 x 80 |
+| planks, planksshort | Maps/spring_town, tiles 739, 771, 800-801, 804, 832-833, 836 | 112 x 32, 48 x 32 |
+| bin | Maps/spring_town, tiles 46, 78 | 16 x 32 |
+| pot | Maps/spring_town, tiles 56, 88 | 16 x 32 |
+| flowerbed | Town map, tiles 17,60 to 20,62 | 64 x 48 |
+| stump | Maps/spring_outdoorsTileSheet, tiles 100, 129 | 16 x 32 |
+| mushroom | Maps/spring_town, tile 887 | 16 x 16 |
 
 - **On the project stands** (Maps/springobjects, object numbers): trade: 336, 72, 336, 768, 336, 268; gridiron: 192, 192, 192, 388, 709, 390; teachly: 102, 79, 102, 102, 434, 102; minewatch: 378, 60, 380, 64, 384, 66.
 - **Crops** (TileSheets/crops, cells of 16 x 32): 22, 5, 30, 45. **Ploughed soil:** TerrainFeatures/hoeDirt.
