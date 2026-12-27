@@ -60,14 +60,21 @@ The packed pictures in `public/art` are committed, so building the site needs no
 2. The rooms are in [tools/art/rooms.config.json](tools/art/rooms.config.json): their size, furniture and what a visitor can open.
 3. Run `python3 tools/art/build.py`.
 
+## Seasons, weather and fishing
+
+- The village follows the date in Toronto: its season, and whether light rain or snow falls that day. The buttons on the farm change both for one visitor.
+- `day`, `evening` and `night` in [src/people.json](src/people.json) list where a villager goes. A stop can name a pose. The tests check that nobody blocks a door or walks into furniture.
+- What the objects in the rooms say is in [src/farm/objects.ts](src/farm/objects.ts). The facts in those lines come from `src/content.ts`.
+- The fish are listed by number in `tools/art/art.config.json`. Their seasons, hours and difficulty come from the game's own data.
+
 ## Where things are
 
 | Folder | What it holds |
 |---|---|
 | `src/pages` | The pages, with one per project in `projects` |
 | `src/pages/credits.astro` | The credits. The farm menu and the book in the Library lead to it |
-| `src/village` | The village itself: map data, rooms, people, collision, routes, animals, day and night, and painting |
-| `src/farm`, `src/home` | What each page does with the village. The farm also has the character page, the dialogue and the three secrets |
+| `src/village` | The village itself: map data, rooms, people, collision, routes, animals, seasons, weather, day and night, and painting |
+| `src/farm`, `src/home` | What each page does with the village. The farm also has the character page, the dialogue, the journal, fishing and the three secrets |
 | `src/music`, `src/quick` | The song pick and the Spotify player |
 | `src/styles` | One stylesheet per part of the site |
 | `tools/art` | Cuts and packs the game art. Run by hand, never by the site build |

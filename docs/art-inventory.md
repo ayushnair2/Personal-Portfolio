@@ -173,3 +173,12 @@ The Market also uses the four project stands from the plaza.
 - **Dialogue box:** the frame, fill, post and portrait panel from `LooseSprites/Cursors`, put together the way the game does.
 - The words and notes on the game's notice board were painted out before packing.
 - **Torn paper on wide notes** is two pictures, `ui-paper-left` and `ui-paper-right`, cut from the same paper so the bottom edge repeats without a step.
+
+## Added for the living village
+
+- **Seasons:** `tiles-<season>.png` and `sprites-<season>.png` hold the same map in the game's spring, summer, fall and winter art. Only the season on show is loaded. The game has no snow for the cabin, coop and well, so they have none here.
+- **Small life and weather:** smoke, petals, leaves, birds, butterflies, rain and snow, from `LooseSprites/Cursors`, `TileSheets/critters` and the game's weather art, in `sprites-<season>.png` and `weather.png`.
+- **Journal:** `ui-journal`, `ui-unchecked`, `ui-checked` and `ui-hat`. The straw hat is in `wardrobe.png`.
+- **Fishing:** `fishing.png` is the bar, reel and fish sign from `LooseSprites/Cursors`. `fish.png` is 15 fish from `Maps/springobjects`. `src/farm/fish.json` has each one's name, difficulty, hours, seasons and weather, from `Data/Fish`.
+- **Room furniture:** single pieces from `TileSheets/furniture`, `TileSheets/Craftables` and `Maps/springobjects`, listed in `tools/art/rooms.config.json`.
+- **Torn paper:** its side edges now repeat only the rows where both run flat, so they have no step.
