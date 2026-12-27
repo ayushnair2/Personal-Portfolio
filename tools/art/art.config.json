@@ -94,6 +94,7 @@
     "fenceside": { "tiles": ["o386", "o386", "o386"], "allSolid": true },
     "planks": { "tiles": ["t800 t801 t739 t801 t801 t771 t804", "t832 t833 t833 t833 t833 t833 t836"] },
     "planksshort": { "tiles": ["t800 t801 t804", "t832 t833 t836"] },
+    "flowerbed": { "map": "Town", "cells": [17, 60, 21, 63], "layers": ["Back", "Buildings", "Front"], "from": "to", "without": "o327 o352 o175 o279 t290 t291" },
     "bin": { "tiles": ["t46", "t78"] },
     "pot": { "tiles": ["t56", "t88"] },
     "shade": { "comment": "The soft shadow the game draws in front of farm buildings: left, middle and right.", "sheet": "LooseSprites/Cursors", "rect": [656, 394, 48, 16], "wide": { "cabin": 5, "well": 3, "coop": 6 } },
