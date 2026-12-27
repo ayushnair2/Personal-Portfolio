@@ -75,8 +75,8 @@ for y in range(v.fh):
 os.makedirs(os.path.join(OUT, 'people'), exist_ok=True)
 for who, c in CONFIG['villagers'].items():
     if who == 'comment': continue
-    sh, strip = sheet('Characters/' + who.capitalize()), Image.new('RGBA', (16 * len(c['frames']), 32))
-    for i, n in enumerate(c['frames']): strip.paste(sh.crop((n % 4 * 16, n // 4 * 32, n % 4 * 16 + 16, n // 4 * 32 + 32)), (i * 16, 0))
+    sh, strip = sheet('Characters/' + who.capitalize()), Image.new('RGBA', (16 * c['cells'], 32))
+    for i in range(c['cells']): n = i; strip.paste(sh.crop((n % 4 * 16, n // 4 * 32, n % 4 * 16 + 16, n // 4 * 32 + 32)), (i * 16, 0))
     n = c['portrait']; save(strip, f'people/{who}.png'); save(sheet('Portraits/' + who.capitalize()).crop((n % 2 * 64, n // 2 * 64, n % 2 * 64 + 64, n // 2 * 64 + 64)), f'people/{who}-face.png')
 for name, c in CONFIG['extras'].items():
     if name != 'comment': pics[name] = item(c['object']) if 'object' in c else sprite(c)[0]

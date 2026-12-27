@@ -32,12 +32,13 @@ export class Ground {
   /** ground that joins up with the start */
   readonly reach: Uint8Array;
   private water: Set<number>;
+  /** the ground without anyone on it, and who is standing where */
+  private bare: { solid: Uint8Array; reach: Uint8Array };
+  private held = new Map<object, Box>();
 
-  /** `blocks` are more solid boxes, such as people. */
-  constructor(private v: Land, blocks: Box[] = []) {
+  constructor(private v: Land) {
     const size = v.gw * v.gh; this.solid = new Uint8Array(size); this.reach = new Uint8Array(size);
     let i = 0, on = false; for (const run of v.solid) { if (on) this.solid.fill(1, i, i + run); i += run; on = !on; }
-    for (const [x, y, w, h] of blocks) for (let b = Math.floor(y / v.cell); b * v.cell < y + h; b++) for (let a = Math.floor(x / v.cell); a * v.cell < x + w; a++) this.solid[b * v.gw + a] = 1;
     this.water = new Set((v.water ?? []).map(([x, y]) => y * v.cols! + x));
 
     const open = new Uint8Array(size); let start = 0, best = Infinity;
@@ -47,7 +48,17 @@ export class Ground {
     }
     const todo = [start]; this.reach[start] = 1;
     while (todo.length) { const c = todo.pop()!; for (const n of [c - 1, c + 1, c - v.gw, c + v.gw]) if (open[n] && !this.reach[n]) { this.reach[n] = 1; todo.push(n); } }
+    this.bare = { solid: this.solid.slice(), reach: this.reach.slice() };
   }
+
+  /** Someone stands here from now on, or leaves with null. Nobody can walk through them, and routes go round. */
+  hold(who: object, box: Box | null) {
+    const was = this.held.get(who); if (box) this.held.set(who, box); else this.held.delete(who);
+    if (was) this.around(was, 0, (c) => { this.solid[c] = this.bare.solid[c]!; });
+    for (const b of this.held.values()) this.around(b, 0, (c) => { this.solid[c] = 1; });
+    for (const b of [was, box]) if (b) this.around(b, 3, (c) => { this.reach[c] = this.bare.reach[c]! && !this.hits(...this.middle(c)) ? 1 : 0; });
+  }
+  private around([x, y, w, h]: Box, more: number, run: (cell: number) => void) { const { cell, gw, gh } = this.v; for (let b = Math.max(0, Math.floor(y / cell) - more); b < Math.min(gh, Math.ceil((y + h) / cell) + more); b++) for (let a = Math.max(0, Math.floor(x / cell) - more); a < Math.min(gw, Math.ceil((x + w) / cell) + more); a++) run(b * gw + a); }
 
   /** The middle of a cell. */
   middle(c: number): Point { const { gw, cell } = this.v; return [(c % gw) * cell + 2, Math.floor(c / gw) * cell + 2]; }

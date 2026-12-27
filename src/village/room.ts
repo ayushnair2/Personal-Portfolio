@@ -23,7 +23,7 @@ export class Room extends Scene {
 
   private constructor(readonly id: PlaceId, readonly plan: Plan, private picture: ImageBitmap, kit: Kit, people: Villager[]) {
     super(plan.w, plan.h, kit, people); this.name = places[id].name;
-    this.ground = new Ground({ ...plan, spawn: plan.start }, people.map((p) => p.block));
+    this.ground = new Ground({ ...plan, spawn: plan.start }); for (const p of people) p.join(this.ground);
     this.things = plan.things.map(([name, x, y]) => { const box = plan.boxes[name]!; return { box, x, y, base: y + box[3] }; }).sort((a, b) => a.base - b.base);
   }
 

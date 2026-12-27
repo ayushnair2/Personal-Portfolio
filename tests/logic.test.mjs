@@ -10,8 +10,12 @@ const storage = (start = {}) => { const kept = { ...start }; globalThis.localSto
 
 const { Ground } = await load('village/ground.ts'), { Walker } = await load('village/walker.ts');
 const village = art('village'), rooms = art('rooms'), people = JSON.parse(readFileSync(new URL('../src/people.json', import.meta.url))).people;
-const blocks = (place) => people.filter((p) => p.place === place).map((p) => [Math.round(p.at[0] * 16) - 6, Math.round(p.at[1] * 16) - 7, 12, 8]);
-const outside = new Ground(village, blocks('village'));
+/** The ground of a place with its villagers standing at one of their stops for each time of day. */
+const SKIES = ['day', 'evening', 'night'], stopsOf = (p, when) => p[when] ?? p.day ?? [{ at: p.at }], px = ([x, y]) => [Math.round(x * 16), Math.round(y * 16)];
+const peopled = (land, place, when = 'day', turn = 0) => { const ground = new Ground(land); for (const p of people) if (p.place === place) { const stops = stopsOf(p, when), [x, y] = px(stops[turn % stops.length].at); ground.hold(p, [x - 6, y - 7, 12, 8]); } return ground; };
+const outside = peopled(village, 'village');
+/** Every different way the villagers of a place can be standing. */
+const scenes = (place) => { const seen = new Set(); return SKIES.flatMap((when) => [0, 1, 2].map((turn) => [when, turn])).filter(([when, turn]) => { const key = people.filter((p) => p.place === place).map((p) => { const s = stopsOf(p, when); return s[turn % s.length].at.join(); }).join('|'); return !seen.has(key) && seen.add(key); }); };
 
 /** Follows a route the way the farm does, and returns where it ends. */
 function follow(ground, from, to) {
@@ -24,13 +28,12 @@ const near = ([a, b], [x, y], far) => Math.hypot(a - x, b - y) <= far;
 test('every door, stall and secret can be reached on foot from the start', () => {
   const { cat, letter, fish, race } = village.spots;
   const places = { ...village.doors, ...Object.fromEntries(village.stalls.map((s) => [s.key, [s.x, s.y]])), cat: [cat[0] - 18, cat[1]], letter: [letter[0], letter[1] + 12], fish, race };
-  for (const [name, at] of Object.entries(places)) assert.ok(near(follow(outside, village.spawn, at), at, 20), `${name} is out of reach`);
+  for (const [when, turn] of scenes('village')) { const ground = peopled(village, 'village', when, turn); for (const [name, at] of Object.entries(places)) assert.ok(near(turn || when !== 'day' ? ground.route(village.spawn, at).at(-1) : follow(ground, village.spawn, at), at, 20), `${name} is out of reach: ${when} ${turn}`); }
 });
 
 test('everything in a room, and the way out, can be reached', () => {
   for (const [id, room] of Object.entries(rooms)) {
-    const ground = new Ground({ ...room, spawn: room.start }, blocks(id));
-    for (const at of [room.exit, ...room.spots.map((s) => s.at)]) assert.ok(near(follow(ground, room.start, at), at, 20), `${id}: ${at} is out of reach`);
+    for (const [when, turn] of scenes(id)) { const ground = peopled({ ...room, spawn: room.start }, id, when, turn); for (const at of [room.exit, ...room.spots.map((s) => s.at)]) assert.ok(near(follow(ground, room.start, at), at, 20), `${id}: ${at} is out of reach`); }
   }
 });
 
@@ -85,4 +88,20 @@ test('every season has its own ground and sprites, all laid out alike', () => {
 test('the weather is the same for everyone on a day, and some days are wet', async () => {
   const { wetDay } = await load('village/weather.ts'); assert.equal(wetDay(new Date('2026-12-26T06:00Z'), 'winter'), wetDay(new Date('2026-12-27T04:00Z'), 'winter'));
   for (const [season, low, high] of [['winter', 0.35, 0.55], ['summer', 0.2, 0.4]]) { let wet = 0; for (let i = 0; i < 400; i++) wet += wetDay(new Date(Date.UTC(2027, 0, 1 + i, 15)), season); assert.ok(wet / 400 > low && wet / 400 < high, `${season}: ${wet / 400}`); }
+});
+
+test('villagers keep clear of doors, stalls and shelves, and have a free way between their stops', () => {
+  for (const p of people) {
+    const room = rooms[p.place], land = room ? { ...room, spawn: room.start } : village, ground = new Ground(land);
+    const keep = room ? [room.exit, room.start, ...room.spots.map((s) => s.at)] : [village.spawn, ...Object.values(village.doors), ...village.stalls.map((s) => [s.x, s.y]), village.spots.race];
+    const stops = [...new Set(SKIES.flatMap((when) => stopsOf(p, when).map((s) => px(s.at).join())))].map((s) => s.split(',').map(Number));
+    for (const at of stops) for (const spot of keep) assert.ok(!near(at, spot, 18), `${p.id} at ${at} stands on ${spot}`);
+    if (p.talkFrom) continue; // behind a counter
+    for (const [x, y] of stops) for (const [a, b] of stops) for (let i = 0; i <= 40; i++) assert.ok(!ground.hits(x + ((a - x) * i) / 40, y + ((b - y) * i) / 40), `${p.id} walks into something between ${[x, y]} and ${[a, b]}`);
+  }
+});
+
+test('when a villager moves on, the ground is free again', () => {
+  const ground = new Ground(village), was = ground.solid.slice(), reach = ground.reach.slice(), who = {}; ground.hold(who, [420, 370, 12, 8]); assert.ok(ground.hits(426, 376)); ground.hold(who, [500, 370, 12, 8]); assert.ok(!ground.hits(426, 376)); ground.hold(who, null);
+  assert.deepEqual(ground.solid, was); assert.deepEqual(ground.reach, reach);
 });

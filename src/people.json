@@ -1,31 +1,45 @@
 {
-  "about": "Every villager, in one place. sprite: a picture in public/ with frames 16 wide and 32 tall side by side, facing down, right, up and left. Give loop to play frames in a row instead. portrait: a 64 by 64 picture. Leave it out to show the face from the sprite. place: village, market, workshop, library, cabin or post. at: where they stand, and talkFrom: where a visitor stands to talk, both in tiles of 16 pixels from the top left. lines: shown one at a time. {hey} greets the visitor by name, {song} and {artist} are the pick in content.ts, and withPick replaces lines when there is a pick. answers: go is a place to show, or music.",
+  "about": "Every villager, in one place. sprite: a picture in public/ with cells 16 wide and 32 tall side by side. Four cells face down, right, up and left. Sixteen or more are the game's order: four steps facing down, then right, up and left, then poses. portrait: a 64 by 64 picture. Leave it out to show the face from the sprite. place: village, market, workshop, library, cabin or post. at: where they stand, in tiles of 16 pixels from the top left. talkFrom: where a visitor stands to talk, only needed across a counter. poses: cells to play, each for ms; wide poses use two cells side by side. day, evening, night: stops they stroll between, the first being the usual one, each with the way they face and a pose. Without them they stay at at. lines: shown one at a time. {hey} greets the visitor by name, {song} and {artist} are the pick in content.ts, and withPick replaces lines when there is a pick. answers: go is a place to show, or music.",
   "people": [
     {
       "id": "ayush", "name": "Ayush", "place": "village", "at": [28, 17.3], "sprite": "/art/people/ayush.png",
       "lines": ["{hey} Projects are at the market and work experience is at the workshop. Sam has some music for you."],
-      "answers": [{ "label": "Show me the projects", "go": "market" }, { "label": "Show me the work", "go": "workshop" }, { "label": "I'll look around" }]
+      "answers": [{"label": "Show me the projects", "go": "market"}, {"label": "Show me the work", "go": "workshop"}, {"label": "I'll look around"}]
     },
     {
-      "id": "sam", "name": "Sam", "place": "village", "at": [26.3, 23.6], "talkFrom": [25.2, 23.9], "sprite": "/art/people/sam.png", "portrait": "/art/people/sam-face.png", "bubble": "music",
-      "loop": { "ms": 300, "frames": [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 4, 3, 4] },
-      "lines": ["Want to hear some classic valley music?"], "withPick": ["Ayush's pick right now is {song} by {artist}. Want to hear it?"],
-      "answers": [{ "label": "Yes", "go": "music" }, { "label": "Not now" }]
+      "id": "sam", "name": "Sam", "place": "village", "at": [26.3, 23.6], "sprite": "/art/people/sam.png", "portrait": "/art/people/sam-face.png", "bubble": "music",
+      "poses": {"guitar": {"ms": 100, "cells": [20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23, 22, 22, 22, 23, 23, 23]}, "handheld": {"ms": 100, "cells": [16, 16, 16, 16, 16, 16, 16, 16, 17, 18, 19, 16, 16, 16, 16, 16, 17, 18, 19]}},
+      "day": [{"at": [26.3, 23.6], "pose": "guitar"}, {"at": [33.4, 22.6], "pose": "handheld"}, {"at": [25.8, 20.6], "way": "right"}],
+      "evening": [{"at": [26.3, 23.6], "pose": "guitar"}, {"at": [29.4, 24.2], "way": "down"}],
+      "night": [{"at": [26.3, 23.6], "pose": "guitar"}],
+      "lines": ["Want to hear some classic valley music?"],
+      "withPick": ["Ayush's pick right now is {song} by {artist}. Want to hear it?"],
+      "answers": [{"label": "Yes", "go": "music"}, {"label": "Not now"}]
     },
     {
       "id": "pierre", "name": "Pierre", "place": "market", "at": [4.6, 5.6], "talkFrom": [4.6, 7.4], "sprite": "/art/people/pierre.png", "portrait": "/art/people/pierre-face.png",
+      "poses": {"thinking": {"ms": 400, "cells": [20, 20, 21, 21, 22, 22, 21]}},
+      "day": [{"at": [4.6, 5.6], "way": "down"}, {"at": [7, 5.6], "way": "right"}, {"at": [3.4, 5.6], "way": "up"}],
+      "evening": [{"at": [4.6, 5.6], "pose": "thinking"}, {"at": [6.6, 5.6], "way": "down"}],
+      "night": [{"at": [4.6, 5.6], "pose": "thinking"}],
       "lines": ["Welcome in! Four projects on the stands today. Teachly was built with teammates at Hack the 6ix.", "Three of them have a page of their own, with a diagram and the hard parts. Read more on any stand takes you there."],
-      "answers": [{ "label": "Show me the projects", "go": "market" }, { "label": "Just browsing" }]
+      "answers": [{"label": "Show me the projects", "go": "market"}, {"label": "Just browsing"}]
     },
     {
-      "id": "clint", "name": "Clint", "place": "workshop", "at": [10.4, 7.6], "sprite": "/art/people/clint.png", "portrait": "/art/people/clint-face.png",
+      "id": "clint", "name": "Clint", "place": "workshop", "at": [10.7, 8.9], "sprite": "/art/people/clint.png", "portrait": "/art/people/clint-face.png",
+      "poses": {"hammer": {"ms": 100, "wide": true, "cells": [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 20, 22, 18, 16]}},
+      "day": [{"at": [10.7, 8.9], "pose": "hammer"}, {"at": [9.4, 7.2], "way": "up"}, {"at": [8.2, 8.6], "way": "down"}],
+      "evening": [{"at": [9.4, 7.2], "way": "up"}, {"at": [8.2, 8.6], "way": "left"}],
+      "night": [{"at": [8.2, 8.6], "way": "down"}],
       "lines": ["Mind the sparks. The board on the wall lists every job so far.", "Two co-op terms at Sun Life are done. Super.com is next, in January 2027."],
-      "answers": [{ "label": "Show me the jobs", "go": "workshop" }, { "label": "Thanks" }]
+      "answers": [{"label": "Show me the jobs", "go": "workshop"}, {"label": "Thanks"}]
     },
     {
       "id": "gunther", "name": "Gunther", "place": "library", "at": [6.4, 7], "talkFrom": [6.4, 9], "sprite": "/art/people/gunther.png", "portrait": "/art/people/gunther-face.png",
+      "poses": {"record": {"ms": 300, "cells": [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 2, 1]}},
+      "day": [{"at": [6.4, 7], "pose": "record"}],
       "lines": ["Quiet, please. Well, quiet enough. Ayush studies math at the University of Waterloo.", "Skills are on the right, education is on the left, and the resume is on the desk.", "Each skill points to a project that uses it. A good record names its sources."],
-      "answers": [{ "label": "Show me the library", "go": "library" }, { "label": "Thanks" }]
+      "answers": [{"label": "Show me the library", "go": "library"}, {"label": "Thanks"}]
     }
   ]
 }

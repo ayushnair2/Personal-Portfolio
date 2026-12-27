@@ -15,16 +15,20 @@ export interface Kit { sprites: ImageBitmap; boxes: Record<string, Box>; farmer:
 
 export abstract class Scene {
   protected time = 0;
+  protected me: Point = [0, 0];
   abstract readonly ground: Ground;
   private crowd: Standing[];
   private now: Standing[] = [];
   constructor(readonly w: number, readonly h: number, readonly kit: Kit, readonly people: Villager[]) {
-    this.crowd = people.map((p) => ({ y: p.at[1], draw: (cx) => { p.draw(cx, this.time); if (p.who.bubble && (calm() || this.time % 6 < 3)) this.bubble(cx, p.who.bubble, ...p.at); } }));
+    this.crowd = people.map((p) => ({ get y() { return p.at[1]; }, draw: (cx, d) => { p.draw(cx, this.me, d); if (p.who.bubble && (calm() || this.time % 6 < 3)) this.bubble(cx, p.who.bubble, ...p.at); } }));
   }
   /** Others who are always here, such as animals. */
   protected join(more: Standing[]) { this.crowd.push(...more); }
 
-  step(dt: number) { this.time += dt; }
+  /** `me` is where the visitor stands. */
+  step(dt: number, me: Point = this.me) { this.time += dt; this.me = me; for (const p of this.people) p.step(dt, me); }
+  /** For reduced motion, where nothing steps. */
+  settle(me: Point) { this.me = me; for (const p of this.people) p.settle(me); }
   abstract draw(view: View, camera: Point, who: Walker, lifted?: string, more?: Standing[]): void;
   /** Paints what is only needed later, so it does not hold up a walk. */
   warm() {}

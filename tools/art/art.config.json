@@ -25,11 +25,11 @@
     "pantsColors": [["Navy", "#2e3f63"], ["Denim", "#4a78b8"], ["Black", "#34323c"], ["Grey", "#83868f"], ["Brown", "#76502f"], ["Tan", "#c9a26a"], ["White", "#ece8dc"], ["Red", "#b23a3a"], ["Green", "#4b7d46"], ["Purple", "#7a4e9e"]]
   },
   "villagers": {
-    "comment": "Pictures for src/people.json, saved to public/art/people/. frames are numbers in the sheet, counted left to right: facing down, right, up and left, or a loop. Sam's guitar frames are the game's own. portrait is a number in the matching Portraits sheet.",
-    "sam": { "frames": [0, 20, 21, 22, 23], "portrait": 1 },
-    "pierre": { "sheet": "Pierre", "frames": [0, 4, 8, 12], "portrait": 0 },
-    "clint": { "sheet": "Clint", "frames": [0, 4, 8, 12], "portrait": 0 },
-    "gunther": { "sheet": "Gunther", "frames": [0, 4, 8, 12], "portrait": 0 }
+    "comment": "Pictures for src/people.json, saved to public/art/people/. cells is how many 16 by 32 cells of the sheet are kept, counted left to right: four steps each facing down, right, up and left, then poses. portrait is a number in the matching Portraits sheet.",
+    "sam": { "cells": 24, "portrait": 1 },
+    "pierre": { "cells": 24, "portrait": 0 },
+    "clint": { "cells": 24, "portrait": 0 },
+    "gunther": { "cells": 16, "portrait": 0 }
   },
   "extras": {
     "comment": "Small things in the village: the bubbles over people's heads, the cat, the hidden note, the bobber and the fish. A rect is x, y, width and height.",

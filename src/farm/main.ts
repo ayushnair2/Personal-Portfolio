@@ -6,7 +6,7 @@ import { loadPicture, type Box, type Part, type Point, type Way } from '../villa
 import { dress, randomLook } from '../village/dress';
 import { nextSky, sky } from '../village/light';
 import { Loop, calm, onCalmChange } from '../village/motion';
-import type { Villager } from '../village/people';
+import { towards, type Villager } from '../village/people';
 import { Room } from '../village/room';
 import type { Scene, Standing, View } from '../village/scene';
 import { after } from '../village/season';
@@ -48,15 +48,15 @@ function extras(): Standing[] {
 const draw = () => scene.draw(view, camera(), me, hover?.sign ?? near?.sign, extras());
 const loop = new Loop((dt) => {
   if (keys.size) goal = null;
-  const arrived = me.step(dt, keys); if (me.moving) { hideHint(); secrets.stop(); } if (!calm()) scene.step(dt);
+  const arrived = me.step(dt, keys); if (me.moving) { hideHint(); secrets.stop(); } for (const p of scene.people) p.waiting = goal?.id === p.who.id; if (!calm()) scene.step(dt, me.at);
   if (arrived) arrive();
   if (!busy && inRoom() && me.y > inRoom()!.plan.exit[1]) void leave();
   findNear(); draw(); if (dialogOpen() || (calm() && !keys.size)) loop.stop();
 });
-wake = () => { if (dialogOpen() || document.hidden) loop.stop(); else if (calm() && !keys.size) { loop.stop(); draw(); } else loop.start(); };
+wake = () => { if (dialogOpen() || document.hidden) loop.stop(); else if (calm() && !keys.size) { loop.stop(); scene.settle(me.at); findNear(); draw(); } else loop.start(); };
 
 /* What there is to do, outdoors and in each room. */
-const personSpot = (p: Villager): Spot => ({ id: p.who.id, at: p.from, reach: p.at, hits: [[p.at[0] - 11, p.at[1] - 34, 22, 37]], quiet: true, does: () => `talk to ${p.who.name}`, run: (from) => talk(p, from) });
+const personSpot = (p: Villager): Spot => ({ id: p.who.id, get at() { return p.from; }, get reach() { return p.at; }, get hits(): Box[] { return [[p.at[0] - 11, p.at[1] - 34, 22, 37]]; }, quiet: true, does: () => `talk to ${p.who.name}`, run: (from) => talk(p, from) });
 const outside: Spot[] = [
   ...world.people.map(personSpot),
   { id: 'cat', at: [v.spots.cat[0] - 18, v.spots.cat[1]], reach: v.spots.cat, hits: [[v.spots.cat[0] - 10, v.spots.cat[1] - 24, 20, 26]], does: () => 'pet the cat', run: () => secrets.pet() },
@@ -105,7 +105,7 @@ async function change(to: () => Promise<Scene>, at: (next: Scene) => Point, faci
   try {
     const next = await coming; scene = next; me.ground = next.ground; [me.x, me.y] = at(next); me.facing = facing; const room = inRoom();
     spots = room ? indoors(room) : outside; near = hover = null; stage.classList.remove('can-open'); inside.hidden = !room; seasonButton.hidden = weatherButton.hidden = !!room; if (room) inside.querySelector('.room')!.textContent = room.name;
-    view = next.fit(canvas, stage.clientWidth, stage.clientHeight); hideHint(); prompt.hidden = true; findNear(); tell(words(next));
+    view = next.fit(canvas, stage.clientWidth, stage.clientHeight); if (calm()) next.settle(me.at); hideHint(); prompt.hidden = true; findNear(); tell(words(next));
   } catch { tell('That room did not load. The menu still opens everything in it.'); }
   busy = false; draw(); fade.classList.remove('on'); wake(); const next = waiting; waiting = null; next?.(); // a menu button pressed during the fade
 }
@@ -115,7 +115,7 @@ get('leave').addEventListener('click', () => { if (dialogOpen()) return; void le
 
 const named = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 const nameSky = () => { skyButton.querySelector('.set')!.textContent = named(sky()); };
-skyButton.addEventListener('click', () => { nextSky(); nameSky(); draw(); });
+skyButton.addEventListener('click', () => { nextSky(); nameSky(); if (calm()) { scene.settle(me.at); findNear(); } draw(); });
 setInterval(() => { const was = skyButton.textContent; nameSky(); if (was !== skyButton.textContent && !loop.running) draw(); }, 60_000); nameSky();
 /* Pressing again while a season loads moves on to the next, and the last one asked for wins. */
 let asked = world.season;
@@ -155,7 +155,6 @@ addEventListener('resize', refit); new ResizeObserver(refit).observe(stage); // 
 document.addEventListener('visibilitychange', () => wake()); onCalmChange(() => wake());
 
 /* People. Each of them turns to whoever talks to them, and says one line at a time. */
-const towards = ([x, y]: Point, [a, b]: Point): Way => { const dx = x - a, dy = y - b; return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; };
 let visitor: Visitor = { name: '', look: randomLook() };
 const wear = (next: Visitor) => { visitor = next; me.sheet = dress(next.look, wardrobe); draw(); };
 const player = new Player(() => stage.focus({ preventScroll: true }));

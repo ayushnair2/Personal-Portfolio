@@ -5,7 +5,7 @@ import { Ground } from './ground';
 import { Life, swaying } from './life';
 import { Dark, sky } from './light';
 import { calm } from './motion';
-import { Villager } from './people';
+import { Villager, stopsOf } from './people';
 import { seasonAt, type Season } from './season';
 import { Scene, type Standing, type Thing, type View } from './scene';
 import type { Walker } from './walker';
@@ -39,9 +39,9 @@ export class World extends Scene {
 
   private constructor(readonly v: Village, public season: Season, private tiles: ImageBitmap, private sprites: ImageBitmap, private water: ImageBitmap, farmer: ImageBitmap, people: Villager[]) {
     super(v.w, v.h, { sprites, boxes: v.boxes, farmer, sheet: v.farmer, scale: v.scale }, people);
-    this.ground = new Ground(v, people.map((p) => p.block)); this.animals = Animal.all(v, this.ground);
+    this.ground = new Ground(v); for (const p of people) p.join(this.ground); this.animals = Animal.all(v, this.ground);
     const place = (end: string) => v.things.map(([name, x, y]) => { const box = v.boxes[name + end] ?? v.boxes[name]!; return { box, x, y, base: y + box[3], sways: swaying(name) }; }).sort((a, b) => a.base - b.base);
-    this.dark = new Dark(v.w, v.h, [...v.lights, ...people.map((p) => [p.at[0], p.at[1] - 14, 34] as const)]);
+    this.dark = new Dark(v.w, v.h, [...v.lights, ...people.map(({ who }) => { const { at: [x, y] } = stopsOf(who, 'night')[0]!; return [x! * T, y! * T - 14, 34] as const; })]);
     this.unlit = place(''); this.lit = place('-lit');
     this.signs = Object.entries(v.labels).map(([id, [x, y]]) => { const box = v.boxes[`label-${id}`]!; return { id, box, x: Math.round(x - box[2] / 2), y: y - 9 }; });
     this.join(this.animals.map((a) => ({ get y() { return a.y; }, draw: (cx, d) => { if (this.season !== 'winter' && !this.wet) a.draw(cx, this.sprites, d); } }))); // in winter and in the rain the farm animals stay in, as in the game
@@ -70,7 +70,7 @@ export class World extends Scene {
   /** Raining, and shown. Nothing falls with reduced motion. */
   private get wet() { return !calm() && this.skies.now === 'rain'; }
 
-  override step(dt: number) { super.step(dt); this.skies.step(dt); for (const a of this.animals) a.step(dt); this.life.step(dt, this.who?.at ?? [0, 0], !!this.who?.moving); }
+  override step(dt: number, me?: Point) { super.step(dt, me); this.skies.step(dt); for (const a of this.animals) a.step(dt); this.life.step(dt, this.who?.at ?? [0, 0], !!this.who?.moving); }
 
   override warm() { this.dark.at('evening'); this.dark.at('night'); }
 
