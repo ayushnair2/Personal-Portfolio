@@ -16,7 +16,7 @@ const rows = [
         <li data-quest={id}>
           <i class="tick" aria-hidden="true"></i>
           <div><h3><span class="sr-only state">To do: </span>{title}</h3><p>{text}{id === 'secrets' && <> <span class="found">0 of 3 found.</span></>}</p></div>
-          {go && <button type="button" class="plain" data-lead={id} aria-label={go}>Go</button>}
+          {go && <button type="button" class="plain" data-lead={id} aria-label={`Go: ${go}`}>Go</button>}
         </li>
       ))}
     </ul>

@@ -44,7 +44,7 @@ export class Journal {
     const { done } = this.page, n = quests.filter((q) => done.includes(q)).length, found = secrets.filter((s) => done.includes(s)).length;
     for (const row of this.box.querySelectorAll<HTMLElement>('[data-quest]')) { const ok = done.includes(row.dataset.quest!); row.classList.toggle('done', ok); row.querySelector('.state')!.textContent = ok ? 'Done: ' : 'To do: '; }
     this.box.querySelector('.found')!.textContent = `${found} of ${secrets.length} found.`;
-    this.button.querySelector('.set')!.textContent = `${n}/${quests.length}`; this.button.setAttribute('aria-label', `Journal, ${n} of ${quests.length} done`);
+    this.button.querySelector('.set')!.textContent = `${n}/${quests.length}`; this.button.setAttribute('aria-label', `Journal, ${n}/${quests.length} done`);
     const reward = this.box.querySelector<HTMLElement>('.reward')!; reward.classList.toggle('won', this.complete); reward.querySelector('p')!.textContent = this.complete ? 'Everything is done. The straw hat is yours.' : 'Finish the list to earn a hat for your character.';
     const hat = reward.querySelector<HTMLElement>('.hat')!; hat.hidden = !this.complete; hat.textContent = this.page.hat ? 'Take the hat off' : 'Wear the hat';
   }
