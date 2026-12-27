@@ -54,7 +54,8 @@ export class Villager {
   step(dt: number, me: Point) {
     this.time += dt; const now = sky(), stops = stopsOf(this.who, now), near = apart(me, this.at), to = inPixels(this.stop.at), there = this.at[0] === to[0] && this.at[1] === to[1];
     if (now !== this.when) { this.when = now; if (!stops.includes(this.stop)) { this.stop = stops[0]!; this.index = 0; return; } }
-    if (near < CLOSE || this.waiting) { if (this.walking) { if (near > 12) this.stand(); else return; } this.facing = towards(me, this.at); this.rest = Math.max(this.rest, 2.5); return; }
+    if (near < CLOSE || this.waiting) { if (this.walking) { this.stand(); if (this.ground?.hits(...me)) { this.ground.hold(this, null); this.walking = true; return; } } // never solid under someone's feet
+      this.facing = towards(me, this.at); this.rest = Math.max(this.rest, 2.5); return; }
     if (there) {
       if (this.walking) { this.stand(this.stop.way ?? 'down'); this.rest = 14 + Math.random() * 16; this.time = 0; }
       this.facing = this.stop.way ?? 'down'; this.rest -= dt; if (this.rest > 0 || stops.length < 2) return;

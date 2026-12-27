@@ -140,3 +140,15 @@ test('the villager maker adds one person, keeps the rest of the file, and refuse
   for (const bad of [{ name: '../..' }, { name: 'Sam' }, { lines: [] }, { place: 'moon' }, { at: [1] }, { at: ['x', 2] }, { picture: 'data:image/png;base64,AAAA' }]) assert.throws(() => add(file, { ...good, ...bad }), Error, JSON.stringify(bad));
   assert.equal(idOf('../../etc/x'), 'etc-x');
 });
+
+test('a villager who stops for someone never becomes solid under their feet', async () => {
+  globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
+  const { Villager } = await load('village/people.ts'), clint = people.find((p) => p.id === 'clint'), room = rooms.workshop; let stopped = 0; const caught = [];
+  for (let i = 0; i < 400; i++) {
+    const ground = new Ground({ ...room, spawn: room.start }), who = new Villager({ ...clint, day: clint.day.slice(1), evening: clint.day.slice(1), night: clint.day.slice(1) }, { width: 256 }); who.join(ground);
+    for (let n = 0; n < 60 * 90 && !who.walking; n++) who.step(1 / 60, [-99, -99]); for (let n = 0; n < i % 25; n++) who.step(1 / 60, [-99, -99]);
+    const turn = i * 2.399, me = [who.at[0] + Math.cos(turn) * (12 + (i % 9) / 2), who.at[1] + Math.sin(turn) * (12 + (i % 9) / 2)]; if (!who.walking || ground.hits(...me)) continue;
+    who.step(1 / 60, me); stopped++; if (ground.hits(...me)) caught.push([who.at, me]);
+  }
+  assert.ok(stopped > 50, `${stopped}`); assert.equal(caught.length, 0, `${caught.length} of ${stopped}`);
+});
