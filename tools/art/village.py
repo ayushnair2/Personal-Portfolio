@@ -112,6 +112,8 @@ fill(17, 27, 17, 28, 'S'); fill(44, 27, 44, 28, 'S'); fill(17, 26, 17, 26, 'L');
 blob(32, 36.4, 8.9, 6.2, wob=0.35); fill(18, 30, 44, 30, 'L'); fill(26, 31, 39, 31, 'S'); fill(29, 30, 34, 30, 'S')
 fill(44, 33, 45, 41, 'S'); path([(48.6, 28), (46.6, 30.6), (44.8, 33)], 0.75)
 blob(49, 41, 5.4, 1.5, wob=0.6)
+# bare patches in the grass, as on the lawns of the game's town
+for x, y, rx, ry in ((53, 29.4, 2.2, 1.2), (20.4, 31.8, 2, 1.1), (13.2, 16.6, 1.6, 1), (43.4, 12.8, 1.7, 1), (19.6, 38.2, 1.8, 1.4), (15.4, 11.4, 1.8, 1), (54.4, 36.4, 1.5, 1.4), (43.6, 36, 1, 1)): blob(x, y, rx, ry, wob=0.7)
 # the pond is the one on the game's farm. The ground under all of its banks is dirt, so grass never ends in a straight cut beside it.
 PX, PY = 25, 31
 pond = {name: [row[33:47] for row in game_map('Farm').layers[name][49:59]] for name in ('Back', 'Buildings')}
@@ -193,7 +195,7 @@ for y in range(H):
 loose = random.Random(3)
 for y in range(H):
     for x in range(W):
-        if corners(x, y) == 'SSSS' and loose.random() < 0.16: ground[y][x] = loose.choice(['o560', 'o560', 'o488', 'o231', 'o585', 'o598', 'o610'])
+        if corners(x, y) == 'SSSS' and loose.random() < 0.16: ground[y][x] = loose.choice(['o560', 'o560', 'o488', 'o231', 'o585', 'o598', 'o599', 'o610', 'o623'])
 
 layers = [ground]
 def layer(): layers.append([[None] * W for _ in range(H)]); return layers[-1]
