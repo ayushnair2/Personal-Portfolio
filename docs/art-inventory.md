@@ -152,6 +152,12 @@ Each room is an original layout. The trim, walls, floors and windows come from M
 | menu | SeedShop | [6, 14, 8, 16] |
 | sofa | SamHouse | [3, 11, 6, 13] |
 | plant | SeedShop | [1, 17, 2, 19] |
+| goods | SeedShop | [10, 17, 16, 20] |
+| produce | SeedShop | [1, 19, 2, 26] |
+| shelves | ArchaeologyHouse | [10, 5, 14, 9] |
+| shelveswide | ArchaeologyHouse | [15, 6, 21, 9] |
+
+The light under a window is townInterior tiles 228 and 260, by day only. The wall lamp is tile 1344, and the two small pictures are from TileSheets/furniture at 18,806 and 66,806.
 
 The Market also uses the four project stands from the plaza.
 
