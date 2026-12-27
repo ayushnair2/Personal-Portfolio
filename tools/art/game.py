@@ -62,7 +62,8 @@ def sprite(spec):
     if 'tiles' in spec: # rows of single tiles, the last row stands on the ground
         rows = [r.split() for r in spec['tiles']]; im = Image.new('RGBA', (len(rows[0]) * 16, len(rows) * 16)); first = 0 if spec.get('allSolid') else len(rows) - 1
         for y, r in enumerate(rows):
-            for x, k in enumerate(r): im.alpha_composite(tile(k), (x * 16, y * 16))
+            for x, k in enumerate(r):
+                if k != '.': im.alpha_composite(tile(k), (x * 16, y * 16))
         return im, [[0, first * 16, im.width, (len(rows) - first) * 16]]
     sh = sheet(spec['sheet']); parts = spec.get('parts') or [spec.get(now[0], spec['rect']) + [0, 0]]
     im = Image.new('RGBA', (max(p[4] + p[2] for p in parts), max(p[5] + p[3] for p in parts)))

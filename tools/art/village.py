@@ -47,6 +47,9 @@ put('bench', 42.2, 23); put('pots', 21.8, 14.6); put('well', 13.4, 24.4); put('c
 put('bench', 15.4, 18.4); put('scarecrow', 12.2, 38.6)
 flat('shade-cabin', 4.5, 30); flat('shade-well', 13.4, 24.4); flat('shade-coop', 12.4, 35.4)
 
+# plank fences round the gardens, as in the game's town
+put('planks', 50.6, 19.6); put('planksshort', 10.4, 20); put('planksshort', 54, 41.8); put('planks', 41, 10.4)
+
 put('race', 35.5, 28.2)
 
 DOORS = {'market': (31, 15.7), 'workshop': (46.5, 17.7), 'post': (48.5, 39.8), 'cabin': (7.1, 30.9), 'library': (7.5, 16.8)}
@@ -89,7 +92,7 @@ for row, y in enumerate((H - 2.2, H + 0.6)):
         else: put(rnd.choice(['bush', 'shrub', 'berrybush']), x - 1, y + rnd.random())
         x += 4.1 + rnd.random() * 1.7
 for kind, x, y in (('cherry', 17.4, 13.6), ('elm', 22, 12.4), ('maple', 41.8, 32.8), ('oak', 21.4, 34.6), ('cherry', 40.6, 38.4), ('cherry', 55.6, 30.6), ('pine', 2.8, 21.6), ('maple', 17.6, 24.4),
-                   ('maple', 54.2, 11.2), ('elm', 54.4, 23.8), ('elm', 21.4, 42.2)): tree(kind, x, y)
+                   ('maple', 54.2, 11.2), ('elm', 55.4, 27.2), ('elm', 21.4, 42.2)): tree(kind, x, y)
 for kind, x, y in (('berrybush', 14.2, 15.2), ('shrub', 15.6, 13.7), ('bush', 23, 12.8), ('shrub', 55, 33), ('bush', 1.2, 15), ('shrub', 11.2, 22.6), ('berrybush', 51.6, 23.4), ('berrybush', 18.6, 40.6), ('shrub', 52.2, 24.2), ('bush', 50.6, 10.6), ('shrub', 47.4, 9.9)): put(kind, x, y)
 
 # cobbles: the plaza, the street below it and the way up to the stairs
