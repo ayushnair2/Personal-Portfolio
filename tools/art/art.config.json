@@ -38,6 +38,14 @@
     "bobber": { "sheet": "LooseSprites/Cursors", "rect": [170, 1903, 7, 8] },
     "letter": { "object": 79 }, "carp": { "object": 142 }, "sunfish": { "object": 145 }, "bream": { "object": 132 }, "weed": { "object": 153 }
   },
+  "life": {
+    "comment": "Small moving things, for each season. bird: the first of nine frames in critters.png (stand, hop, look, peck, peck, sleep, and three in flight). butterfly: the row, in pixels, of three kinds with four frames each. drift: the row in Cursors.png of a petal or leaf turning over. grass: the row in grass.png of three tufts.",
+    "bird": { "spring": 25, "summer": 25, "fall": 45, "winter": 135 },
+    "butterfly": { "spring": 96, "summer": 112 },
+    "drift": { "spring": 1184, "summer": 1200, "fall": 1216 },
+    "grass": { "spring": 0, "summer": 20, "fall": 40, "winter": 80 },
+    "flakes": [391, 1236, 20, 4], "smoke": [372, 1956, 10, 10]
+  },
   "lit": {
     "comment": "Glass that glows at night, as x, y, width and height in the sprite. bright: pale blue glass. dark: dark glass between lighter bars.",
     "store": { "bright": [[13, 138, 16, 20], [48, 83, 12, 12], [75, 83, 6, 3], [81, 146, 30, 29]] },

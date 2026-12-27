@@ -9,7 +9,7 @@ import type { Walker } from './walker';
 export interface View { cx: CanvasRenderingContext2D; d: number; z: number; w: number; h: number }
 /** Something that stands at a height on the map, painted in order of its feet. */
 export interface Standing { readonly y: number; draw: (cx: CanvasRenderingContext2D, d: number) => void }
-export interface Thing { box: Box; x: number; y: number; base: number }
+export interface Thing { box: Box; x: number; y: number; base: number; /** moves in the wind */ sways?: 'tree' | 'grass' | undefined }
 /** The packed sprites of the village. Bubbles are used in rooms too. */
 export interface Kit { sprites: ImageBitmap; boxes: Record<string, Box>; farmer: ImageBitmap; sheet: FarmerSheet; scale: { desktop: number; phone: number } }
 
@@ -47,7 +47,7 @@ export abstract class Scene {
   protected clear({ cx, d }: View, [ox, oy]: Point, colour: string) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = colour; cx.fillRect(0, 0, cx.canvas.width, cx.canvas.height); cx.setTransform(d, 0, 0, d, -Math.round(ox * d), -Math.round(oy * d)); }
 
   /** `things` come sorted by their base, so only the few that move need sorting. */
-  protected stand({ cx, d, w, h }: View, [ox, oy]: Point, who: Walker, picture: CanvasImageSource, things: Thing[], more: Standing[]) {
+  protected stand({ cx, d, w, h }: View, [ox, oy]: Point, who: Walker, picture: CanvasImageSource, things: Thing[], more: Standing[], lean?: (t: Thing) => number) {
     const { now } = this; now.length = 0; now.push({ y: who.y + 1, draw: () => this.walker(cx, d, who) }, ...this.crowd, ...more); now.sort((a, b) => a.y - b.y);
     let i = 0;
     for (const t of things) {
@@ -55,9 +55,16 @@ export abstract class Scene {
       if (t.x >= ox + w || t.x + t.box[2] <= ox || t.y >= oy + h || t.base <= oy) continue;
       // a tree or a building in front of the farmer turns see-through, as in the game
       const hides = t.base > who.y + 1 && t.box[3] > 90 && t.x + 6 < who.x - 5 && t.x + t.box[2] - 6 > who.x + 5 && t.y < who.y - 24 && t.base - 30 > who.y - 8;
-      if (hides) cx.globalAlpha = 0.45; cx.drawImage(picture, t.box[0], t.box[1], t.box[2], t.box[3], t.x, t.y, t.box[2], t.box[3]); if (hides) cx.globalAlpha = 1;
+      const far = lean && t.sways ? lean(t) : 0;
+      if (hides) cx.globalAlpha = 0.45; if (far) this.bend(cx, picture, t, far); else cx.drawImage(picture, t.box[0], t.box[1], t.box[2], t.box[3], t.x, t.y, t.box[2], t.box[3]); if (hides) cx.globalAlpha = 1;
     }
     while (i < now.length) now[i++]!.draw(cx, d);
+  }
+
+  /** Leans to one side in bands of whole art pixels, so the picture stays sharp. The foot does not move. */
+  private bend(cx: CanvasRenderingContext2D, picture: CanvasImageSource, { box: [a, b, w, h], x, y }: Thing, far: number) {
+    const n = Math.abs(far) + 1, way = Math.sign(far); let top = 0;
+    for (let i = 0; i < n; i++) { const low = i === n - 1 ? h : Math.round((h * 0.75 * (i + 1)) / (n - 1 || 1)); cx.drawImage(picture, a, b + top, w, low - top, x + way * (n - 1 - i), y + top, w, low - top); top = low; }
   }
 
   /** A speech bubble over someone's head. With reduced motion it holds still. */

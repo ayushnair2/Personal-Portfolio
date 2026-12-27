@@ -20,7 +20,7 @@ def tiles():
 # ---- sprites. Everything that changes with the seasons is made in seasonal(), and has the same size in all of them. ----
 objects = sheet('Maps/springobjects')
 def item(n): return objects.crop((n % 24 * 16, n // 24 * 16, n % 24 * 16 + 16, n // 24 * 16 + 16))
-NAMES = sorted({t['name'] for t in v.things})
+NAMES = sorted({t['name'] for t in v.things if not t['name'].startswith('tuft')})
 def soil_tile(soil, up, down, left, right):
     col = {(0, 1): 1, (1, 1): 2, (1, 0): 3, (0, 0): 0}[(left, right)]; row = {(0, 1): 0, (1, 1): 1, (1, 0): 2, (0, 0): 3}[(up, down)]
     return soil.crop((col * 16, row * 16, col * 16 + 16, row * 16 + 16))
@@ -39,6 +39,18 @@ def seasonal():
     for y in range(v.fh):
         for x in range(v.fw): field.paste(soil_tile(soil, int(y > 0), int(y < v.fh - 1), int(x > 0), int(x < v.fw - 1)), (x * 16, y * 16))
     pics['field'] = field
+    # small moving things
+    life, now = CONFIG['life'], game.now[0]; cursors = sheet('LooseSprites/Cursors'); critters = sheet('TileSheets/critters')
+    bird = Image.new('RGBA', (9 * 32, 32)); n = life['bird'][now]
+    for i in range(9): bird.paste(critters.crop(((n + i) % 10 * 32, (n + i) // 10 * 32, (n + i) % 10 * 32 + 32, (n + i) // 10 * 32 + 32)), (i * 32, 0))
+    row = life['butterfly'].get(now); pics['bird'] = bird; pics['butterfly'] = critters.crop((128, row, 320, row + 16)) if row else Image.new('RGBA', (192, 16))
+    drift = Image.new('RGBA', (11 * 16, 16)); x, y, _, _ = life['flakes']
+    if now in life['drift']: drift = cursors.crop((352, life['drift'][now], 352 + 11 * 16, life['drift'][now] + 16))
+    else:
+        for i in range(11): drift.paste(cursors.crop((x + i % 5 * 4, y, x + i % 5 * 4 + 4, y + 4)), (i * 16 + 6, 6))
+    pics['drift'] = drift; x, y, w, h = life['smoke']; smoke = cursors.crop((x, y, x + w, y + h)); pics['smoke'] = Image.merge('RGBA', [c.point(lambda q: q // 2 + 40) for c in smoke.split()[:3]] + [smoke.getchannel('A')])
+    y = life['grass'][now]; tufts = sheet('TerrainFeatures/grass')
+    for i in range(3): pics[f'tuft{i}'] = tufts.crop((i * 15, y, i * 15 + 15, y + 20)); solids[f'tuft{i}'] = []
     return pics, solids
 pics, solids = seasonal()
 for t in v.things:
@@ -129,7 +141,7 @@ stalls = [dict(key=k, x=(x + 1.5) * 16, y=(y + 0.7) * 16) for k, (x, y) in v.STA
 data = dict(w=v.W * 16, h=v.H * 16, cols=v.W, rows=v.H, tileCols=COLS, layers=[[at[k] if k else 0 for row in l for k in row] for l in v.layers],
             boxes=boxes, things=placed, field=[v.fx * 16, v.fy * 16], flats=v.flats, cell=CELL, gw=GW, gh=GH, solid=runs(solid), water=[list(c) for c in sorted(v.water_cells)], wet=[list(c) for c in sorted(v.wet_cells)],
             doors={k: [round(d[0] * 16), round(d[1] * 16)] for k, d in v.DOORS.items() if d}, stalls=stalls, labels=v.LABEL_AT, hits=v.HITS, spawn=[round(n * 16) for n in v.SPAWN],
-            animals=animals, spots={k: [round(a * 16), round(b * 16)] for k, (a, b) in v.SPOTS.items()}, lights=lights, farmer=farmer.build(OUT), scale=CONFIG['scale'])
+            animals=animals, chimneys=[[round(a * 16), round(b * 16), s] for a, b, s in v.CHIMNEYS], perches=[list(p) for p in v.PERCHES], spots={k: [round(a * 16), round(b * 16)] for k, (a, b) in v.SPOTS.items()}, lights=lights, farmer=farmer.build(OUT), scale=CONFIG['scale'])
 ui.build(OUT)
 me = Image.open(os.path.join(OUT, 'farmer.png')); strip = Image.new('RGBA', (64, 32))
 for i in range(4): strip.paste(me.crop((0, i * 32, 16, i * 32 + 32)), (i * 16, 0))

@@ -278,3 +278,19 @@ HITS = {'market': [400, 80, 160, 160], 'workshop': [688, 144, 80, 128], 'post': 
 
 # where each small thing is, in tiles. fish: where to stand, and where the bobber lands
 SPOTS = {'race': (39, 28.8), 'cat': (54.6, 37.6), 'letter': (35.8, 11.4), 'fish': (31.4, 41.7), 'bobber': (31.4, 38.6)}
+
+# where smoke leaves a chimney, in tiles, and in which seasons a fire is lit
+CHIMNEYS = [(47.2, 9.9, ['spring', 'summer', 'fall', 'winter']), (8.35, 24.4, ['spring', 'fall', 'winter']), (47.6, 28.8, ['fall', 'winter']), (32.2, 6.2, ['winter']), (6.45, 9.3, ['winter'])]
+
+# tufts of tall grass in loose clumps, and open spots where a bird may land
+extra = random.Random(11)
+TREES = {(round(x), round(y) - 1) for _, x, y in trees}
+def bare(x, y): return 8 < y < H - 3 and 2 < x < W - 3 and corners(x, y) in ('LLLL', 'DDDD') and not any(layer_[y][x] for layer_ in layers[1:]) and not (fx - 1 <= x <= fx + fw and fy - 2 <= y <= fy + fh + 3)
+def stands_here(x, y): return any(t['x'] - 4 < x * 16 + 8 < t['x'] + 100 and t['y'] - 60 < y * 16 < t['y'] + 6 for t in things if t['name'] in ('store', 'museum', 'smith', 'cabin', 'post', 'well', 'coop')) or any(abs(t['x'] / 16 - x) < 2 and -1 < t['y'] / 16 - y < 2 for t in things if t['name'] in ('bench', 'pots', 'lamp', 'mailbox', 'scarecrow', 'hay', 'race'))
+OPEN = [(x, y) for y in range(H) for x in range(W) if bare(x, y) and not stands_here(x, y)]
+for x, y in OPEN:
+    if noise(x / 2.6, y / 2.6, 47) > 0.7:
+        for i in range(2): put(f'tuft{extra.choice((0, 1, 1, 2))}', x + i * 0.5 + extra.random() * 0.2 - 0.1, y + 0.55 + i * 0.35 + extra.random() * 0.15)
+PERCHES = []
+for x, y in extra.sample(OPEN, len(OPEN)):
+    if noise(x / 2.6, y / 2.6, 47) < 0.6 and all(math.hypot(x - a / 16, y - b / 16) > 4.5 for a, b in PERCHES): PERCHES.append((x * 16 + 8, y * 16 + 10))

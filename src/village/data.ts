@@ -1,5 +1,6 @@
 /* The map and the art positions, packed by tools/art/build.py into public/art. All sizes are in art pixels. */
 import type { PlaceId, ProjectId } from '../content';
+import type { Season } from './season';
 
 /** A part of a place: a project's stand, a shelf in the library, a desk in the post office. */
 export type Part = ProjectId | 'jobs' | 'now' | 'education' | 'skills' | 'resume' | 'interests' | 'race' | 'github' | 'linkedin' | 'credits';
@@ -28,6 +29,8 @@ export interface Village extends Land {
   farmer: FarmerSheet;
   /** the race board, the three secrets, and where the bobber lands */
   spots: Record<'race' | 'cat' | 'letter' | 'fish' | 'bobber', [number, number]>;
+  /** where smoke rises, and in which seasons; and open spots where birds land */
+  chimneys: [number, number, Season[]][]; perches: [number, number][];
   /** what shines at night: x, y and how far */
   lights: [number, number, number][];
   scale: { desktop: number; phone: number };

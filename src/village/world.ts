@@ -2,6 +2,7 @@
 import { Animal } from './animals';
 import { loadPicture, loadVillage, type Box, type Point, type Village } from './data';
 import { Ground } from './ground';
+import { Life, swaying } from './life';
 import { Dark, sky } from './light';
 import { calm } from './motion';
 import { Villager } from './people';
@@ -22,6 +23,8 @@ export class World extends Scene {
   private wave = -1;
   private signs: { id: string; box: Box; x: number; y: number }[];
   private dark: Dark;
+  readonly life: Life;
+  private who?: Walker;
   private lit: Thing[];
   private unlit: Thing[];
 
@@ -35,12 +38,13 @@ export class World extends Scene {
   private constructor(readonly v: Village, public season: Season, private tiles: ImageBitmap, private sprites: ImageBitmap, private water: ImageBitmap, farmer: ImageBitmap, people: Villager[]) {
     super(v.w, v.h, { sprites, boxes: v.boxes, farmer, sheet: v.farmer, scale: v.scale }, people);
     this.ground = new Ground(v, people.map((p) => p.block)); this.animals = Animal.all(v, this.ground);
-    const place = (end: string) => v.things.map(([name, x, y]) => { const box = v.boxes[name + end] ?? v.boxes[name]!; return { box, x, y, base: y + box[3] }; }).sort((a, b) => a.base - b.base);
+    const place = (end: string) => v.things.map(([name, x, y]) => { const box = v.boxes[name + end] ?? v.boxes[name]!; return { box, x, y, base: y + box[3], sways: swaying(name) }; }).sort((a, b) => a.base - b.base);
     this.dark = new Dark(v.w, v.h, [...v.lights, ...people.map((p) => [p.at[0], p.at[1] - 14, 34] as const)]);
     this.unlit = place(''); this.lit = place('-lit');
     this.signs = Object.entries(v.labels).map(([id, [x, y]]) => { const box = v.boxes[`label-${id}`]!; return { id, box, x: Math.round(x - box[2] / 2), y: y - 9 }; });
     this.join(this.animals.map((a) => ({ get y() { return a.y; }, draw: (cx, d) => { if (this.season !== 'winter') a.draw(cx, this.sprites, d); } }))); // in winter the farm animals stay in, as in the game
     const xs = v.wet.map((c) => c[0] * T), ys = v.wet.map((c) => c[1] * T), left = Math.min(...xs), top = Math.min(...ys); this.pond = [left, top, Math.max(...xs) + T - left, Math.max(...ys) + T - top];
+    this.life = new Life(v, this.kit, () => this.season, (x, y) => !this.ground.isSolid(x, y) && !this.ground.isWater(x, y)); this.life.watch([...this.unlit, ...this.lit]); this.join(this.life.birds);
     this.lay();
   }
 
@@ -61,7 +65,7 @@ export class World extends Scene {
     return [c, cx];
   }
 
-  override step(dt: number) { super.step(dt); for (const a of this.animals) a.step(dt); }
+  override step(dt: number) { super.step(dt); for (const a of this.animals) a.step(dt); this.life.step(dt, this.who?.at ?? [0, 0], !!this.who?.moving); }
 
   override warm() { this.dark.at('evening'); this.dark.at('night'); }
 
@@ -75,10 +79,11 @@ export class World extends Scene {
   }
 
   draw(view: View, camera: Point, who: Walker, lifted?: string, more: Standing[] = []) {
-    const { cx, w, h } = view, [ox, oy] = camera, [px, py, pw, ph] = this.pond;
+    this.who = who; const { cx, w, h } = view, [ox, oy] = camera, [px, py, pw, ph] = this.pond;
     if (px < ox + w && px + pw > ox && py < oy + h && py + ph > oy) this.ripple(calm() ? 0 : Math.floor(this.time * 5) % 10);
     this.clear(view, camera, '#0f3a2c'); cx.drawImage(this.floor.canvas, 0, 0);
-    this.stand(view, camera, who, this.sprites, sky() === 'day' ? this.unlit : this.lit, more);
+    this.stand(view, camera, who, this.sprites, sky() === 'day' ? this.unlit : this.lit, more, calm() ? undefined : this.life.lean);
+    if (!calm()) this.life.over(cx, [ox, oy, w, h]);
     this.dark.over(view, camera, who.x, who.y - 14);
     // the signs come last, so they stay easy to read at night
     for (const { id, box: [a, b, c, e], x, y } of this.signs) if (x < ox + w && x + c > ox && y < oy + h && y + e > oy) cx.drawImage(this.sprites, a, b, c, e, x, y - (lifted === id ? 2 : 0), c, e);
