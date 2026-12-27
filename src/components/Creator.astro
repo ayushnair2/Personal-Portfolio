@@ -1,9 +1,11 @@
 ---
 /* The character page, laid out like the game's own. Its behaviour is in src/farm/creator.ts. */
+import { readFileSync } from 'node:fs';
 import { NAME_LENGTH } from '../farm/visitor';
 const rows = [['skin', 'Skin', true], ['hair', 'Hair', false], ['hairColor', 'Hair colour', true], ['shirt', 'Shirt', false], ['pants', 'Trousers', false], ['pantsColor', 'Trouser colour', true]] as const;
+const field = `--field:url(data:image/png;base64,${readFileSync('public/art/ui-field.png', 'base64')})`; // in the page itself, so the border is there with the box
 ---
-<dialog id="creator" class="creator frame" aria-labelledby="creator-title">
+<dialog id="creator" class="creator frame" style={field} aria-labelledby="creator-title">
   <form>
     <h2 id="creator-title" tabindex="-1">Your character</h2>
     <div class="mirror">

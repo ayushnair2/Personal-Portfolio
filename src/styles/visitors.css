@@ -7,7 +7,7 @@
 .turn,.random{text-decoration:none;color:inherit;--px:2px;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;image-rendering:pixelated;background:none;min-height:48px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .turn:hover,.random:hover,.pick button:hover{filter:brightness(1.08)}
 .who-are-you{grid-row:3;grid-column:1;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
-.who-are-you input{width:100%;min-height:44px;border:calc(9*var(--p)) solid transparent;border-image:url(/art/ui-field.png) 3 fill / calc(9*var(--p)) stretch;image-rendering:pixelated;border-radius:0;background:none;color:var(--ink2);padding:0 4px}
+.who-are-you input{width:100%;min-height:44px;border:calc(9*var(--p)) solid transparent;border-image:var(--field) 3 fill / calc(9*var(--p)) stretch;image-rendering:pixelated;border-radius:0;background:none;color:var(--ink2);padding:0 4px}
 .picks{grid-column:2;grid-row:2/5;display:grid;gap:6px;align-content:start}
 .pick{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;border-bottom:2px solid #c98849;padding-bottom:6px}.pick:last-child{border:0}
 .pick button{border:0;background:none;padding:0;min-width:48px;min-height:48px;display:grid;place-items:center}

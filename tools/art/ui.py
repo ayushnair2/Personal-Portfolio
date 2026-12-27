@@ -133,6 +133,10 @@ def planks():
     for x in range(0, 115, 18): im.paste(p.crop((1, 12, 19, 68)), (x, 0))
     im.paste(p.crop((0, 12, 19, 68)), (0, 0)); im.paste(p.crop((96, 12, 115, 68)), (96, 0)); return im
 
+def torn(paper):
+    """The paper without the part of its side edges that wanders, which showed a step wherever it was cut to fit. The 16 rows that repeat have both edges flat."""
+    im = Image.new('RGBA', (paper.width, 80)); im.paste(paper.crop((0, 0, paper.width, 50)), (0, 0)); im.paste(paper.crop((0, 132, paper.width, 162)), (0, 50)); return im
+
 def narrow(paper):
     """The torn paper for phones: cut and joined where both its edges run flat, so the tear has no step in it."""
     im = Image.new('RGBA', (144, paper.height)); im.paste(paper.crop((0, 0, 92, paper.height)), (0, 0)); im.paste(paper.crop((152, 0, 204, paper.height)), (92, 0)); return im
@@ -142,13 +146,14 @@ def wide(paper):
     return paper.crop((0, 0, 172, paper.height)), paper.crop((152, 0, 204, paper.height))
 
 def build(out):
-    left, right = wide(frame(CONFIG['ui']['paper'])); left.save(os.path.join(out, 'ui-paper-left.png'), optimize=True); right.save(os.path.join(out, 'ui-paper-right.png'), optimize=True)
-    narrow(frame(CONFIG['ui']['paper'])).save(os.path.join(out, 'ui-paper-narrow.png'), optimize=True)
+    paper = torn(frame(CONFIG['ui']['paper'])); left, right = wide(paper); left.save(os.path.join(out, 'ui-paper-left.png'), optimize=True); right.save(os.path.join(out, 'ui-paper-right.png'), optimize=True)
+    narrow(paper).save(os.path.join(out, 'ui-paper-narrow.png'), optimize=True)
     planks().save(os.path.join(out, 'ui-planks.png'), optimize=True)
     dialogue().save(os.path.join(out, 'ui-talk.png'), optimize=True); divider().save(os.path.join(out, 'ui-post.png'), optimize=True)
     for name, u in CONFIG['ui'].items():
         if name == 'comment': continue
         im = frame(u)
+        if name == 'paper': im = torn(im)
         if name in ('cursor', 'hand'): im = im.crop(im.getbbox()); im = im.resize((im.width * 3, im.height * 3), Image.NEAREST)
         im.save(os.path.join(out, f'ui-{name}.png'), optimize=True)
     icon().save(os.path.join(out, 'favicon.png'), optimize=True)
