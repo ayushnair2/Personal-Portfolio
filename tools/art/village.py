@@ -42,9 +42,9 @@ put('store', 25, 15); put('museum', 5, 16); put('smith', 41, 17); put('cabin', 4
 put('mailbox', 44, 39.9)
 STANDS = {'trade': (20.8, 18), 'gridiron': (21.4, 22.2), 'teachly': (33.6, 19), 'minewatch': (36.2, 22.8)}
 for key, (x, y) in STANDS.items(): put('stand', x, y, items=key)
-for x, y in ((19.5, 24.4), (39.5, 24.4), (27.5, 25.9), (32.5, 25.9)): put('lamp', x, y)
-put('bench', 42.2, 23); put('pots', 21.8, 14.6); put('well', 13.4, 24.4); put('coop', 12.4, 35.4)
-put('bench', 15.4, 18.4); put('scarecrow', 12.2, 38.6)
+for x, y in ((19.2, 22.4), (40.2, 22.4), (27.5, 25.9), (32.5, 25.9), (17.4, 18.2), (40.2, 14.6), (17.4, 27.2), (43.4, 27.2)): put('lamp', x, y)
+put('bench', 42.2, 23); put('bench', 21.5, 25.6); put('pots', 21.8, 14.6); put('well', 13.4, 24.4); put('coop', 12.4, 35.4)
+put('bench', 13.8, 18.4); put('scarecrow', 12.2, 38.6)
 flat('shade-cabin', 4.5, 30); flat('shade-well', 13.4, 24.4); flat('shade-coop', 12.4, 35.4)
 
 # plank fences round the gardens, as in the game's town
@@ -102,7 +102,9 @@ for kind, x, y in (('cherry', 17.4, 13.6), ('elm', 22, 12.4), ('maple', 41.8, 32
 for kind, x, y in (('berrybush', 14.2, 15.2), ('shrub', 15.6, 13.7), ('bush', 23, 12.8), ('shrub', 55, 33), ('bush', 1.2, 15), ('shrub', 11.2, 22.6), ('berrybush', 18.6, 40.6), ('bush', 50.6, 10.6), ('shrub', 47.4, 9.9)): put(kind, x, y)
 
 # cobbles: the plaza, the street below it and the way up to the stairs
-fill(20, 15, 40, 24, 'C'); fill(29, 24, 32, 26, 'C'); fill(18, 26, 43, 29, 'C'); fill(STAIRS, 6, STAIRS + 3, 15, 'C')
+fill(20, 15, 40, 24, 'C'); fill(18, 15, 20, 18, 'C'); fill(29, 24, 32, 26, 'C'); fill(18, 26, 43, 29, 'C'); fill(21, 25, 25, 26, 'C')
+for x in (20, 39): fill(x, 23, x + 1, 24, 'L') # its edge steps in and out, and the street has a nook for a bench, as in the game
+fill(STAIRS, 6, STAIRS + 3, 15, 'C')
 # dirt: narrow trails to every door, the yards and the pond's banks
 path([(16, 27.4), (12, 27.6), (8.6, 26), (8, 21.5), (7.6, 17.4)], 0.75); path([(10.6, 27.4), (10.8, 31), (8, 31.2)], 0.75); blob(7.4, 31.2, 3.4, 1.2, wob=0.4)
 path([(45, 27.4), (49, 27.2), (49.4, 23), (47.4, 18.6)], 0.75)
