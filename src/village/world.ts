@@ -51,7 +51,13 @@ export class World extends Scene {
   }
 
   /** Changes the season. Only the pictures for this one are fetched. */
-  async wear(name: Season, still = () => true) { const [tiles, sprites] = await World.cloth(name); if (!still()) return; this.season = name; this.tiles = tiles; this.sprites = this.kit.sprites = sprites; this.lay(); }
+  async wear(name: Season, still = () => true) {
+    const [tiles, sprites] = await World.cloth(name); if (!still()) { tiles.close(); sprites.close(); return; }
+    // the last season's pictures go now. Left to the browser, they are cleared up a few seconds later, in the middle of a walk
+    const old = [this.tiles, this.sprites], drawn = [this.under, this.over, this.floor.canvas];
+    this.season = name; this.tiles = tiles; this.sprites = this.kit.sprites = sprites; this.lay();
+    for (const picture of old) picture.close(); for (const canvas of drawn) canvas.width = canvas.height = 0;
+  }
 
   private lay() {
     const { v, sprites } = this; [this.under] = this.paint(v.layers.slice(0, 1));
