@@ -10,5 +10,6 @@
 .music .player{max-width:420px;margin:8px -6px 0}
 @media (max-width:620px){.music .player{margin-inline:-18px}}
 .stage-wrap .player{position:absolute;right:12px;bottom:12px;width:min(360px,calc(100% - 24px));z-index:2}
-@media (max-width:820px){.stage-wrap .player{inset:6px 6px auto auto;width:min(360px,calc(100% - 12px))}}
-@media (max-height:500px){.stage-wrap .player iframe{height:80px}.stage-wrap .player{inset:6px 6px auto auto;width:300px}}
+/* On a phone it sits under the buttons for the time of day, and the news moves below it */
+@media (max-width:820px){.stage-wrap .player{inset:62px 6px auto auto;width:min(360px,calc(100% - 12px))}.stage-wrap:has(.player:not([hidden])) .told{top:300px}}
+@media (max-height:500px){.stage-wrap .player iframe{height:80px}.stage-wrap .player{inset:66px 6px auto auto;width:300px}.stage-wrap:has(.player:not([hidden])) .told{top:64px;max-width:calc(100% - 330px)}}

@@ -33,6 +33,7 @@ export class Creator {
     on('.turn', () => { this.way = (this.way + 1) % 4; this.turnedAt = performance.now(); this.paint(0); });
     on('.leave', () => page.close());
     page.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); this.finish({ name: cleanName(this.name.value), look: this.look }); });
+    addEventListener('resize', () => { if (document.activeElement === this.name) this.name.scrollIntoView({ block: 'nearest' }); }); // a keyboard that shrinks the page
     page.addEventListener('close', () => this.finish(null)); // Skip, Cancel and Escape all end here
   }
 

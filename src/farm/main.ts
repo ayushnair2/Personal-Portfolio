@@ -143,8 +143,10 @@ seasonButton.addEventListener('click', async () => {
 });
 
 const within = ([x, y]: Point, [a, b, w, h]: Box) => x >= a && x <= a + w && y >= b && y <= b + h;
+/** Small things, such as the note, get a finger's room around them. */
+const roomy = ([x, y, w, h]: Box, least: number): Box => { const a = Math.max(0, least - w) / 2, b = Math.max(0, least - h) / 2; return [x - a, y - b, w + a * 2, h + b * 2]; };
 /** People come first, then whatever is nearest to the pointer. */
-const spotUnder = (p: Point) => spots.filter((s) => s.hits.some((h) => within(p, h))).sort((a, b) => Number(!!b.reach) - Number(!!a.reach) || Number(placeIds.includes(a.id as PlaceId)) - Number(placeIds.includes(b.id as PlaceId)) || Math.abs(a.at[0] - p[0]) - Math.abs(b.at[0] - p[0]))[0] ?? null;
+const spotUnder = (p: Point, least = 0) => spots.filter((s) => s.hits.some((h) => within(p, roomy(h, least)))).sort((a, b) => Number(!!b.reach) - Number(!!a.reach) || Number(placeIds.includes(a.id as PlaceId)) - Number(placeIds.includes(b.id as PlaceId)) || Math.abs(a.at[0] - p[0]) - Math.abs(b.at[0] - p[0]))[0] ?? null;
 
 const WAYS: Record<string, Way | undefined> = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down' };
 addEventListener('keydown', (e) => {
@@ -159,7 +161,7 @@ addEventListener('keyup', (e) => { const way = WAYS[e.key.toLowerCase()]; if (wa
 for (const lost of ['blur', 'contextmenu']) addEventListener(lost, () => keys.clear());
 
 const pointAt = (e: MouseEvent): Point => { const r = stage.getBoundingClientRect(), [ox, oy] = camera(); return [(e.clientX - r.left) / view.z + ox, (e.clientY - r.top) / view.z + oy]; };
-stage.addEventListener('click', (e) => { const p = pointAt(e), spot = spotUnder(p); if (spot) walkTo(spot.at, spot); else walkTo(p); });
+stage.addEventListener('click', (e) => { const p = pointAt(e), spot = spotUnder(p) ?? (matchMedia('(pointer: coarse)').matches ? spotUnder(p, 48 / view.z) : null); if (spot) walkTo(spot.at, spot); else walkTo(p); });
 stage.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; hover = spotUnder(pointAt(e)); stage.classList.toggle('can-open', !!hover); if (!loop.running) draw(); });
 stage.addEventListener('pointerleave', () => { hover = null; if (!loop.running) draw(); });
 prompt.addEventListener('click', () => { if (near) use(near, stage); });

@@ -51,3 +51,10 @@
 /* On short screens the page scrolls, and Skip and Start stay in view */
 @media (max-height:640px){.go{position:sticky;bottom:0;background:#f7b870;padding-top:6px}}
 @media (max-width:350px){.random img{display:none}}
+/* A phone on its side: the character, the name and the choices beside each other, so nothing has to scroll and the name stays above the keyboard */
+@media (max-height:500px) and (min-width:621px){
+  .creator form{grid-template-columns:128px 178px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 18px;padding:0}.creator h2{grid-column:1/3;grid-row:1;align-self:center}
+  .go{grid-column:3;grid-row:1;position:static;padding:0}.go .btn{min-height:48px;padding:0 6px}
+  .mirror{grid-row:2;grid-column:1}.who-are-you{grid-row:2;grid-column:2;align-content:start}.picks{grid-row:2;grid-column:3;gap:0}
+  .pick{padding:0;grid-template-columns:44px minmax(0,1fr) 44px}.pick button{min-width:44px;min-height:44px}.pick p{flex-direction:row;justify-content:space-between;gap:8px}
+}
