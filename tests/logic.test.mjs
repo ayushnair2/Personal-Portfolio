@@ -111,3 +111,16 @@ test('the journal ignores anything damaged or unknown', async () => {
   assert.deepEqual(readPage(null), { done: [], noticed: false, hat: false }); for (const bad of ['{', 'null', '3', '{"done":7}']) assert.deepEqual(readPage(bad).done, [], bad);
   assert.deepEqual(readPage('{"done":["sam","x","cat","sam"],"noticed":true,"hat":1}'), { done: ['sam', 'cat'], noticed: true, hat: false });
 });
+
+test('something bites in every season, at every hour, in any weather', async () => {
+  const { biting } = await load('farm/reel.ts'); for (const s of ['spring', 'summer', 'fall', 'winter']) for (const when of SKIES) for (const wet of [true, false]) assert.ok(biting(s, when, wet).length >= 2, `${s} ${when} ${wet}`);
+  assert.ok(biting('fall', 'night', false).some((f) => f.name === 'Midnight Carp')); assert.ok(!biting('fall', 'day', false).some((f) => ['Midnight Carp', 'Catfish'].includes(f.name)));
+});
+
+test('the fishing bar: a careful hand lands a carp, an idle one loses it, and easy mode never loses', async () => {
+  const { Reel, allFish } = await load('farm/reel.ts'); const dice = (seed) => () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const run = (fish, easy, hand, seed) => { const r = new Reel(fish, easy, dice(seed)); let n = 0; while (r.state === 'playing' && n++ < 60 * 120) { r.tick(hand(r)); assert.ok(r.bar >= 0 && r.bar <= 568 - r.height); } return r.state; };
+  let v = 0, was = 0; const careful = (r) => { v = r.bar - was; was = r.bar; return r.bar + r.height / 2 + v * 14 > r.fish + 20; };
+  const won = Array.from({ length: 20 }, (_, i) => run(allFish[0], false, careful, i + 1)).filter((s) => s === 'caught').length; assert.ok(won >= 16, `${won} of 20`);
+  assert.equal(run({ difficulty: 60, motion: 'dart' }, false, () => false, 3), 'lost'); for (const fish of allFish) assert.equal(run(fish, true, () => false, 5), 'caught', fish.name);
+});

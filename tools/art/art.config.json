@@ -33,11 +33,11 @@
     "gunther": { "cells": 16, "portrait": 0 }
   },
   "extras": {
-    "comment": "Small things in the village: the bubbles over people's heads, the cat, the hidden note, the bobber and the fish. A rect is x, y, width and height.",
+    "comment": "Small things in the village: the bubbles over people's heads, the cat, the hidden note, and the bobber. A rect is x, y, width and height.",
     "music": { "sheet": "TileSheets/emotes", "rect": [0, 224, 64, 16] }, "heart": { "sheet": "TileSheets/emotes", "rect": [0, 80, 64, 16] }, "alert": { "sheet": "TileSheets/emotes", "rect": [0, 64, 64, 16] },
     "cat": { "sheet": "Animals/cat", "parts": [[64, 128, 64, 32, 0, 0], [0, 160, 128, 32, 64, 0]] },
     "bobber": { "sheet": "LooseSprites/Cursors", "rect": [170, 1903, 7, 8] },
-    "letter": { "object": 79 }, "carp": { "object": 142 }, "sunfish": { "object": 145 }, "bream": { "object": 132 }, "weed": { "object": 153 }
+    "letter": { "object": 79 }
   },
   "life": {
     "comment": "Small moving things, for each season. bird: the first of nine frames in critters.png (stand, hop, look, peck, peck, sleep, and three in flight). butterfly: the row, in pixels, of three kinds with four frames each. drift: the row in Cursors.png of a petal or leaf turning over. grass: the row in grass.png of three tufts.",
@@ -47,6 +47,7 @@
     "grass": { "spring": 0, "summer": 20, "fall": 40, "winter": 80 },
     "flakes": [391, 1236, 20, 4], "smoke": [372, 1956, 10, 10]
   },
+  "fish": [142, 145, 132, 702, 136, 137, 700, 141, 144, 138, 139, 706, 140, 143, 269],
   "lit": {
     "comment": "Glass that glows at night, as x, y, width and height in the sprite. bright: pale blue glass. dark: dark glass between lighter bars.",
     "store": { "bright": [[13, 138, 16, 20], [48, 83, 12, 12], [75, 83, 6, 3], [81, 146, 30, 29]] },

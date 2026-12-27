@@ -1,0 +1,23 @@
+---
+/* The fishing bar and the page of fish. Their behaviour is in src/farm/fishing.ts. */
+import { allFish, bitesAt } from '../farm/reel';
+const named = (s: string) => s[0]!.toUpperCase() + s.slice(1), join = (list: string[]) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
+const when = (f: (typeof allFish)[number]) => { const times = (['day', 'evening', 'night'] as const).filter((t) => bitesAt(f, t)); return `${named(f.seasons.length === 4 ? 'all year' : join(f.seasons))}${times.length < 3 ? `, ${join(times)}` : ''}${f.weather === 'rainy' ? ', in the rain' : f.weather === 'sunny' ? ', when it is dry' : ''}.`; };
+---
+<dialog id="reel" class="reel frame" aria-labelledby="reel-title" aria-describedby="reel-status">
+  <canvas width="38" height="150" aria-hidden="true"></canvas>
+  <div>
+    <h2 id="reel-title">A fish is on the line</h2>
+    <p class="status" id="reel-status"></p>
+    <button type="button" class="btn hold">Hold to reel</button>
+    <label for="easy"><input type="checkbox" id="easy" /><i aria-hidden="true"></i><span>Easy mode</span></label>
+    <button type="button" class="close">Let it go</button>
+  </div>
+</dialog>
+<dialog id="fish-page" class="panel frame" aria-labelledby="fish-title">
+  <header class="panel-head"><h2 id="fish-title" tabindex="-1">Fish in the pond</h2><button type="button" class="close">Close</button></header>
+  <div class="panel-body" tabindex="0" role="group" aria-label="Fish in the pond">
+    <p class="found-all"></p>
+    <ul class="fish-list">{allFish.map((f, i) => <li data-fish={f.id} data-name={f.name}><i style={`background-position-x:${-i * 48}px`} aria-hidden="true"></i><div><h3>Not caught yet</h3><p><span class="count"></span>{when(f)}</p></div></li>)}</ul>
+  </div>
+</dialog>

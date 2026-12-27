@@ -13,6 +13,7 @@ import { after } from '../village/season';
 import { Walker } from '../village/walker';
 import { World } from '../village/world';
 import { Creator } from './creator';
+import { openFish, play, prepare } from './fishing';
 import { Journal, type Quest } from './journal';
 import { dialogOpen, openPanel, setUpDialogs } from './panels';
 import { NOTE, Secrets } from './secrets';
@@ -35,6 +36,7 @@ const reveal = (id: PlaceId, from: HTMLElement, part?: Part) => { openPanel(id, 
 let openPlace = (id: PlaceId, from: HTMLElement, part?: Part) => { if (!dialogOpen()) reveal(id, from, part); };
 journalButton.addEventListener('click', () => { if (!dialogOpen()) openJournal(); });
 let openJournal = () => journal.open(journalButton);
+get('fish-open').addEventListener('click', () => { (get('journal') as HTMLDialogElement).close(); openFish(journalButton); });
 for (const link of document.querySelectorAll('#part-resume a')) link.addEventListener('click', () => journal.mark('resume'));
 setUpDialogs(() => wake());
 for (const button of document.querySelectorAll<HTMLElement>('[data-place]')) button.addEventListener('click', () => openPlace(button.dataset.place as PlaceId, button));
@@ -49,7 +51,7 @@ let scene: Scene = world, view: View = world.fit(canvas, stage.clientWidth, stag
 
 const camera = () => scene.camera(view, me.x, me.y - 16);
 const inRoom = () => (scene instanceof Room ? scene : null);
-const secrets = new Secrets(world, tell, () => { showPrompt(); if (!loop.running) draw(); }, (what) => journal.mark(what));
+const secrets = new Secrets(world, tell, () => { showPrompt(); if (!loop.running) draw(); }, (what) => journal.mark(what), { prepare, play: (fish) => play(fish, stage) });
 function extras(): Standing[] {
   if (scene === world) return secrets.standing(me.at, calm());
   return spots.filter((s) => !s.quiet && s !== near).map((s) => ({ y: 9999, draw: (cx) => scene.bubble(cx, 'alert', s.at[0], s.at[1], 30) })); // marks what can be opened

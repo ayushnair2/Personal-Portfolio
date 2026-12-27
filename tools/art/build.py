@@ -154,6 +154,14 @@ json.dump(data, open(os.path.join(OUT, 'village.json'), 'w'), separators=(',', '
 
 water = sheet('LooseSprites/Cursors').crop((0, 2064, 640, 2256)).resize((160, 48), Image.NEAREST)
 save(water, 'water.png')
+# the fishing bar, and the fish with the game's own difficulty, hours, seasons and weather
+cur = sheet('LooseSprites/Cursors'); reel = Image.new('RGBA', (60, 150))
+for box, to in (((644, 1999, 682, 2149), (0, 0)), ((614, 1840, 634, 1860), (40, 0)), ((682, 2078, 691, 2087), (40, 22))): reel.paste(cur.crop(box), to)
+save(reel, 'fishing.png'); strip = Image.new('RGBA', (16 * len(CONFIG['fish']), 16)); facts = json.load(open(os.path.join(ROOT, 'art-source', 'Data', 'Fish.json'))); facts = facts.get('content', facts); fishes = []
+for i, n in enumerate(CONFIG['fish']):
+    strip.paste(item(n), (i * 16, 0)); name, hard, motion, _, _, hours, seasons, weather = facts[str(n)].split('/')[:8]; low, high = hours.split()
+    fishes.append(dict(id=name.lower().replace(' ', '-'), name=name, difficulty=int(hard), motion=motion, hours=[int(low) / 100, int(high) / 100], seasons=seasons.split(), weather=weather))
+save(strip, 'fish.png'); json.dump(fishes, open(os.path.join(ROOT, 'src', 'farm', 'fish.json'), 'w'), separators=(',', ':'))
 sky = Image.new('RGBA', (256, 32)); flakes = sheet('LooseSprites/Cursors').crop((368, 192, 624, 208)); haze = max(flakes.get_flattened_data(), key=list(flakes.get_flattened_data()).count); flakes.putdata([(0, 0, 0, 0) if q == haze else q for q in flakes.get_flattened_data()]); sky.paste(flakes, (0, 0)); # light snow: the flakes without the game's white haze
 sky.paste(sheet('TileSheets/rain').crop((0, 16, 64, 32)), (0, 16)); save(sky, 'weather.png')
 def paint(season='spring'):
