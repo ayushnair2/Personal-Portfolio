@@ -64,7 +64,7 @@ def sprite(spec):
         for y, r in enumerate(rows):
             for x, k in enumerate(r):
                 if k != '.': im.alpha_composite(tile(k), (x * 16, y * 16))
-        return im, [[0, first * 16, im.width, (len(rows) - first) * 16]]
+        return im, [] if spec.get('soft') else [[0, first * 16, im.width, (len(rows) - first) * 16]]
     sh = sheet(spec['sheet']); parts = spec.get('parts') or [spec.get(now[0], spec['rect']) + [0, 0]]
     im = Image.new('RGBA', (max(p[4] + p[2] for p in parts), max(p[5] + p[3] for p in parts)))
     for x, y, w, h, dx, dy in parts: im.alpha_composite(sh.crop((x, y, x + w, y + h)), (dx, dy))

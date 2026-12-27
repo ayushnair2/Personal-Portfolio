@@ -56,6 +56,10 @@ put('bin', 51.2, 40); put('pot', 46.4, 40); put('pot', 5.1, 31); put('bin', 9.8,
 # raised flower beds
 put('flowerbed', 52, 23.4); put('flowerbed', 41.6, 21.4)
 
+# the woods are a little untidy: cut stumps and mushrooms between the trees
+for x, y in ((3.4, 19), (56.4, 14.6), (19.4, 43.6), (56, 34.6), (12.6, 13.2), (38.6, 45.2), (54.8, 44.6), (10.4, 2.6), (30.6, 2.8), (52.4, 2.7)): put('stump', x, y)
+for x, y in ((4.5, 19.5), (18.4, 44), (55, 35), (2.6, 33), (13.8, 13.4), (39.8, 45.4), (47.6, 2.9), (24.2, 2.9)): put('mushroom', x, y)
+
 put('race', 35.5, 28.2)
 
 DOORS = {'market': (31, 15.7), 'workshop': (46.5, 17.7), 'post': (48.5, 39.8), 'cabin': (7.1, 30.9), 'library': (7.5, 16.8)}
