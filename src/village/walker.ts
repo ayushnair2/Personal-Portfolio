@@ -39,6 +39,7 @@ export class Walker {
       return false;
     }
     if (!this.path.length) return false;
+    if (this.blocked(left)) this.path = this.ground.route(this.at, this.path.at(-1)!); // a villager has stopped on the way since it was planned, so go round
     while (left > 0 && this.path.length) {
       const [x, y] = this.path[0]!, ex = x - this.x, ey = y - this.y, d = Math.hypot(ex, ey), g = Math.min(left, d);
       if (d > 0.001) { this.go((ex / d) * g, (ey / d) * g); this.facing = Math.abs(ex) > Math.abs(ey) * 0.9 ? (ex < 0 ? 'left' : 'right') : ey < 0 ? 'up' : 'down'; }
@@ -46,6 +47,12 @@ export class Walker {
       left -= g;
     }
     this.moving = true; return !this.path.length;
+  }
+
+  /** Would the next step along the route walk into someone? */
+  private blocked(far: number) {
+    const [x, y] = this.path[0]!, ex = x - this.x, ey = y - this.y, part = Math.min(1, far / (Math.hypot(ex, ey) || 1));
+    return this.ground.hits(this.x + ex * part, this.y + ey * part) && !this.ground.hits(this.x, this.y);
   }
 
   private push(dx: number, dy: number, far: number) {
