@@ -154,6 +154,8 @@ json.dump(data, open(os.path.join(OUT, 'village.json'), 'w'), separators=(',', '
 
 water = sheet('LooseSprites/Cursors').crop((0, 2064, 640, 2256)).resize((160, 48), Image.NEAREST)
 save(water, 'water.png')
+sky = Image.new('RGBA', (256, 32)); flakes = sheet('LooseSprites/Cursors').crop((368, 192, 624, 208)); haze = max(flakes.get_flattened_data(), key=list(flakes.get_flattened_data()).count); flakes.putdata([(0, 0, 0, 0) if q == haze else q for q in flakes.get_flattened_data()]); sky.paste(flakes, (0, 0)); # light snow: the flakes without the game's white haze
+sky.paste(sheet('TileSheets/rain').crop((0, 16, 64, 32)), (0, 16)); save(sky, 'weather.png')
 def paint(season='spring'):
     game.now[0] = season; pics = wear[season]; im = Image.new('RGBA', (v.W * 16, v.H * 16))
     for l in v.layers:

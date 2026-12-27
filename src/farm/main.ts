@@ -22,7 +22,7 @@ import { saveVisitor, savedVisitor, setGreeted, wasGreeted, type Visitor } from 
 interface Spot { id: string; at: Point; hits: Box[]; does: () => string; run: (from: HTMLElement) => void; /** the sign that lifts */ sign?: string; reach?: Point; /** no sign of it, so nothing marks it in a room */ quiet?: boolean }
 
 const get = (id: string) => document.getElementById(id)!;
-const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt'), inside = get('inside'), told = get('told'), fade = get('fade'), skyButton = get('sky'), seasonButton = get('season');
+const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt'), inside = get('inside'), told = get('told'), fade = get('fade'), skyButton = get('sky'), seasonButton = get('season'), weatherButton = get('weather');
 const partNames: Record<Part, string> = { ...Object.fromEntries(content.projects.map((p) => [p.id, p.name])) as Record<'trade' | 'gridiron' | 'teachly' | 'minewatch', string>, jobs: 'job board', now: 'what is happening now', education: 'education', skills: 'skills', resume: 'resume', interests: 'interests', race: 'race board', github: 'GitHub', linkedin: 'LinkedIn', credits: 'credits' };
 const hideHint = () => { if (!hint.hidden) hint.hidden = true; };
 
@@ -34,7 +34,7 @@ let telling = 0;
 /** A short line over the map, read out by screen readers too. */
 const tell = (text: string) => { told.textContent = text; told.classList.add('on'); clearTimeout(telling); telling = window.setTimeout(() => told.classList.remove('on'), 5000); };
 
-const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; get('change').hidden = skyButton.hidden = seasonButton.hidden = true; throw error; });
+const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; get('change').hidden = skyButton.hidden = seasonButton.hidden = weatherButton.hidden = true; throw error; });
 const { v } = world, me = new Walker(...v.spawn, world.ground, v.farmer.speed), keys = new Set<Way>();
 let scene: Scene = world, view: View = world.fit(canvas, stage.clientWidth, stage.clientHeight), near: Spot | null = null, hover: Spot | null = null, goal: Spot | null = null, busy = false, waiting: (() => void) | null = null;
 
@@ -104,7 +104,7 @@ async function change(to: () => Promise<Scene>, at: (next: Scene) => Point, faci
   if (busy) return; busy = true; halt(); secrets.stop(); const coming = to(); coming.catch(() => {}); if (!calm()) { fade.classList.add('on'); await pause(FADE); }
   try {
     const next = await coming; scene = next; me.ground = next.ground; [me.x, me.y] = at(next); me.facing = facing; const room = inRoom();
-    spots = room ? indoors(room) : outside; near = hover = null; stage.classList.remove('can-open'); inside.hidden = !room; seasonButton.hidden = !!room; if (room) inside.querySelector('.room')!.textContent = room.name;
+    spots = room ? indoors(room) : outside; near = hover = null; stage.classList.remove('can-open'); inside.hidden = !room; seasonButton.hidden = weatherButton.hidden = !!room; if (room) inside.querySelector('.room')!.textContent = room.name;
     view = next.fit(canvas, stage.clientWidth, stage.clientHeight); hideHint(); prompt.hidden = true; findNear(); tell(words(next));
   } catch { tell('That room did not load. The menu still opens everything in it.'); }
   busy = false; draw(); fade.classList.remove('on'); wake(); const next = waiting; waiting = null; next?.(); // a menu button pressed during the fade
@@ -119,10 +119,12 @@ skyButton.addEventListener('click', () => { nextSky(); nameSky(); draw(); });
 setInterval(() => { const was = skyButton.textContent; nameSky(); if (was !== skyButton.textContent && !loop.running) draw(); }, 60_000); nameSky();
 /* Pressing again while a season loads moves on to the next, and the last one asked for wins. */
 let asked = world.season;
-const nameSeason = () => { seasonButton.querySelector('.set')!.textContent = named(asked); }; nameSeason();
+const nameWeather = () => { weatherButton.querySelector('.set')!.textContent = named(world.skies.now); };
+weatherButton.addEventListener('click', () => { world.skies.toggle(); nameWeather(); if (calm() && world.skies.now !== 'clear') tell('Reduced motion is on, so nothing falls from the sky.'); draw(); });
+const nameSeason = () => { seasonButton.querySelector('.set')!.textContent = named(asked); nameWeather(); }; nameSeason();
 seasonButton.addEventListener('click', async () => {
   const want = asked = after(asked); nameSeason();
-  try { await world.wear(want, () => want === asked); }
+  try { await world.wear(want, () => want === asked); nameWeather(); }
   catch { if (want !== asked) return; asked = world.season; nameSeason(); tell('That season did not load. The village stays as it is.'); }
   if (!loop.running) draw();
 });

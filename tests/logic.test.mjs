@@ -81,3 +81,8 @@ test('every season has its own ground and sprites, all laid out alike', () => {
   const size = (name) => readFileSync(new URL(`../public/art/${name}.png`, import.meta.url)).subarray(16, 24).toString('hex');
   for (const kind of ['tiles', 'sprites']) for (const season of ['summer', 'fall', 'winter']) assert.equal(size(`${kind}-${season}`), size(`${kind}-spring`), `${kind}-${season}`);
 });
+
+test('the weather is the same for everyone on a day, and some days are wet', async () => {
+  const { wetDay } = await load('village/weather.ts'); assert.equal(wetDay(new Date('2026-12-26T06:00Z'), 'winter'), wetDay(new Date('2026-12-27T04:00Z'), 'winter'));
+  for (const [season, low, high] of [['winter', 0.35, 0.55], ['summer', 0.2, 0.4]]) { let wet = 0; for (let i = 0; i < 400; i++) wet += wetDay(new Date(Date.UTC(2027, 0, 1 + i, 15)), season); assert.ok(wet / 400 > low && wet / 400 < high, `${season}: ${wet / 400}`); }
+});

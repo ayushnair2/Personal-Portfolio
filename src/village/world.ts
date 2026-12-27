@@ -9,6 +9,7 @@ import { Villager } from './people';
 import { seasonAt, type Season } from './season';
 import { Scene, type Standing, type Thing, type View } from './scene';
 import type { Walker } from './walker';
+import { Skies } from './weather';
 
 const T = 16;
 
@@ -24,6 +25,7 @@ export class World extends Scene {
   private signs: { id: string; box: Box; x: number; y: number }[];
   private dark: Dark;
   readonly life: Life;
+  readonly skies = new Skies(() => this.season);
   private who?: Walker;
   private lit: Thing[];
   private unlit: Thing[];
@@ -42,9 +44,9 @@ export class World extends Scene {
     this.dark = new Dark(v.w, v.h, [...v.lights, ...people.map((p) => [p.at[0], p.at[1] - 14, 34] as const)]);
     this.unlit = place(''); this.lit = place('-lit');
     this.signs = Object.entries(v.labels).map(([id, [x, y]]) => { const box = v.boxes[`label-${id}`]!; return { id, box, x: Math.round(x - box[2] / 2), y: y - 9 }; });
-    this.join(this.animals.map((a) => ({ get y() { return a.y; }, draw: (cx, d) => { if (this.season !== 'winter') a.draw(cx, this.sprites, d); } }))); // in winter the farm animals stay in, as in the game
+    this.join(this.animals.map((a) => ({ get y() { return a.y; }, draw: (cx, d) => { if (this.season !== 'winter' && !this.wet) a.draw(cx, this.sprites, d); } }))); // in winter and in the rain the farm animals stay in, as in the game
     const xs = v.wet.map((c) => c[0] * T), ys = v.wet.map((c) => c[1] * T), left = Math.min(...xs), top = Math.min(...ys); this.pond = [left, top, Math.max(...xs) + T - left, Math.max(...ys) + T - top];
-    this.life = new Life(v, this.kit, () => this.season, (x, y) => !this.ground.isSolid(x, y) && !this.ground.isWater(x, y)); this.life.watch([...this.unlit, ...this.lit]); this.join(this.life.birds);
+    this.life = new Life(v, this.kit, () => this.season, () => this.wet, (x, y) => !this.ground.isSolid(x, y) && !this.ground.isWater(x, y)); this.life.watch([...this.unlit, ...this.lit]); this.join(this.life.birds);
     this.lay();
   }
 
@@ -65,7 +67,10 @@ export class World extends Scene {
     return [c, cx];
   }
 
-  override step(dt: number) { super.step(dt); for (const a of this.animals) a.step(dt); this.life.step(dt, this.who?.at ?? [0, 0], !!this.who?.moving); }
+  /** Raining, and shown. Nothing falls with reduced motion. */
+  private get wet() { return !calm() && this.skies.now === 'rain'; }
+
+  override step(dt: number) { super.step(dt); this.skies.step(dt); for (const a of this.animals) a.step(dt); this.life.step(dt, this.who?.at ?? [0, 0], !!this.who?.moving); }
 
   override warm() { this.dark.at('evening'); this.dark.at('night'); }
 
@@ -83,7 +88,7 @@ export class World extends Scene {
     if (px < ox + w && px + pw > ox && py < oy + h && py + ph > oy) this.ripple(calm() ? 0 : Math.floor(this.time * 5) % 10);
     this.clear(view, camera, '#0f3a2c'); cx.drawImage(this.floor.canvas, 0, 0);
     this.stand(view, camera, who, this.sprites, sky() === 'day' ? this.unlit : this.lit, more, calm() ? undefined : this.life.lean);
-    if (!calm()) this.life.over(cx, [ox, oy, w, h]);
+    if (!calm()) { this.life.over(cx, [ox, oy, w, h]); this.skies.draw(cx, [ox, oy, w, h]); }
     this.dark.over(view, camera, who.x, who.y - 14);
     // the signs come last, so they stay easy to read at night
     for (const { id, box: [a, b, c, e], x, y } of this.signs) if (x < ox + w && x + c > ox && y < oy + h && y + e > oy) cx.drawImage(this.sprites, a, b, c, e, x, y - (lifted === id ? 2 : 0), c, e);

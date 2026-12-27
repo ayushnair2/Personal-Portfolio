@@ -60,15 +60,15 @@ export class Life {
   private brushed = new Map<Thing, { push: number; way: number }>();
 
   /** `open` says whether a bird can stand somewhere. */
-  constructor(private v: Village, readonly kit: Kit, private season: () => Season, readonly open: (x: number, y: number) => boolean) {
+  constructor(private v: Village, readonly kit: Kit, private season: () => Season, private wet: () => boolean, readonly open: (x: number, y: number) => boolean) {
     const spots = [...v.perches].sort(() => Math.random() - 0.5);
     this.birds = spots.slice(0, 7).map(([x, y]) => new Bird(x, y, this));
     this.butterflies = spots.slice(7, 13).map(([x, y], i) => ({ home: [x, y - 14], x, y: y - 14, dx: 0, dy: 0, kind: i % 3, phase: Math.random() }));
     for (let i = 0; i < 40; i++) this.specks.push({ x: any(0, 900), y: any(0, 600), dx: -any(6, 22), dy: any(8, 18), phase: any(0, 11), pace: any(6, 10) });
   }
   box(name: string) { return this.v.boxes[name]!; }
-  /** Birds and butterflies are out by day only. */
-  get awake() { return sky() !== 'night'; }
+  /** Birds and butterflies are out by day only, and not in the rain. */
+  get awake() { return sky() !== 'night' && !this.wet(); }
   seen(x: number, y: number, more = 0) { const [a, b, w, h] = this.view; return x > a - more && x < a + w + more && y > b - more && y < b + h + more; }
   perch(): Point | undefined { const free = this.v.perches.filter(([x, y]) => !this.seen(x, y, 24) && !this.birds.some((b) => b.x === x)); return free[Math.floor(Math.random() * free.length)]; }
 
