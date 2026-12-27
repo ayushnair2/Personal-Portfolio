@@ -57,6 +57,9 @@ def build(cell, runs, stands):
         w, h = room['size']; base, cells = shell(room); night = base.copy(); pics, solids = {}, {}
         for n in {t[0] for t in room['things'] + room.get('flats', [])}:
             pics[n], solids[n] = stands[n] if n in stands else cut(R['pieces'][n])
+        for n, x, _ in room.get('flats', []):
+            if n == 'window':
+                for j, k in enumerate(R['sun']): base.alpha_composite(tile(k), (x * 16, (4 + j) * 16))
         where = {}
         for n, x, y in room.get('flats', []):
             where[n] = [round(x * 16), round(y * 16) - pics[n].height, pics[n].width, pics[n].height], round(y * 16)
