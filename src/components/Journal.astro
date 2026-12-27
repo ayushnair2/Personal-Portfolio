@@ -1,0 +1,26 @@
+---
+/* The journal, in the manner of the game's quest log. Its behaviour is in src/farm/journal.ts. */
+const rows = [
+  { id: 'project', title: 'See a project', text: 'Four of them are on the stands at the Market.', go: 'Go to the stands' },
+  { id: 'jobs', title: 'Read about the jobs', text: 'The Workshop keeps a board of them.', go: 'Go to the Workshop' },
+  { id: 'resume', title: 'Open the resume', text: 'It is in the Library.', go: 'Go to the Library' },
+  { id: 'sam', title: 'Talk to Sam', text: 'He is never far from the square, and brings his guitar.', go: 'Find Sam' },
+  { id: 'secrets', title: 'Find three secrets', text: 'Look beside the store for a clue.' },
+];
+---
+<dialog id="journal" class="panel frame journal" aria-labelledby="journal-title">
+  <header class="panel-head"><h2 id="journal-title" tabindex="-1">Journal</h2><button type="button" class="close">Close</button></header>
+  <div class="panel-body">
+    <ul class="quests">
+      {rows.map(({ id, title, text, go }) => (
+        <li data-quest={id}>
+          <i class="tick" aria-hidden="true"></i>
+          <div><h3><span class="sr-only state">To do: </span>{title}</h3><p>{text}{id === 'secrets' && <> <span class="found">0 of 3 found.</span></>}</p></div>
+          {go && <button type="button" class="plain" data-lead={id} aria-label={go}>Go</button>}
+        </li>
+      ))}
+    </ul>
+    <div class="reward"><i class="straw" aria-hidden="true"></i><p></p><button type="button" class="plain hat" hidden></button></div>
+    <p class="kept">Kept in this browser only.</p>
+  </div>
+</dialog>

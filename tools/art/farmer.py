@@ -62,7 +62,8 @@ def wardrobe(out):
     """Every piece a visitor can choose, uncoloured. src/village/dress.ts puts them together like frame() does."""
     w = CONFIG['wardrobe']; base, pants, hair, shirts = (sheet('Characters/Farmer/' + n) for n in ('farmer_base', 'pants', 'hairstyles', 'shirts'))
     skins, shoes = sheet('Characters/Farmer/skinColors'), sheet('Characters/Farmer/shoeColors'); rows = 2 + len(w['pants'])
-    im = Image.new('RGBA', (16 * max(len(w['hair']), len(FRAMES) + len(w['shirt']) // 2), 32 * (rows + 3)))
+    im = Image.new('RGBA', (16 * max(len(w['hair']), len(FRAMES) + len(w['shirt']) // 2) + 20, 32 * (rows + 3))); hats, hat = sheet('Characters/Farmer/hats'), w['hat']
+    for j, row in enumerate((0, 1, 3)): x, y = hat % 12 * 20, hat // 12 * 80 + row * 20; im.paste(hats.crop((x, y, x + 20, y + 20)), (im.width - 20, j * 20)) # facing down, right and up
     for i, n in enumerate(FRAMES):
         x, y = n % 6 * 16, n // 6 * 32; im.paste(base.crop((x, y, x + 16, y + 32)), (i * 16, 0)); im.paste(base.crop((x + 96, y, x + 112, y + 32)), (i * 16, 32))
         for j, (p, _) in enumerate(w['pants']): im.paste(pants.crop((p % 10 * 192 + x, p // 10 * 688 + y, p % 10 * 192 + x + 16, p // 10 * 688 + y + 32)), (i * 16, 64 + j * 32))
@@ -73,7 +74,7 @@ def wardrobe(out):
     im.save(os.path.join(out, 'wardrobe.png'), optimize=True)
     tones = lambda im, n, y: [list(im.getpixel((i, y))[:3]) for i in range(n)]
     return dict(hair=[dict(at=i, up=int(n >= 16)) for i, n in enumerate(w['hair'])], shirts=len(w['shirt']), pants=[name for _, name in w['pants']], skins=[tones(skins, 3, n) for n in w['skin']], naturalSkins=w['naturalSkins'], hairColors=w['hairColors'], pantsColors=w['pantsColors'],
-                shoes=tones(shoes, 4, C['shoes']), eyes=list(rgb(C['eyeColor'])), bob=[BOB[n] for n in FRAMES], hairRow=rows, shirtAt=len(FRAMES) * 16,
+                shoes=tones(shoes, 4, C['shoes']), eyes=list(rgb(C['eyeColor'])), bob=[BOB[n] for n in FRAMES], hairRow=rows, shirtAt=len(FRAMES) * 16, hatAt=im.width - 20,
                 base=dict(skin=[list(c) for c in SKIN], sleeve=[list(c) for c in SLEEVE], shoe=[list(c) for c in SHOE], eyes=list(EYE)),
                 walk={way: [FRAMES.index(n) for n in C['frames'][way]] for way in ('down', 'right', 'up')},
                 me=dict(skin=w['skin'].index(C['skin']), hair=w['hair'].index(C['hair']), shirt=w['shirt'].index(C['shirt']), pants=[p for p, _ in w['pants']].index(C['pants'])))

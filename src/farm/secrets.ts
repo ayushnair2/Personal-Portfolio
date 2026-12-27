@@ -14,14 +14,14 @@ export class Secrets {
   private timer = 0;
   private purring = 0;
   /** `tell` shows and announces a line. `changed` paints again and refreshes the prompt. */
-  constructor(private world: World, private tell: (text: string) => void, private changed: () => void) {}
+  constructor(private world: World, private tell: (text: string) => void, private changed: () => void, private found: (what: 'cat' | 'fish') => void) {}
 
   private after(seconds: number, run: () => void) { clearTimeout(this.timer); this.timer = window.setTimeout(() => { run(); this.changed(); }, seconds * 1000); }
 
   /** Cast, then reel in once something bites. There is plenty of time, and a missed bite is followed by another. */
   fish() {
     if (this.line === 'bite') {
-      this.caught = FISH[Math.floor(Math.random() * FISH.length)]!; this.line = 'caught'; this.tell(`You caught ${this.caught[1]}. Back in the water it goes.`); this.after(4, () => { this.line = 'idle'; });
+      this.caught = FISH[Math.floor(Math.random() * FISH.length)]!; this.line = 'caught'; this.found('fish'); this.tell(`You caught ${this.caught[1]}. Back in the water it goes.`); this.after(4, () => { this.line = 'idle'; });
     } else if (this.line !== 'waiting') { this.line = 'waiting'; this.tell('The line is in the water. Wait for a bite.'); this.wait(); }
     this.changed();
   }
@@ -29,7 +29,7 @@ export class Secrets {
   /** Walking off, or opening something, puts the rod away. */
   stop() { if (this.line === 'idle') return; clearTimeout(this.timer); this.line = 'idle'; this.changed(); }
 
-  pet() { clearTimeout(this.purring); this.purring = window.setTimeout(() => { this.purring = 0; this.changed(); }, 3000); this.tell('The cat purrs.'); this.changed(); }
+  pet() { clearTimeout(this.purring); this.purring = window.setTimeout(() => { this.purring = 0; this.changed(); }, 3000); this.found('cat'); this.tell('The cat purrs.'); this.changed(); }
 
   get prompt() { return this.line === 'bite' ? 'reel it in' : 'fish'; }
 

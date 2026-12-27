@@ -15,9 +15,10 @@
     }
   },
   "wardrobe": {
-    "comment": "What visitors can choose. The numbers mean the same as in farmer, and the first tone or colour is only a starting point: Random picks any. Only these pieces are packed.",
+    "comment": "What visitors can choose. The numbers mean the same as in farmer, and the first tone or colour is only a starting point: Random picks any. Only these pieces are packed. hat is the reward in the journal, a number in hats.png.",
     "hair": [0, 1, 2, 3, 4, 5, 8, 9, 11, 13, 14, 16, 17, 19, 21, 24, 26, 29, 30, 33, 41, 43, 44, 47],
     "shirt": [0, 1, 8, 11, 13, 22, 23, 25, 28, 40, 43, 46, 54, 62, 66, 67, 84, 105, 126, 144, 190, 200, 229, 254],
+    "hat": 4,
     "naturalSkins": 12,
     "skin": [23, 22, 0, 3, 2, 1, 11, 15, 4, 5, 6, 14, 16, 17, 19],
     "pants": [[0, "Trousers"], [1, "Shorts"], [2, "Long skirt"], [4, "Short skirt"]],
@@ -123,6 +124,10 @@
     "right": { "sheet": "LooseSprites/Cursors", "rect": [365, 495, 12, 11] },
     "portrait": { "sheet": "LooseSprites/Cursors", "rect": [583, 413, 115, 92] },
     "talkfill": { "sheet": "LooseSprites/Cursors", "rect": [306, 320, 16, 16] },
+    "journal": { "sheet": "LooseSprites/Cursors", "rect": [383, 493, 11, 14] },
+    "unchecked": { "sheet": "LooseSprites/Cursors", "rect": [227, 425, 9, 9] },
+    "checked": { "sheet": "LooseSprites/Cursors", "rect": [236, 425, 9, 9] },
+    "hat": { "sheet": "Characters/Farmer/hats", "rect": [80, 0, 20, 20] },
     "dice": { "sheet": "LooseSprites/Cursors", "rect": [381, 361, 10, 10] },
     "cursor": { "sheet": "LooseSprites/Cursors", "rect": [0, 0, 16, 16] },
     "hand": { "sheet": "LooseSprites/Cursors", "rect": [32, 0, 16, 16] }

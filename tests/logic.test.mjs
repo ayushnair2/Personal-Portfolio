@@ -105,3 +105,9 @@ test('when a villager moves on, the ground is free again', () => {
   const ground = new Ground(village), was = ground.solid.slice(), reach = ground.reach.slice(), who = {}; ground.hold(who, [420, 370, 12, 8]); assert.ok(ground.hits(426, 376)); ground.hold(who, [500, 370, 12, 8]); assert.ok(!ground.hits(426, 376)); ground.hold(who, null);
   assert.deepEqual(ground.solid, was); assert.deepEqual(ground.reach, reach);
 });
+
+test('the journal ignores anything damaged or unknown', async () => {
+  const { readPage } = await load('farm/journal.ts');
+  assert.deepEqual(readPage(null), { done: [], noticed: false, hat: false }); for (const bad of ['{', 'null', '3', '{"done":7}']) assert.deepEqual(readPage(bad).done, [], bad);
+  assert.deepEqual(readPage('{"done":["sam","x","cat","sam"],"noticed":true,"hat":1}'), { done: ['sam', 'cat'], noticed: true, hat: false });
+});

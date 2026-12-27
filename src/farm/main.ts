@@ -13,6 +13,7 @@ import { after } from '../village/season';
 import { Walker } from '../village/walker';
 import { World } from '../village/world';
 import { Creator } from './creator';
+import { Journal, type Quest } from './journal';
 import { dialogOpen, openPanel, setUpDialogs } from './panels';
 import { NOTE, Secrets } from './secrets';
 import { ready, say } from './talk';
@@ -22,11 +23,19 @@ import { saveVisitor, savedVisitor, setGreeted, wasGreeted, type Visitor } from 
 interface Spot { id: string; at: Point; hits: Box[]; does: () => string; run: (from: HTMLElement) => void; /** the sign that lifts */ sign?: string; reach?: Point; /** no sign of it, so nothing marks it in a room */ quiet?: boolean }
 
 const get = (id: string) => document.getElementById(id)!;
-const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt'), inside = get('inside'), told = get('told'), fade = get('fade'), skyButton = get('sky'), seasonButton = get('season'), weatherButton = get('weather');
+const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt'), inside = get('inside'), told = get('told'), fade = get('fade'), skyButton = get('sky'), seasonButton = get('season'), weatherButton = get('weather'), journalButton = get('journal-open');
 const partNames: Record<Part, string> = { ...Object.fromEntries(content.projects.map((p) => [p.id, p.name])) as Record<'trade' | 'gridiron' | 'teachly' | 'minewatch', string>, jobs: 'job board', now: 'what is happening now', education: 'education', skills: 'skills', resume: 'resume', interests: 'interests', race: 'race board', github: 'GitHub', linkedin: 'LinkedIn', credits: 'credits' };
 const hideHint = () => { if (!hint.hidden) hint.hidden = true; };
 
-let wake = () => {}, openPlace = (id: PlaceId, from: HTMLElement, part?: Part) => { if (!dialogOpen()) openPanel(id, from, part); };
+let wake = () => {}, lead = (quest: Quest) => { const [id, part] = LEADS[quest] ?? []; if (id) openPlace(id, journalButton, part); }, dressAgain = () => {};
+const LEADS: Partial<Record<Quest, [PlaceId, Part]>> = { project: ['market', 'trade'], jobs: ['workshop', 'jobs'], resume: ['library', 'resume'] };
+const journal = new Journal((quest) => lead(quest), () => dressAgain());
+/** Opens a panel and notes it in the journal. */
+const reveal = (id: PlaceId, from: HTMLElement, part?: Part) => { openPanel(id, from, part); if (id === 'market') journal.mark('project'); if (id === 'workshop') journal.mark('jobs'); };
+let openPlace = (id: PlaceId, from: HTMLElement, part?: Part) => { if (!dialogOpen()) reveal(id, from, part); };
+journalButton.addEventListener('click', () => { if (!dialogOpen()) openJournal(); });
+let openJournal = () => journal.open(journalButton);
+for (const link of document.querySelectorAll('#part-resume a')) link.addEventListener('click', () => journal.mark('resume'));
 setUpDialogs(() => wake());
 for (const button of document.querySelectorAll<HTMLElement>('[data-place]')) button.addEventListener('click', () => openPlace(button.dataset.place as PlaceId, button));
 get('hint-close').addEventListener('click', () => { hideHint(); stage.focus({ preventScroll: true }); });
@@ -40,7 +49,7 @@ let scene: Scene = world, view: View = world.fit(canvas, stage.clientWidth, stag
 
 const camera = () => scene.camera(view, me.x, me.y - 16);
 const inRoom = () => (scene instanceof Room ? scene : null);
-const secrets = new Secrets(world, tell, () => { showPrompt(); if (!loop.running) draw(); });
+const secrets = new Secrets(world, tell, () => { showPrompt(); if (!loop.running) draw(); }, (what) => journal.mark(what));
 function extras(): Standing[] {
   if (scene === world) return secrets.standing(me.at, calm());
   return spots.filter((s) => !s.quiet && s !== near).map((s) => ({ y: 9999, draw: (cx) => scene.bubble(cx, 'alert', s.at[0], s.at[1], 30) })); // marks what can be opened
@@ -48,7 +57,7 @@ function extras(): Standing[] {
 const draw = () => scene.draw(view, camera(), me, hover?.sign ?? near?.sign, extras());
 const loop = new Loop((dt) => {
   if (keys.size) goal = null;
-  const arrived = me.step(dt, keys); if (me.moving) { hideHint(); secrets.stop(); } for (const p of scene.people) p.waiting = goal?.id === p.who.id; if (!calm()) scene.step(dt, me.at);
+  const arrived = me.step(dt, keys); if (me.moving) { hideHint(); secrets.stop(); if (!journal.noticed && scene === world) { journal.notice(); tell('Your journal is at the top right. It lists a few things to see.'); } } for (const p of scene.people) p.waiting = goal?.id === p.who.id; if (!calm()) scene.step(dt, me.at);
   if (arrived) arrive();
   if (!busy && inRoom() && me.y > inRoom()!.plan.exit[1]) void leave();
   findNear(); draw(); if (dialogOpen() || (calm() && !keys.size)) loop.stop();
@@ -60,7 +69,7 @@ const personSpot = (p: Villager): Spot => ({ id: p.who.id, get at() { return p.f
 const outside: Spot[] = [
   ...world.people.map(personSpot),
   { id: 'cat', at: [v.spots.cat[0] - 18, v.spots.cat[1]], reach: v.spots.cat, hits: [[v.spots.cat[0] - 10, v.spots.cat[1] - 24, 20, 26]], does: () => 'pet the cat', run: () => secrets.pet() },
-  { id: 'letter', at: [v.spots.letter[0], v.spots.letter[1] + 12], hits: [[v.spots.letter[0] - 9, v.spots.letter[1] - 17, 18, 19]], does: () => 'read the note', run: (from) => say({ who: 'A folded note', text: NOTE, answers: [{ label: 'Put it back' }] }, from) },
+  { id: 'letter', at: [v.spots.letter[0], v.spots.letter[1] + 12], hits: [[v.spots.letter[0] - 9, v.spots.letter[1] - 17, 18, 19]], does: () => 'read the note', run: (from) => { journal.mark('letter'); say({ who: 'A folded note', text: NOTE, answers: [{ label: 'Put it back' }] }, from); } },
   { id: 'fish', at: v.spots.fish, hits: [[v.spots.bobber[0] - 26, v.spots.bobber[1] - 18, 52, 40]], does: () => secrets.prompt, run: () => { me.facing = 'up'; secrets.fish(); } },
   { id: 'race', sign: 'race', at: v.spots.race, hits: [[v.labels.race[0] - 46, v.labels.race[1] - 11, 92, 52]], does: () => 'read the race board', run: (from) => openPanel('cabin', from, 'race') },
   ...v.stalls.map((s): Spot => ({ id: s.key, sign: 'market', at: [s.x, s.y], hits: [[s.x - 26, s.y - 76, 52, 70]], does: () => `open: ${partNames[s.key]} stall`, run: (from) => openPlace('market', from, s.key) })),
@@ -88,7 +97,8 @@ function findNear() {
 }
 
 function halt() { me.halt(); keys.clear(); goal = null; }
-openPlace = (id, from, part) => { if (busy) waiting = () => openPlace(id, from, part); if (dialogOpen() || busy) return; halt(); secrets.stop(); findNear(); draw(); openPanel(id, from, part); };
+openPlace = (id, from, part) => { if (busy) waiting = () => openPlace(id, from, part); if (dialogOpen() || busy) return; halt(); secrets.stop(); findNear(); draw(); reveal(id, from, part); };
+openJournal = () => { if (busy) return; halt(); secrets.stop(); findNear(); draw(); journal.open(journalButton); };
 function use(spot: Spot, from: HTMLElement) { if (dialogOpen() || busy) return; halt(); if (spot.id !== 'fish') secrets.stop(); findNear(); draw(); spot.run(from); }
 function arrive() { const to = goal; goal = null; me.moving = false; if (to) { me.facing = 'up'; use(to, stage); } }
 function walkTo(to: Point, spot: Spot | null = null) {
@@ -156,7 +166,8 @@ document.addEventListener('visibilitychange', () => wake()); onCalmChange(() => 
 
 /* People. Each of them turns to whoever talks to them, and says one line at a time. */
 let visitor: Visitor = { name: '', look: randomLook() };
-const wear = (next: Visitor) => { visitor = next; me.sheet = dress(next.look, wardrobe); draw(); };
+const wear = (next: Visitor) => { visitor = next; me.sheet = dress(next.look, wardrobe, journal.hat); draw(); };
+dressAgain = () => wear(visitor);
 const player = new Player(() => stage.focus({ preventScroll: true }));
 
 /** Walks to a place outdoors, or opens it straight away from inside. */
@@ -165,8 +176,13 @@ function show(id: PlaceId, from: HTMLElement) {
   if (id !== 'market') { walkTo(v.doors[id], { id, at: v.doors[id], hits: [], does: () => '', run: (f) => openPlace(id, f) }); return; }
   const stall = outside.find((s) => s.id === 'trade')!; walkTo(stall.at, stall);
 }
+/** From the journal: outdoors the visitor walks there, and Sam is outdoors. */
+lead = (quest) => {
+  if (quest === 'sam') { const go = () => { const spot = outside.find((s) => s.id === 'sam')!; walkTo(spot.at, spot); }; if (scene === world) go(); else void leave().then(go); return; }
+  const [id] = LEADS[quest] ?? []; if (id) show(id, stage);
+};
 function talk(person: Villager, from: HTMLElement) {
-  const { who } = person; person.facing = towards(me.at, person.at); me.facing = towards(person.at, me.at); draw(); if (who.id === 'ayush') setGreeted();
+  const { who } = person; person.facing = towards(me.at, person.at); me.facing = towards(person.at, me.at); draw(); if (who.id === 'ayush') setGreeted(); if (who.id === 'sam') journal.mark('sam');
   const lines = music.picked && who.withPick ? who.withPick : who.lines, fill = (text: string) => text.replace('{hey}', visitor.name ? `Hey ${visitor.name}, welcome!` : 'Hey, welcome!').replace('{song}', content.pick.title.trim()).replace('{artist}', content.pick.artist.trim());
   const face = who.portrait ? { portrait: who.portrait } : { sheet: person.sheet };
   const line = (i: number) => say({ who: who.name, text: fill(lines[i]!), face, answers: i < lines.length - 1 ? [{ label: 'Next', run: () => line(i + 1) }, { label: 'Bye' }] : who.answers.map(({ label, go }) => ({ label, run: go === 'music' ? () => player.open() : go ? () => show(go as PlaceId, from) : undefined })) }, from);

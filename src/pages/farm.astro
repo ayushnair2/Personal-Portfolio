@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import '../styles/facts.css';
 import '../styles/farm.css';
+import '../styles/journal.css';
 import '../styles/panel.css';
 import '../styles/player.css';
 import '../styles/visitors.css';
@@ -9,6 +10,7 @@ import Certification from '../components/Certification.astro';
 import Creator from '../components/Creator.astro';
 import Education from '../components/Education.astro';
 import Interests from '../components/Interests.astro';
+import Journal from '../components/Journal.astro';
 import Jobs from '../components/Jobs.astro';
 import Now from '../components/Now.astro';
 import OutLink from '../components/OutLink.astro';
@@ -48,7 +50,7 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
       <div id="stage" class="stage" tabindex="0" role="application" aria-label="Village map. Use the arrow keys or WASD to walk, and Enter or E to go inside, open something or talk to someone. The village menu opens the same places without walking."><canvas aria-hidden="true"></canvas></div>
       <div class="fade" id="fade"></div>
       <div class="inside" id="inside" hidden><p class="room"></p><button type="button" id="leave">Go outside</button></div>
-      <div class="skies"><button type="button" class="sky" id="season"><span class="of">Season: </span><span class="set">Spring</span></button><button type="button" class="sky" id="weather"><span class="of">Weather: </span><span class="set">Clear</span></button><button type="button" class="sky" id="sky"><span class="of">Time: </span><span class="set">Day</span></button></div>
+      <div class="skies"><button type="button" class="sky" id="season"><span class="of">Season: </span><span class="set">Spring</span></button><button type="button" class="sky" id="weather"><span class="of">Weather: </span><span class="set">Clear</span></button><button type="button" class="sky" id="sky"><span class="of">Time: </span><span class="set">Day</span></button><button type="button" class="sky journal-button" id="journal-open" aria-haspopup="dialog" aria-label="Journal"><img src="/art/ui-journal.png" width="22" height="28" alt="" /><span class="set">0/5</span></button></div>
       <p class="told" id="told" role="status"></p>
       <div class="hint" id="hint">
         <p class="for-touch">Tap the ground to walk. Tap a place to go in.</p>
@@ -63,6 +65,7 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
   </div>
 
   <Creator />
+  <Journal />
   <dialog id="talk" class="talk" aria-labelledby="talk-name" aria-describedby="talk-line">
     <div class="talk-in">
       <div class="who"><div class="panelled"><div class="portrait"><img alt="" width="64" height="64" hidden /><canvas width="32" height="32" aria-hidden="true" hidden></canvas></div><h2 id="talk-name" tabindex="-1"></h2></div></div>

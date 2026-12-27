@@ -1,0 +1,8 @@
+/* The journal, and its button */
+.journal-button img{width:22px;height:28px;margin:-6px 4px -4px 0}
+.journal{width:min(720px,calc(100vw - 20px))}
+.quests li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:7px 0;border-bottom:2px solid #c98849}
+.quests h3{margin:0}.tick{width:36px;height:36px;background:url(/art/ui-unchecked.png) 0 0/100% 100%;image-rendering:pixelated}.done .tick{background-image:url(/art/ui-checked.png)}
+.plain{--px:2px;border:12px solid transparent;border-image:url(/art/ui-box.png) 6 fill / 12px stretch;image-rendering:pixelated;background:none;min-height:48px;min-width:56px;padding:0 6px;color:var(--ink2)}.plain:hover{filter:brightness(1.08)}
+.reward{display:flex;align-items:center;gap:12px;padding:12px 0 4px;flex-wrap:wrap}.reward p{flex:1 1 200px}.straw{flex:none;width:60px;height:60px;background:url(/art/ui-hat.png) 0 0/100% 100%;image-rendering:pixelated;filter:brightness(0) opacity(.35)}.won .straw{filter:none}
+@media (max-width:820px){.journal-button .set{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.journal-button img{margin-right:0}}

@@ -22,7 +22,7 @@ export const skinTone = (i: number) => `rgb(${wardrobe.skins[i]![2]!.join()})`;
 
 const W = 16, H = 32;
 /** A sheet laid out like farmer.png: standing plus four frames of a run, for down, right, up and left. */
-export function dress(look: Look, sheet: CanvasImageSource): HTMLCanvasElement {
+export function dress(look: Look, sheet: CanvasImageSource, hat = false): HTMLCanvasElement {
   const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })!] as const; };
   const [out, to] = canvas(W * 5, H * 4), [scrap, s] = canvas(W, H);
 
@@ -48,6 +48,7 @@ export function dress(look: Look, sheet: CanvasImageSource): HTMLCanvasElement {
     lay(frame * W, 64 + look.pants * H, W, H, 0, 0, x, y, pantsTint);
     lay(shirtX, row * 8, 8, 8, 4, 14 + bob, x, y);
     lay(hair.at * W, wardrobe.hairRow * H + row * H + Math.max(0, -top), W, H - Math.abs(top), 0, Math.max(0, top), x, y, hairTint);
+    if (hat) lay(wardrobe.hatAt, row * 20, 20, 20, -2, bob - 3, x, y); // it sits over the hair and moves with the head, as in the game
     lay(frame * W, H, W, H, 0, 0, x, y, body);
   }));
   for (let col = 0; col < 5; col++) { to.save(); to.translate((col + 1) * W, 3 * H); to.scale(-1, 1); to.drawImage(out, col * W, H, W, H, 0, 0, W, H); to.restore(); } // left is right, flipped
