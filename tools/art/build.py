@@ -3,7 +3,7 @@ import json, os, sys
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
 from game import CONFIG, ROOT, sheet, sprite, tile
-import farmer, rooms, ui, village as v
+import farmer, game, rooms, ui, village as v
 
 OUT = os.path.join(ROOT, 'public', 'art'); CELL = 4
 os.makedirs(OUT, exist_ok=True)
@@ -12,34 +12,38 @@ def save(im, name): im.save(os.path.join(OUT, name), optimize=True)
 # ---- ground tiles that are really used ----
 used = sorted({k for layer in v.layers for row in layer for k in row if k}); at = {k: i + 1 for i, k in enumerate(used)}
 COLS = 16
-tiles = Image.new('RGBA', (COLS * 16, -(-len(used) // COLS) * 16))
-for k, i in at.items(): tiles.paste(tile(k), ((i - 1) % COLS * 16, (i - 1) // COLS * 16))
-save(tiles, 'tiles.png')
+def tiles():
+    im = Image.new('RGBA', (COLS * 16, -(-len(used) // COLS) * 16))
+    for k, i in at.items(): im.paste(tile(k), ((i - 1) % COLS * 16, (i - 1) // COLS * 16))
+    return im
 
-# ---- sprites ----
-pics, solids = {}, {}
-for name in {t['name'] for t in v.things}: pics[name], solids[name] = sprite(CONFIG['sprites'][name])
+# ---- sprites. Everything that changes with the seasons is made in seasonal(), and has the same size in all of them. ----
 objects = sheet('Maps/springobjects')
 def item(n): return objects.crop((n % 24 * 16, n // 24 * 16, n % 24 * 16 + 16, n // 24 * 16 + 16))
-for key, ids in CONFIG['standItems'].items():
-    if key == 'comment': continue
-    im = pics['stand'].copy()
-    for i, n in enumerate(ids): im.alpha_composite(item(n), (2 + i % 3 * 14, 7 + i // 3 * 15))
-    pics['stand-' + key] = im
-for t in v.things:
-    if t.get('items'): t['name'] = 'stand-' + t['items']; solids[t['name']] = solids['stand']
-for key in v.STANDS: save(pics['stand-' + key], f'stand-{key}.png')
-pics.pop('stand')
-crops = sheet(CONFIG['crops']['sheet'])
-for i, n in enumerate(CONFIG['crops']['cells']): pics[f'crop{i}'] = crops.crop((n % 16 * 16, n // 16 * 32, n % 16 * 16 + 16, n // 16 * 32 + 32)); solids[f'crop{i}'] = []
-soil = sheet('TerrainFeatures/hoeDirt')
-def soil_tile(up, down, left, right):
+NAMES = sorted({t['name'] for t in v.things})
+def soil_tile(soil, up, down, left, right):
     col = {(0, 1): 1, (1, 1): 2, (1, 0): 3, (0, 0): 0}[(left, right)]; row = {(0, 1): 0, (1, 1): 1, (1, 0): 2, (0, 0): 3}[(up, down)]
     return soil.crop((col * 16, row * 16, col * 16 + 16, row * 16 + 16))
-field = Image.new('RGBA', (v.fw * 16, v.fh * 16))
-for y in range(v.fh):
-    for x in range(v.fw): field.paste(soil_tile(int(y > 0), int(y < v.fh - 1), int(x > 0), int(x < v.fw - 1)), (x * 16, y * 16))
-pics['field'] = field
+def seasonal():
+    pics, solids = {}, {}
+    for name in NAMES: pics[name], solids[name] = sprite(CONFIG['sprites'][name])
+    for key, ids in CONFIG['standItems'].items():
+        if key == 'comment': continue
+        im = pics['stand'].copy()
+        for i, n in enumerate(ids): im.alpha_composite(item(n), (2 + i % 3 * 14, 7 + i // 3 * 15))
+        pics['stand-' + key] = im; solids['stand-' + key] = solids['stand']
+    pics.pop('stand')
+    crops = sheet(CONFIG['crops']['sheet'])
+    for i, n in enumerate(CONFIG['crops']['cells'][game.now[0]]): pics[f'crop{i}'] = Image.new('RGBA', (16, 32)) if n is None else crops.crop((n % 16 * 16, n // 16 * 32, n % 16 * 16 + 16, n // 16 * 32 + 32)); solids[f'crop{i}'] = []
+    soil = sheet('TerrainFeatures/hoeDirtSnow' if game.now[0] == 'winter' else 'TerrainFeatures/hoeDirt'); field = Image.new('RGBA', (v.fw * 16, v.fh * 16))
+    for y in range(v.fh):
+        for x in range(v.fw): field.paste(soil_tile(soil, int(y > 0), int(y < v.fh - 1), int(x > 0), int(x < v.fw - 1)), (x * 16, y * 16))
+    pics['field'] = field
+    return pics, solids
+pics, solids = seasonal()
+for t in v.things:
+    if t.get('items'): t['name'] = 'stand-' + t['items']
+for key in v.STANDS: save(pics['stand-' + key], f'stand-{key}.png')
 shade = CONFIG['sprites']['shade']; ends = sheet(shade['sheet']).crop((shade['rect'][0], shade['rect'][1], shade['rect'][0] + 48, shade['rect'][1] + 16))
 for name, n in shade['wide'].items(): # one tile at each end and the middle repeated
     im = Image.new('RGBA', (n * 16, 16))
@@ -64,32 +68,41 @@ for who, c in CONFIG['villagers'].items():
     n = c['portrait']; save(strip, f'people/{who}.png'); save(sheet('Portraits/' + who.capitalize()).crop((n % 2 * 64, n // 2 * 64, n % 2 * 64 + 64, n // 2 * 64 + 64)), f'people/{who}-face.png')
 for name, c in CONFIG['extras'].items():
     if name != 'comment': pics[name] = item(c['object']) if 'object' in c else sprite(c)[0]
-# ---- buildings with their lights on ----
-lights = []
+# ---- buildings with their lights on. Spring's picture shows which pixels are glass, because snow is as pale as glass ----
+lights, glass = [], {}
 for name, c in CONFIG['lit'].items():
     if name == 'comment': continue
-    im = pics[name].copy(); put = im.load(); at_ = [(t['x'], t['y'] - im.height) for t in v.things if t['name'] == name]
-    if 'swap' in c:
-        for y in range(16):
-            for x in range(16): put[x, y] = tile(c['swap'][1]).getpixel((x, y))
-        lights += [[x + 8, y + 9, 60] for x, y in at_]
+    im = pics[name]; at_ = [(t['x'], t['y'] - im.height) for t in v.things if t['name'] == name]; glass[name] = []
+    if 'swap' in c: lights += [[x + 8, y + 9, 60] for x, y in at_]
     for kind in ('bright', 'dark'):
         for x0, y0, w, h in c.get(kind, []):
             for y in range(y0, y0 + h):
                 for x in range(x0, x0 + w):
-                    r, g, b, a = put[x, y]
-                    if a and ((b > 120 and b >= r) if kind == 'bright' else r + g + b < 130): put[x, y] = (255, 226, 128, 255) if y - y0 < h * 0.6 else (250, 200, 96, 255)
+                    r, g, b, a = im.getpixel((x, y))
+                    if a and ((b > 120 and b >= r) if kind == 'bright' else r + g + b < 130): glass[name].append((x, y, (255, 226, 128, 255) if y - y0 < h * 0.6 else (250, 200, 96, 255)))
             lights += [[x + x0 + w // 2, y + y0 + h // 2, 16 + max(w, h)] for x, y in at_]
-    pics[name + '-lit'] = im
+def light_up(pics):
+    for name, spots in glass.items():
+        im = pics[name].copy()
+        if 'swap' in CONFIG['lit'][name]: im.paste(tile(CONFIG['lit'][name]['swap'][1]), (0, 0))
+        for x, y, colour in spots: im.putpixel((x, y), colour)
+        pics[name + '-lit'] = im
+light_up(pics)
 save(sheet('LooseSprites/daybg').resize((32, 48), Image.NEAREST), 'mirror.png') # the backdrop of the game's own character page, back to one pixel per art pixel
 for k, n in v.LABELS.items(): pics['label-' + k] = ui.label(n)
 boxes, x, y, h = {}, 0, 0, 0; WIDTH = 512
 for name, im in sorted(pics.items(), key=lambda p: (-p[1].height, p[0])):
     if x + im.width > WIDTH: x, y, h = 0, y + h, 0
     boxes[name] = [x, y, im.width, im.height]; x += im.width; h = max(h, im.height)
-atlas = Image.new('RGBA', (WIDTH, y + h))
-for name, (bx, by, _, _) in boxes.items(): atlas.paste(pics[name], (bx, by))
-save(atlas, 'sprites.png')
+def pack(pics):
+    im = Image.new('RGBA', (WIDTH, y + h))
+    for name, (bx, by, bw, bh) in boxes.items(): assert pics[name].size == (bw, bh), name; im.paste(pics[name], (bx, by))
+    return im
+wear = {}
+for season in game.SEASONS:
+    game.now[0] = season; mine = {**pics, **seasonal()[0]}; light_up(mine); wear[season] = mine
+    save(tiles(), f'tiles-{season}.png'); save(pack(mine), f'sprites-{season}.png')
+game.now[0] = 'spring'
 
 # ---- where you cannot walk, in cells of 4 art pixels ----
 GW, GH = v.W * 16 // CELL, v.H * 16 // CELL
@@ -129,13 +142,13 @@ json.dump(data, open(os.path.join(OUT, 'village.json'), 'w'), separators=(',', '
 
 water = sheet('LooseSprites/Cursors').crop((0, 2064, 640, 2256)).resize((160, 48), Image.NEAREST)
 save(water, 'water.png')
-def paint():
-    im = Image.new('RGBA', (v.W * 16, v.H * 16))
+def paint(season='spring'):
+    game.now[0] = season; pics = wear[season]; im = Image.new('RGBA', (v.W * 16, v.H * 16))
     for l in v.layers:
         for y, row in enumerate(l):
             for x, k in enumerate(row):
                 if k: im.alpha_composite(tile(k), (x * 16, y * 16))
-    im.alpha_composite(field, (v.fx * 16, v.fy * 16))
+    im.alpha_composite(pics['field'], (v.fx * 16, v.fy * 16))
     for name, x, y in v.flats: im.alpha_composite(pics[name], (x, y))
     for name, x, top in sorted(placed, key=lambda p: p[2] + boxes[p[0]][3]):
         p = pics[name]; sx, sy = max(0, -x), max(0, -top)
@@ -150,5 +163,6 @@ full = paint()
 # pictures of the village for link previews and for Home without JavaScript
 view = full.crop((280, 70, 680, 280)); for_link = view.resize((1200, 630), Image.NEAREST); name = ui.label('Ayush Nair'); name = name.resize((name.width * 6, name.height * 6), Image.NEAREST)
 for_link.alpha_composite(name, ((1200 - name.width) // 2, 490)); save(for_link.convert('RGB').quantize(128), 'social.png'); save(full.crop((240, 60, 720, 360)).convert('RGB').quantize(128), 'square.png')
-if '--preview' in sys.argv: full.save(sys.argv[-1])
-print(len(used), 'tiles', tiles.size, 'sprites', atlas.size, {f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT))})
+if '--preview' in sys.argv:
+    for season in game.SEASONS: paint(season).save(sys.argv[-1].replace('.png', f'-{season}.png'))
+print(len(used), 'tiles', {f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT))})

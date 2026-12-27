@@ -5,6 +5,7 @@ import { Ground } from './ground';
 import { Dark, sky } from './light';
 import { calm } from './motion';
 import { Villager } from './people';
+import { seasonAt, type Season } from './season';
 import { Scene, type Standing, type Thing, type View } from './scene';
 import type { Walker } from './walker';
 
@@ -14,10 +15,10 @@ export class World extends Scene {
   readonly ground: Ground;
   private animals: Animal[];
   private pond: Box;
-  private under: HTMLCanvasElement;
-  private over: HTMLCanvasElement;
+  private under!: HTMLCanvasElement;
+  private over!: HTMLCanvasElement;
   /** ground, water and paving in one picture, so a frame paints them in one go */
-  private floor: CanvasRenderingContext2D;
+  private floor!: CanvasRenderingContext2D;
   private wave = -1;
   private signs: { id: string; box: Box; x: number; y: number }[];
   private dark: Dark;
@@ -25,24 +26,33 @@ export class World extends Scene {
   private unlit: Thing[];
 
   static async load(peopled = false) {
-    const [v, tiles, sprites, water, farmer, people] = await Promise.all([loadVillage(), loadPicture('tiles'), loadPicture('sprites'), loadPicture('water'), loadPicture('farmer'), peopled ? Villager.in('village') : []]);
-    return new World(v, tiles, sprites, water, farmer, people);
+    const wearing = seasonAt(new Date()), [v, [tiles, sprites], water, farmer, people] = await Promise.all([loadVillage(), World.cloth(wearing), loadPicture('water'), loadPicture('farmer'), peopled ? Villager.in('village') : []]);
+    return new World(v, wearing, tiles, sprites, water, farmer, people);
   }
+  /** The ground and everything on it for one season. Every season is laid out alike, so the map itself never changes. */
+  private static cloth(name: Season) { return Promise.all([loadPicture(`tiles-${name}`), loadPicture(`sprites-${name}`)]); }
 
-  private constructor(readonly v: Village, private tiles: ImageBitmap, private sprites: ImageBitmap, private water: ImageBitmap, farmer: ImageBitmap, people: Villager[]) {
+  private constructor(readonly v: Village, public season: Season, private tiles: ImageBitmap, private sprites: ImageBitmap, private water: ImageBitmap, farmer: ImageBitmap, people: Villager[]) {
     super(v.w, v.h, { sprites, boxes: v.boxes, farmer, sheet: v.farmer, scale: v.scale }, people);
     this.ground = new Ground(v, people.map((p) => p.block)); this.animals = Animal.all(v, this.ground);
-    [this.under] = this.paint(v.layers.slice(0, 1));
-    const [over, cx] = this.paint(v.layers.slice(1)); this.over = over;
-    const stamp = (name: string, x: number, y: number) => { const b = v.boxes[name]!; cx.drawImage(sprites, ...b, x, y, b[2], b[3]); };
-    stamp('field', ...v.field); for (const flat of v.flats) stamp(...flat);
     const place = (end: string) => v.things.map(([name, x, y]) => { const box = v.boxes[name + end] ?? v.boxes[name]!; return { box, x, y, base: y + box[3] }; }).sort((a, b) => a.base - b.base);
     this.dark = new Dark(v.w, v.h, [...v.lights, ...people.map((p) => [p.at[0], p.at[1] - 14, 34] as const)]);
     this.unlit = place(''); this.lit = place('-lit');
     this.signs = Object.entries(v.labels).map(([id, [x, y]]) => { const box = v.boxes[`label-${id}`]!; return { id, box, x: Math.round(x - box[2] / 2), y: y - 9 }; });
-    this.join(this.animals.map((a) => ({ get y() { return a.y; }, draw: (cx, d) => a.draw(cx, sprites, d) })));
+    this.join(this.animals.map((a) => ({ get y() { return a.y; }, draw: (cx, d) => { if (this.season !== 'winter') a.draw(cx, this.sprites, d); } }))); // in winter the farm animals stay in, as in the game
     const xs = v.wet.map((c) => c[0] * T), ys = v.wet.map((c) => c[1] * T), left = Math.min(...xs), top = Math.min(...ys); this.pond = [left, top, Math.max(...xs) + T - left, Math.max(...ys) + T - top];
-    this.floor = this.paint([])[1]; this.floor.drawImage(this.under, 0, 0); this.floor.drawImage(over, 0, 0); this.ripple(0);
+    this.lay();
+  }
+
+  /** Changes the season. Only the pictures for this one are fetched. */
+  async wear(name: Season, still = () => true) { const [tiles, sprites] = await World.cloth(name); if (!still()) return; this.season = name; this.tiles = tiles; this.sprites = this.kit.sprites = sprites; this.lay(); }
+
+  private lay() {
+    const { v, sprites } = this; [this.under] = this.paint(v.layers.slice(0, 1));
+    const [over, cx] = this.paint(v.layers.slice(1)); this.over = over;
+    const stamp = (name: string, x: number, y: number) => { const b = v.boxes[name]!; cx.drawImage(sprites, ...b, x, y, b[2], b[3]); };
+    stamp('field', ...v.field); for (const flat of v.flats) stamp(...flat);
+    this.floor = this.paint([])[1]; this.floor.drawImage(this.under, 0, 0); this.floor.drawImage(over, 0, 0); this.wave = -1; this.ripple(0);
   }
 
   private paint(layers: number[][]): [HTMLCanvasElement, CanvasRenderingContext2D] {

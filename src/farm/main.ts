@@ -9,6 +9,7 @@ import { Loop, calm, onCalmChange } from '../village/motion';
 import type { Villager } from '../village/people';
 import { Room } from '../village/room';
 import type { Scene, Standing, View } from '../village/scene';
+import { after } from '../village/season';
 import { Walker } from '../village/walker';
 import { World } from '../village/world';
 import { Creator } from './creator';
@@ -21,7 +22,7 @@ import { saveVisitor, savedVisitor, setGreeted, wasGreeted, type Visitor } from 
 interface Spot { id: string; at: Point; hits: Box[]; does: () => string; run: (from: HTMLElement) => void; /** the sign that lifts */ sign?: string; reach?: Point; /** no sign of it, so nothing marks it in a room */ quiet?: boolean }
 
 const get = (id: string) => document.getElementById(id)!;
-const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt'), inside = get('inside'), told = get('told'), fade = get('fade'), skyButton = get('sky');
+const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt'), inside = get('inside'), told = get('told'), fade = get('fade'), skyButton = get('sky'), seasonButton = get('season');
 const partNames: Record<Part, string> = { ...Object.fromEntries(content.projects.map((p) => [p.id, p.name])) as Record<'trade' | 'gridiron' | 'teachly' | 'minewatch', string>, jobs: 'job board', now: 'what is happening now', education: 'education', skills: 'skills', resume: 'resume', interests: 'interests', race: 'race board', github: 'GitHub', linkedin: 'LinkedIn', credits: 'credits' };
 const hideHint = () => { if (!hint.hidden) hint.hidden = true; };
 
@@ -33,7 +34,7 @@ let telling = 0;
 /** A short line over the map, read out by screen readers too. */
 const tell = (text: string) => { told.textContent = text; told.classList.add('on'); clearTimeout(telling); telling = window.setTimeout(() => told.classList.remove('on'), 5000); };
 
-const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; get('change').hidden = skyButton.hidden = true; throw error; });
+const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; get('change').hidden = skyButton.hidden = seasonButton.hidden = true; throw error; });
 const { v } = world, me = new Walker(...v.spawn, world.ground, v.farmer.speed), keys = new Set<Way>();
 let scene: Scene = world, view: View = world.fit(canvas, stage.clientWidth, stage.clientHeight), near: Spot | null = null, hover: Spot | null = null, goal: Spot | null = null, busy = false, waiting: (() => void) | null = null;
 
@@ -103,7 +104,7 @@ async function change(to: () => Promise<Scene>, at: (next: Scene) => Point, faci
   if (busy) return; busy = true; halt(); secrets.stop(); const coming = to(); coming.catch(() => {}); if (!calm()) { fade.classList.add('on'); await pause(FADE); }
   try {
     const next = await coming; scene = next; me.ground = next.ground; [me.x, me.y] = at(next); me.facing = facing; const room = inRoom();
-    spots = room ? indoors(room) : outside; near = hover = null; stage.classList.remove('can-open'); inside.hidden = !room; if (room) inside.querySelector('.room')!.textContent = room.name;
+    spots = room ? indoors(room) : outside; near = hover = null; stage.classList.remove('can-open'); inside.hidden = !room; seasonButton.hidden = !!room; if (room) inside.querySelector('.room')!.textContent = room.name;
     view = next.fit(canvas, stage.clientWidth, stage.clientHeight); hideHint(); prompt.hidden = true; findNear(); tell(words(next));
   } catch { tell('That room did not load. The menu still opens everything in it.'); }
   busy = false; draw(); fade.classList.remove('on'); wake(); const next = waiting; waiting = null; next?.(); // a menu button pressed during the fade
@@ -112,9 +113,19 @@ const enter = (id: PlaceId) => change(() => Room.enter(id, world.kit), (room) =>
 const leave = () => { const room = inRoom(); if (!room) return Promise.resolve(); const [x, y] = v.doors[room.id]; return change(() => Promise.resolve(world), () => [x, y + 4], 'down', () => 'You are back outside.'); };
 get('leave').addEventListener('click', () => { if (dialogOpen()) return; void leave().then(() => stage.focus({ preventScroll: true })); });
 
-const nameSky = () => { const now = sky(); skyButton.querySelector('.hour')!.textContent = now[0]!.toUpperCase() + now.slice(1); };
+const named = (word: string) => word[0]!.toUpperCase() + word.slice(1);
+const nameSky = () => { skyButton.querySelector('.set')!.textContent = named(sky()); };
 skyButton.addEventListener('click', () => { nextSky(); nameSky(); draw(); });
 setInterval(() => { const was = skyButton.textContent; nameSky(); if (was !== skyButton.textContent && !loop.running) draw(); }, 60_000); nameSky();
+/* Pressing again while a season loads moves on to the next, and the last one asked for wins. */
+let asked = world.season;
+const nameSeason = () => { seasonButton.querySelector('.set')!.textContent = named(asked); }; nameSeason();
+seasonButton.addEventListener('click', async () => {
+  const want = asked = after(asked); nameSeason();
+  try { await world.wear(want, () => want === asked); }
+  catch { if (want !== asked) return; asked = world.season; nameSeason(); tell('That season did not load. The village stays as it is.'); }
+  if (!loop.running) draw();
+});
 
 const within = ([x, y]: Point, [a, b, w, h]: Box) => x >= a && x <= a + w && y >= b && y <= b + h;
 /** People come first, then whatever is nearest to the pointer. */
@@ -164,7 +175,7 @@ stage.addEventListener('pointerdown', () => stage.focus({ preventScroll: true })
 document.getElementById('player')!.addEventListener('pointerleave', () => { if (document.activeElement?.tagName === 'IFRAME') stage.focus({ preventScroll: true }); }); // so the arrow keys walk again after a click on play
 
 /* For browser checks: /farm?inspect shows the running farm. It changes nothing on the page. */
-if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, keys, loop, V: v, walkTo, go: (id: string) => { const s = spots.find((q) => q.id === id)!; walkTo(s.at, s); }, camera, secrets, enter, leave, findNear, get busy() { return busy; }, get scene() { return scene; }, get ground() { return scene.ground; }, get spots() { return spots; }, get view() { return view; }, get near() { return near; } } });
+if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, world, keys, loop, V: v, walkTo, go: (id: string) => { const s = spots.find((q) => q.id === id)!; walkTo(s.at, s); }, camera, secrets, enter, leave, findNear, get busy() { return busy; }, get scene() { return scene; }, get ground() { return scene.ground; }, get spots() { return spots; }, get view() { return view; }, get near() { return near; } } });
 
 /* Who is visiting: the saved character, or the character page on a first visit. */
 const creator = new Creator(wardrobe, mirror), changeButton = get('change');

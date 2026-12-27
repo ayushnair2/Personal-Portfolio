@@ -8,17 +8,26 @@ ART = os.path.join(ROOT, 'art-source')
 CONFIG = json.load(open(os.path.join(os.path.dirname(__file__), 'art.config.json')))
 SHEETS = {'o': 'spring_outdoorsTileSheet', 't': 'spring_town', 'p': 'spring_outdoorsTileSheet2', 's': 'spring_Shadows', 'i': 'townInterior', 'j': 'townInterior_2'}
 KEYS = {v: k for k, v in SHEETS.items()}
+SEASONS = ('spring', 'summer', 'fall', 'winter')
+now = ['spring'] # the season being cut out. The game keeps every season's sheets laid out alike, so only the file changes.
 
 @lru_cache(None)
-def sheet(name):
-    return Image.open(os.path.join(ART, name + '.png')).convert('RGBA')
+def load(name): return Image.open(os.path.join(ART, name + '.png')).convert('RGBA')
+def sheet(name): return load(re.sub(r'(^|/)spring_', rf'\1{now[0]}_', name))
+def tile(key): return season_tile(key, now[0])
 
 @lru_cache(None)
-def tile(key):
-    if key[0] == 'x': # a tile from the first sheet with its grass taken out
-        im = tile('o' + key[1:]).copy(); im.putdata([(0, 0, 0, 0) if q[1] > q[0] * 1.25 and q[1] > q[2] * 1.05 else q for q in im.get_flattened_data()]); return im
+def season_tile(key, season):
+    if key[0] == 'x': # a tile from the first sheet with its grass taken out. Spring's green shows where the grass is.
+        im = tile('o' + key[1:]).copy(); green = season_tile('o' + key[1:], 'spring') if season == 'spring' else spring('o' + key[1:])
+        im.putdata([(0, 0, 0, 0) if g[1] > g[0] * 1.25 and g[1] > g[2] * 1.05 else q for q, g in zip(im.get_flattened_data(), green.get_flattened_data())]); return im
     im = sheet('Maps/' + SHEETS[key[0]]); i = int(key[1:]); c = im.width // 16
     return im.crop((i % c * 16, i // c * 16, i % c * 16 + 16, i // c * 16 + 16))
+
+def spring(key):
+    was, now[0] = now[0], 'spring'
+    try: return season_tile(key, 'spring')
+    finally: now[0] = was
 
 class GameMap:
     def __init__(self, name):
@@ -55,7 +64,7 @@ def sprite(spec):
         for y, r in enumerate(rows):
             for x, k in enumerate(r): im.alpha_composite(tile(k), (x * 16, y * 16))
         return im, [[0, first * 16, im.width, (len(rows) - first) * 16]]
-    sh = sheet(spec['sheet']); parts = spec.get('parts') or [spec['rect'] + [0, 0]]
+    sh = sheet(spec['sheet']); parts = spec.get('parts') or [spec.get(now[0], spec['rect']) + [0, 0]]
     im = Image.new('RGBA', (max(p[4] + p[2] for p in parts), max(p[5] + p[3] for p in parts)))
     for x, y, w, h, dx, dy in parts: im.alpha_composite(sh.crop((x, y, x + w, y + h)), (dx, dy))
     return im, [spec['solid']] if 'solid' in spec else []

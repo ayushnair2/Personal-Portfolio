@@ -73,7 +73,7 @@
     "elm": { "sheet": "Maps/spring_town", "parts": [[224, 384, 64, 80, 0, 0], [240, 464, 32, 32, 16, 80]], "solid": [22, 100, 20, 10] },
     "bush": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [208, 0, 48, 48], "solid": [4, 28, 40, 16] },
     "shrub": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [208, 48, 32, 32], "solid": [2, 16, 28, 14] },
-    "berrybush": { "sheet": "TileSheets/bushes", "rect": [32, 96, 32, 32], "solid": [2, 14, 28, 14] },
+    "berrybush": { "sheet": "TileSheets/bushes", "rect": [32, 96, 32, 32], "summer": [64, 96, 32, 32], "fall": [32, 64, 32, 32], "winter": [96, 96, 32, 32], "solid": [2, 14, 28, 14] },
     "bench": { "sheet": "Maps/spring_town", "rect": [432, 528, 48, 32], "solid": [2, 12, 44, 16] },
     "barrels": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [320, 944, 32, 32], "solid": [2, 14, 28, 16] },
     "pots": { "sheet": "Maps/spring_town", "rect": [368, 480, 48, 32], "solid": [2, 14, 40, 16] },
@@ -98,8 +98,8 @@
     "cow": { "sheet": "Animals/Brown Cow", "size": [32, 32], "frames": 4, "rows": { "down": 0, "right": 1, "up": 2 }, "frameMs": 240 }
   },
   "crops": {
-    "comment": "Cell in TileSheets/crops.png, 16 by 32 each, counted left to right.",
-    "sheet": "TileSheets/crops", "cells": [22, 5, 30, 45]
+    "comment": "Fully grown crops that really grow in each season: cells in TileSheets/crops.png, 16 by 32 each, counted left to right. One for each row of the field, null for a bare row.",
+    "sheet": "TileSheets/crops", "cells": { "spring": [22, 5, 30, 45], "summer": [126, 62, 70, 86], "fall": [126, 150, 134, 174], "winter": [null, 414, null, 412] }
   },
   "ui": {
     "comment": "Menu art. 9-slice frames keep their corners: slice is the corner size in art pixels.",

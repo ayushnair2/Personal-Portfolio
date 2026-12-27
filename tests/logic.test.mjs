@@ -70,3 +70,14 @@ test('music points at Spotify and nowhere else', async () => {
   const { music } = await load('music/song.ts');
   assert.match(music.url, /^https:\/\/open\.spotify\.com\/(track|album)\/[A-Za-z0-9]{22}$/); assert.match(music.player, /^https:\/\/open\.spotify\.com\/embed\/(track|album)\/[A-Za-z0-9]{22}$/); assert.doesNotMatch(music.line, /[{}]/);
 });
+
+test('the season follows the date in Toronto', async () => {
+  const { seasonAt, after } = await load('village/season.ts');
+  for (const [day, want] of [['2026-12-26T12:00Z', 'winter'], ['2027-02-28T12:00Z', 'winter'], ['2027-03-01T12:00Z', 'spring'], ['2027-06-15T12:00Z', 'summer'], ['2027-09-01T12:00Z', 'fall'], ['2027-11-30T12:00Z', 'fall'], ['2027-12-01T03:00Z', 'fall']]) assert.equal(seasonAt(new Date(day)), want, day);
+  assert.equal(after('winter'), 'spring');
+});
+
+test('every season has its own ground and sprites, all laid out alike', () => {
+  const size = (name) => readFileSync(new URL(`../public/art/${name}.png`, import.meta.url)).subarray(16, 24).toString('hex');
+  for (const kind of ['tiles', 'sprites']) for (const season of ['summer', 'fall', 'winter']) assert.equal(size(`${kind}-${season}`), size(`${kind}-spring`), `${kind}-${season}`);
+});

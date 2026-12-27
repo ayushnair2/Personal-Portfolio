@@ -17,7 +17,7 @@ export interface FarmerSheet { w: number; h: number; rows: Record<Way, number>; 
 export interface Village extends Land {
   w: number; h: number; cols: number; rows: number;
   tileCols: number; layers: number[][];
-  /** where each sprite sits in sprites.png */
+  /** where each sprite sits in sprites-<season>.png */
   boxes: Record<string, Box>;
   things: [string, number, number][]; flats: [string, number, number][]; field: [number, number];
   water: [number, number][]; wet: [number, number][];
