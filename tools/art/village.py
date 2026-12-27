@@ -50,6 +50,9 @@ flat('shade-cabin', 4.5, 30); flat('shade-well', 13.4, 24.4); flat('shade-coop',
 # plank fences round the gardens, as in the game's town
 put('planks', 50.6, 19.6); put('planksshort', 10.4, 20); put('planksshort', 54, 41.8); put('planks', 41, 10.4)
 
+# bins and flower pots by the doors
+put('bin', 51.2, 40); put('pot', 46.4, 40); put('pot', 5.1, 31); put('bin', 9.8, 30.4); put('bin', 35.2, 15.2); put('pot', 27.6, 15.9); put('pot', 9.2, 17.2)
+
 put('race', 35.5, 28.2)
 
 DOORS = {'market': (31, 15.7), 'workshop': (46.5, 17.7), 'post': (48.5, 39.8), 'cabin': (7.1, 30.9), 'library': (7.5, 16.8)}
