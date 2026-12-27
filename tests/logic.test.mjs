@@ -130,3 +130,13 @@ test('everything to look at in a room says something true to the content file', 
   assert.deepEqual([...seen].sort(), Object.keys(objects).sort()); for (const name of seen) { assert.ok(objects[name].does); assert.ok(name === 'dice' || objects[name].say.length > 20); assert.ok(!/undefined|\u2014|\bI\b/.test(objects[name].say), objects[name].say); }
   assert.equal(roll(() => 0.5), '4 and 4, so 8. The odds of an 8 are 5 in 36.');
 });
+
+test('the villager maker adds one person, keeps the rest of the file, and refuses what would break it', async () => {
+  const { add, idOf } = await import('../tools/villager/save.ts'), file = readFileSync(new URL('../src/people.json', import.meta.url), 'utf8');
+  const picture = Buffer.alloc(40); picture.write('\x89PNG', 'latin1'); picture.writeUInt32BE(256, 16); picture.writeUInt32BE(32, 20);
+  const good = { name: ' Ana  Mar\u00eda ', place: 'village', at: [20, 18.04], lines: ['A "quoted" line.', ' '], answer: '', picture: `data:image/png;base64,${picture.toString('base64')}` };
+  const made = add(file, good), next = JSON.parse(made.file).people; assert.equal(made.id, 'ana-maria'); assert.equal(next.length, people.length + 1); assert.deepEqual(next.slice(0, -1), people);
+  assert.deepEqual(next.at(-1), { id: 'ana-maria', name: 'Ana Mar\u00eda', place: 'village', at: [20, 18], sprite: '/art/people/ana-maria.png', lines: ['A "quoted" line.'], answers: [{ label: 'Bye' }] });
+  for (const bad of [{ name: '../..' }, { name: 'Sam' }, { lines: [] }, { place: 'moon' }, { at: [1] }, { at: ['x', 2] }, { picture: 'data:image/png;base64,AAAA' }]) assert.throws(() => add(file, { ...good, ...bad }), Error, JSON.stringify(bad));
+  assert.equal(idOf('../../etc/x'), 'etc-x');
+});

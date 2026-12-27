@@ -1,0 +1,51 @@
+---
+/* The villager maker: try a look and some lines, click where they stand, save. Only `npm run dev` serves it. */
+import '../../src/styles/facts.css';
+import '../../src/styles/farm.css';
+import '../../src/styles/panel.css';
+import '../../src/styles/visitors.css';
+import Talk from '../../src/components/Talk.astro';
+import Page from '../../src/layouts/Page.astro';
+import { placeIds, places } from '../../src/content';
+const rows = [['skin', 'Skin'], ['hair', 'Hair'], ['hairColor', 'Hair colour'], ['shirt', 'Shirt'], ['pants', 'Trousers'], ['pantsColor', 'Trouser colour']] as const;
+---
+<Page title="Villager maker" description="A local tool for adding villagers." index={false}>
+  <main class="maker">
+    <h1>Villager maker</h1>
+    <p>Only on this computer. Saving adds a picture to public/art/people and an entry to src/people.json.</p>
+    <form id="maker">
+      <section class="note">
+        <canvas id="figure" width="64" height="32" aria-label="The villager from four sides"></canvas>
+        {rows.map(([part, label]) => <label>{label} <output id={`now-${part}`}></output><input type="range" name={part} min="0" value="0" /></label>)}
+        <button type="button" class="plain" id="chance">Random look</button>
+      </section>
+      <section class="note">
+        <label>Name <input name="name" maxlength="16" required autocomplete="off" /></label>
+        <label>Lines, one on each row <textarea name="lines" rows="4" required></textarea></label>
+        <label>Button that closes the talk <input name="answer" maxlength="40" value="Bye" /></label>
+        <button type="button" class="plain" id="hear">Try the lines</button>
+      </section>
+      <section class="note wide">
+        <label>Place <select name="place"><option value="village">Outside</option>{placeIds.map((id) => <option value={id}>{places[id].name}</option>)}</select></label>
+        <p id="where" role="status">Click the map where they should stand.</p>
+        <div class="tiles"><label>Tile across <input type="number" name="x" step="0.1" min="0" /></label><label>Tile down <input type="number" name="y" step="0.1" min="0" /></label></div>
+        <div class="map"><canvas id="map" aria-hidden="true"></canvas></div>
+      </section>
+      <p id="result" role="status"></p>
+      <button class="save">Save villager</button>
+    </form>
+  </main>
+  <Talk />
+</Page>
+<style>
+  .maker { background: #f3d9a4; color: #221122; max-width: 1160px; margin: 0 auto; padding: 24px 16px 120px; } /* clear of the bar that `npm run dev` adds at the bottom */
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .maker :is(h1, p, label, output) { color: #221122; text-shadow: none; }
+  .note { display: grid; gap: 12px; align-content: start; min-width: 0; } .wide, #result, .save { grid-column: 1 / -1; }
+  label { display: grid; gap: 4px; } input, textarea, select { font: inherit; padding: 8px; min-height: 44px; width: 100%; box-sizing: border-box; color: #221122; background: #fff4dc; border: 2px solid #6b3410; border-radius: 0; }
+  #figure { width: 256px; height: 128px; image-rendering: pixelated; background: #6aa84f; } .map { overflow: auto; max-height: 70vh; } #map { cursor: crosshair; image-rendering: pixelated; display: block; }
+  .tiles { display: flex; gap: 12px; } button { min-height: 44px; }
+</style>
+<script>
+  import './maker';
+</script>

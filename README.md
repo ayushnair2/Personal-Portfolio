@@ -36,6 +36,8 @@ Everyone in the village is in one file, [src/people.json](src/people.json): thei
 
 Nothing else needs to change, and there is no need to run the art scripts.
 
+To add someone new without drawing, run `npm run dev` and open `/villager`. Pick their hair, skin and clothes, write their lines, click the map where they stand and save. That adds a picture to `public/art/people/` and an entry to [src/people.json](src/people.json). Run `npm test` afterwards. To remove someone, delete both. The page is in [tools/villager](tools/villager) and is never part of a build.
+
 ## Set the site address
 
 Link previews need the site's full address. On Vercel it is picked up during the build from `VERCEL_PROJECT_PRODUCTION_URL`, so there is nothing to do. Anywhere else, put it in `SITE_URL` in [src/config.ts](src/config.ts), which always wins.

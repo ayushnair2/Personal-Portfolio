@@ -37,3 +37,5 @@ test('links to other sites are https, and pictures have alternative text', () =>
 });
 
 test('no raw game files, keys or source maps are shipped', () => { for (const f of files) assert.doesNotMatch(f, /\.(xnb|tbin|tmx|tsx|map|env)$|art-source/, f); });
+
+test('the villager maker stays on this computer', () => { for (const f of files) { assert.doesNotMatch(f, /villager/, f); if (/\.(html|js|css|json)$/.test(f)) assert.doesNotMatch(readFileSync(join(dist, f), 'utf8'), /villager\/save|Villager maker/, f); } });
