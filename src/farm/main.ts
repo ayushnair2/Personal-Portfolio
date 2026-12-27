@@ -199,7 +199,7 @@ if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, w
 
 /* Who is visiting: the saved character, or the character page on a first visit. */
 const creator = new Creator(wardrobe, mirror), changeButton = get('change');
-changeButton.addEventListener('click', () => { if (dialogOpen() || busy) return; halt(); secrets.stop(); void creator.open(visitor, changeButton).then((next) => { if (next) { wear(next); saveVisitor(next); } }); });
+changeButton.addEventListener('click', () => { if (dialogOpen() || busy) return; halt(); secrets.stop(); void creator.open(visitor, changeButton, journal.hat).then((next) => { if (next) { wear(next); saveVisitor(next); } }); });
 const saved = savedVisitor(); wear(saved ?? visitor); findNear(); wake();
 /* Once the page is quiet, get the rooms, the faces and the night ready, so nothing loads or decodes during a walk. */
 const later = (run: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 1500));

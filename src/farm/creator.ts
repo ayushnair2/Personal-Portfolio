@@ -18,6 +18,7 @@ export class Creator {
   private name = this.page.querySelector<HTMLInputElement>('#visitor-name')!;
   private view = this.page.querySelector('canvas')!.getContext('2d')!;
   private look: Look = randomLook();
+  private hat = false;
   private sheet!: HTMLCanvasElement;
   private way = 0;
   private done: ((visitor: Visitor | null) => void) | null = null;
@@ -35,8 +36,9 @@ export class Creator {
     page.addEventListener('close', () => this.finish(null)); // Skip, Cancel and Escape all end here
   }
 
-  /** Resolves with the chosen character, or null when the visitor skips or cancels. */
-  open(now: Visitor | null, from: HTMLElement): Promise<Visitor | null> {
+  /** Resolves with the chosen character, or null when the visitor skips or cancels. `hat` is the straw hat from the journal, when they wear it. */
+  open(now: Visitor | null, from: HTMLElement, hat = false): Promise<Visitor | null> {
+    this.hat = hat;
     this.look = now?.look ?? randomLook(); this.name.value = now?.name ?? ''; this.way = 0; this.turnedAt = performance.now();
     this.page.querySelector('.start')!.textContent = now ? 'Done' : 'Start'; this.page.querySelector('.leave')!.textContent = now ? 'Cancel' : 'Skip';
     this.refresh(); show(this.page, from, this.page.querySelector('h2')!); sharpen(this.page);
@@ -52,7 +54,7 @@ export class Creator {
       const value = this.page.querySelector<HTMLElement>(`#pick-${part}`)!, colour = swatch[part]?.(this.look[part]);
       value.querySelector('.value')!.textContent = describe[part](this.look[part]); if (colour) value.querySelector<HTMLElement>('.swatch')!.style.background = colour;
     }
-    this.sheet = dress(this.look, this.wardrobe); this.paint(performance.now());
+    this.sheet = dress(this.look, this.wardrobe, this.hat); this.paint(performance.now());
   }
 
   private turnedAt = 0;
