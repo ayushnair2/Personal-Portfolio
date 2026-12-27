@@ -1,12 +1,6 @@
 {
   "about": "The rooms and their furniture. walls: two rows of left, middle and right tiles. pieces: where each item is cut from (a map and its cells, or a sheet and a rectangle). rooms: size and way out in tiles, then each thing with its left and bottom. spots: what a visitor can walk up to. i = townInterior, j = townInterior_2.",
-  "walls": {
-    "blue": [["i2155", "i2122", "i2154"], ["i304", "i304", "i304"]],
-    "teal": [["j296", "j297", "j298"], ["j328", "j329", "j330"]],
-    "lilac": [["j352", "j353", "j354"], ["j384", "j385", "j386"]],
-    "green": [["j978", "j979", "j980"], ["j1010", "j1011", "j1012"]],
-    "wood": [["j1228", "j1229", "j1230"], ["j1260", "j1261", "j1262"]]
-  },
+  "walls": {"blue": [["i2155", "i2122", "i2154"], ["i304", "i304", "i304"]], "teal": [["j296", "j297", "j298"], ["j328", "j329", "j330"]], "lilac": [["j352", "j353", "j354"], ["j384", "j385", "j386"]], "green": [["j978", "j979", "j980"], ["j1010", "j1011", "j1012"]], "wood": [["j1228", "j1229", "j1230"], ["j1260", "j1261", "j1262"]]},
   "darkWainscot": ["green", "wood"],
   "pieces": {
     "window": {"map": "SeedShop", "cells": [2, 14, 3, 16]},
@@ -30,49 +24,47 @@
     "bookswide": {"map": "ArchaeologyHouse", "cells": [15, 1, 22, 5]},
     "menu": {"map": "SeedShop", "cells": [6, 14, 8, 16]},
     "sofa": {"map": "SamHouse", "cells": [3, 11, 6, 13]},
-    "plant": {"map": "SeedShop", "cells": [1, 17, 2, 19]}
+    "plant": {"map": "SeedShop", "cells": [1, 17, 2, 19]},
+    "arcade": {"sheet": "TileSheets/Craftables", "rect": [112, 608, 16, 32], "solid": [1, 20, 14, 12]},
+    "easel": {"sheet": "TileSheets/Craftables", "rect": [112, 128, 16, 32], "solid": [1, 20, 14, 12]},
+    "barrel": {"sheet": "TileSheets/Craftables", "rect": [80, 416, 16, 32], "solid": [1, 20, 14, 12]},
+    "sunflower": {"sheet": "TileSheets/Craftables", "rect": [32, 192, 16, 32], "solid": [1, 20, 14, 12]},
+    "robot": {"sheet": "TileSheets/Craftables", "rect": [112, 928, 16, 32], "solid": [1, 20, 14, 12]},
+    "phone": {"sheet": "TileSheets/Craftables", "rect": [96, 832, 16, 32], "solid": [1, 20, 14, 12]},
+    "clock": {"sheet": "TileSheets/Craftables", "rect": [64, 256, 16, 32], "solid": [1, 20, 14, 12]},
+    "coffee": {"sheet": "TileSheets/Craftables", "rect": [96, 960, 16, 32], "solid": [1, 20, 14, 12]},
+    "crates": {"sheet": "Maps/springobjects", "parts": [[176, 608, 16, 16, 0, 9], [192, 608, 16, 16, 14, 10], [176, 608, 16, 16, 7, 0]], "solid": [1, 14, 28, 12]},
+    "parcels": {"sheet": "Maps/springobjects", "parts": [[160, 608, 16, 16, 0, 9], [192, 608, 16, 16, 14, 10], [176, 608, 16, 16, 7, 0]], "solid": [1, 14, 28, 12]},
+    "parcel": {"sheet": "Maps/springobjects", "parts": [[192, 608, 16, 16, 0, 0]], "solid": [1, 6, 14, 10]},
+    "map": {"sheet": "TileSheets/furniture", "rect": [192, 832, 32, 24]},
+    "sun": {"sheet": "TileSheets/furniture", "rect": [336, 768, 32, 28]},
+    "blueprint": {"sheet": "TileSheets/furniture", "rect": [112, 768, 32, 28]},
+    "picks": {"sheet": "TileSheets/furniture", "rect": [400, 864, 32, 26]},
+    "sidetable": {"sheet": "TileSheets/furniture", "rect": [0, 568, 32, 40], "solid": [1, 18, 30, 20]},
+    "letters": {"sheet": "Maps/springobjects", "parts": [[112, 48, 16, 16, 0, 0], [112, 48, 1, 1, 0, 36]]},
+    "study": {"sheet": "TileSheets/furniture", "rect": [160, 608, 32, 32], "solid": [1, 12, 30, 18]},
+    "cloud": {"sheet": "TileSheets/furniture", "rect": [368, 834, 32, 24]},
+    "globe": {"sheet": "TileSheets/furniture", "parts": [[352, 672, 16, 16, 0, 0], [352, 672, 1, 1, 0, 46]]},
+    "shoes": {"sheet": "Maps/springobjects", "parts": [[0, 336, 16, 16, 0, 0]]},
+    "tv": {"sheet": "TileSheets/furniture", "rect": [416, 720, 32, 48], "solid": [1, 26, 30, 20]},
+    "endtable": {"sheet": "TileSheets/furniture", "rect": [240, 688, 16, 32], "solid": [1, 18, 14, 12]},
+    "dice": {"sheet": "LooseSprites/Cursors", "parts": [[381, 361, 10, 10, 0, 0], [381, 361, 1, 1, 0, 24]]},
+    "bench": {"sheet": "TileSheets/furniture", "rect": [240, 96, 32, 32], "solid": [1, 14, 30, 16]},
+    "chair": {"sheet": "TileSheets/furniture", "rect": [0, 144, 32, 32], "solid": [2, 14, 28, 16]},
+    "redchair": {"sheet": "TileSheets/furniture", "rect": [96, 144, 32, 32], "solid": [2, 14, 28, 16]},
+    "fern": {"sheet": "TileSheets/furniture", "rect": [16, 688, 16, 32], "solid": [2, 20, 12, 10]},
+    "palm": {"sheet": "TileSheets/furniture", "rect": [80, 688, 16, 32], "solid": [2, 20, 12, 10]},
+    "leafy": {"sheet": "TileSheets/furniture", "rect": [112, 688, 16, 32], "solid": [2, 20, 12, 10]},
+    "greenrug": {"sheet": "TileSheets/furniture", "rect": [354, 1362, 94, 62]},
+    "bluerug": {"sheet": "TileSheets/furniture", "rect": [96, 1392, 64, 48]},
+    "redrug": {"sheet": "TileSheets/furniture", "rect": [224, 1392, 64, 48]},
+    "brownrug": {"sheet": "TileSheets/furniture", "rect": [161, 1392, 63, 48]}
   },
   "rooms": {
-    "market": {
-      "size": [18, 16],
-      "door": 8,
-      "wall": "blue",
-      "flats": [["window", 2, 3], ["menu", 5, 3], ["window", 10, 3], ["window", 15, 3], ["rug", 7.1, 8.8]],
-      "things": [["counter", 2, 6.6], ["stand-trade", 10, 7.2], ["stand-gridiron", 13.8, 7.2], ["stand-teachly", 2.6, 11.8], ["stand-minewatch", 13, 11.8], ["fruit", 6.4, 11.8]],
-      "spots": [{"at": [11.5, 7.7], "part": "trade"}, {"at": [15.3, 7.7], "part": "gridiron"}, {"at": [4.1, 12.3], "part": "teachly"}, {"at": [14.5, 12.3], "part": "minewatch"}]
-    },
-    "workshop": {
-      "size": [15, 13],
-      "door": 6,
-      "wall": "wood",
-      "floors": [[6, 4, 14, 8, "i998"]],
-      "flats": [["cork", 3, 3], ["irons", 6.2, 3]],
-      "things": [["forge", 8.6, 6], ["anvil", 11.4, 8.8], ["desk", 1.6, 6.3], ["table", 1.2, 10.4]],
-      "spots": [{"at": [5.4, 4.8], "part": "jobs"}, {"at": [5.2, 6.4], "part": "now"}]
-    },
-    "library": {
-      "size": [19, 14],
-      "door": 9,
-      "wall": "green",
-      "flats": [["window", 8.5, 3], ["rug", 8, 9]],
-      "things": [["books", 1.8, 4.4], ["bookswide", 10, 4.4], ["reception", 1.2, 8.2], ["book", 3.6, 8.3], ["reading", 12, 10]],
-      "spots": [{"at": [4.5, 5.2], "part": "education"}, {"at": [13.5, 5.2], "part": "skills"}, {"at": [14, 10.6], "part": "resume"}, {"at": [4.1, 8.9], "part": "credits"}]
-    },
-    "cabin": {
-      "size": [14, 13],
-      "door": 6,
-      "wall": "teal",
-      "flats": [["window", 5.8, 3], ["cork", 9.4, 3]],
-      "things": [["fire", 7.2, 4.6], ["bed", 1.2, 7.6], ["case", 3.6, 4.4], ["sofa", 9.4, 8.4], ["plant", 12, 5.6]],
-      "spots": [{"at": [4.6, 5.2], "part": "interests"}, {"at": [10.8, 4.9], "part": "race"}]
-    },
-    "post": {
-      "size": [14, 12],
-      "door": 6,
-      "wall": "lilac",
-      "flats": [["window", 2.4, 3], ["cork", 5.5, 3], ["window", 10.6, 3]],
-      "things": [["reception", 3.2, 6.6]],
-      "spots": [{"at": [5, 7.2], "part": "github"}, {"at": [9, 7.2], "part": "linkedin"}]
-    }
+    "market": {"size": [18, 16], "door": 8, "wall": "blue", "flats": [["window", 2, 3], ["menu", 5, 3], ["window", 10, 3], ["window", 15, 3], ["rug", 7.1, 8.8], ["map", 12.3, 2.9]], "things": [["counter", 2, 6.6], ["stand-trade", 10, 7.2], ["stand-gridiron", 13.8, 7.2], ["stand-teachly", 2.6, 11.8], ["stand-minewatch", 13, 11.8], ["fruit", 6.4, 11.8], ["arcade", 8.9, 5.6], ["crates", 10.2, 12.2], ["easel", 5.9, 8.6], ["barrel", 1.2, 8.9], ["barrel", 1.2, 12.7], ["leafy", 15.8, 12.8]], "spots": [{"at": [11.5, 7.7], "part": "trade"}, {"at": [15.3, 7.7], "part": "gridiron"}, {"at": [4.1, 12.3], "part": "teachly"}, {"at": [14.5, 12.3], "part": "minewatch"}, {"look": "arcade"}, {"look": "crates"}, {"look": "easel"}, {"look": "map"}]},
+    "workshop": {"size": [15, 13], "door": 6, "wall": "wood", "floors": [[6, 4, 14, 8, "i998"]], "flats": [["cork", 3, 3], ["irons", 6.2, 3], ["bluerug", 6.1, 10]], "things": [["forge", 8.6, 6], ["anvil", 11.4, 8.8], ["desk", 1.6, 6.3], ["table", 1.2, 10.4], ["sunflower", 6.1, 4.9], ["robot", 7.5, 5.1], ["sidetable", 7.2, 9.8], ["letters", 7.7, 9.85], ["parcel", 5.6, 8.2], ["coffee", 1.1, 7.6], ["barrel", 12.8, 10.6]], "spots": [{"at": [5.4, 4.8], "part": "jobs"}, {"at": [5.2, 6.4], "part": "now"}, {"look": "sunflower"}, {"look": "robot"}, {"look": "letters"}, {"look": "parcel"}]},
+    "library": {"size": [19, 14], "door": 9, "wall": "green", "flats": [["window", 8.5, 3], ["rug", 8, 9], ["greenrug", 11.2, 11], ["cloud", 8.4, 5.6]], "things": [["books", 1.8, 4.4], ["bookswide", 10, 4.4], ["reception", 1.2, 8.2], ["book", 3.6, 8.3], ["reading", 12, 10], ["study", 2.4, 11], ["chair", 4.8, 11], ["globe", 13.05, 10.05], ["clock", 7.4, 4.9], ["fern", 16, 11], ["redchair", 15, 8.2], ["palm", 16.9, 8.2]], "spots": [{"at": [4.5, 5.2], "part": "education"}, {"at": [13.5, 5.2], "part": "skills"}, {"at": [14, 10.6], "part": "resume"}, {"at": [4.1, 8.9], "part": "credits"}, {"look": "study"}, {"look": "cloud"}, {"look": "globe"}]},
+    "cabin": {"size": [14, 13], "door": 6, "wall": "teal", "flats": [["window", 5.8, 3], ["cork", 9.4, 3], ["redrug", 5.8, 9]], "things": [["fire", 7.2, 4.6], ["bed", 1.2, 7.6], ["case", 3.6, 4.4], ["sofa", 9.4, 8.4], ["plant", 12, 5.6], ["tv", 3.5, 9.2], ["leafy", 1.4, 9.7], ["shoes", 9.4, 5.2], ["endtable", 12, 9.5], ["dice", 12.2, 9.55], ["leafy", 9.4, 9.9]], "spots": [{"at": [4.6, 5.2], "part": "interests"}, {"at": [10.8, 4.9], "part": "race"}, {"look": "tv"}, {"look": "shoes"}, {"look": "dice"}]},
+    "post": {"size": [14, 12], "door": 6, "wall": "lilac", "flats": [["window", 2.4, 3], ["cork", 5.5, 3], ["window", 10.6, 3], ["brownrug", 5, 8.8]], "things": [["reception", 3.2, 6.6], ["parcels", 1.3, 8.7], ["phone", 11.6, 5.4], ["bench", 10.6, 8.8], ["clock", 1.2, 5.2], ["fern", 2.2, 5.1]], "spots": [{"at": [5, 7.2], "part": "github"}, {"at": [9, 7.2], "part": "linkedin"}, {"look": "parcels"}, {"look": "phone"}, {"look": "bench"}]}
   }
 }

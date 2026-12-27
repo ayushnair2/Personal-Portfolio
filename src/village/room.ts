@@ -3,6 +3,7 @@ import { places, type PlaceId } from '../content';
 import { loadPicture, loadPlans, type Plan, type Point } from './data';
 import { Ground } from './ground';
 import { sky } from './light';
+import { calm } from './motion';
 import { Villager } from './people';
 import { Scene, type Kit, type Standing, type Thing, type View } from './scene';
 import type { Walker } from './walker';
@@ -12,7 +13,7 @@ let plans: ReturnType<typeof loadPlans> | undefined;
 
 export class Room extends Scene {
   readonly ground: Ground;
-  private things: Thing[];
+  private things: Thing[]; private shaken: { it: Thing; x: number; left: number } | null = null;
   readonly name: string;
 
   static enter(id: PlaceId, kit: Kit): Promise<Room> {
@@ -26,6 +27,11 @@ export class Room extends Scene {
     this.ground = new Ground({ ...plan, spawn: plan.start }); for (const p of people) p.join(this.ground);
     this.things = plan.things.map(([name, x, y]) => { const box = plan.boxes[name]!; return { box, x, y, base: y + box[3] }; }).sort((a, b) => a.base - b.base);
   }
+
+  /** Something that is looked at gives a short shake, as things do in the game. */
+  shake(name: string) { this.still(); const box = this.plan.boxes[name], it = box && this.things.find((t) => t.box === box); if (it && !calm()) this.shaken = { it, x: it.x, left: 0.4 }; }
+  private still() { if (this.shaken) this.shaken.it.x = this.shaken.x; this.shaken = null; }
+  override step(dt: number, me?: Point) { super.step(dt, me); const s = this.shaken; if (s && (s.left -= dt) > 0) s.it.x = s.x + [1, 0, -1, 0][Math.floor(s.left / 0.05) % 4]!; else this.still(); }
 
   /** The windows are dark at night. The lamps are on, so the room is not. */
   draw(view: View, camera: Point, who: Walker, _lifted?: string, more: Standing[] = []) {

@@ -46,6 +46,10 @@ def shell(room):
             if y < 4 or x in (0, w - 1) or (y > low and x != door) or (x, y) in ((1, 4), (end, 4), (1, low), (end, low)): solid.add((x, y))
     return im, solid
 
+def look(name, box, foot):
+    """Something to look at, from just below it. What hangs on a wall is seen from the floor."""
+    x, y, w, h = box; return dict(at=[x + w // 2, max(foot + 7, 72)], look=name, box=box)
+
 def build(cell, runs, stands):
     """For each room: one sheet (the empty room on top, its furniture below) and where everything goes."""
     out = {}
@@ -53,7 +57,9 @@ def build(cell, runs, stands):
         w, h = room['size']; base, cells = shell(room); night = base.copy(); pics, solids = {}, {}
         for n in {t[0] for t in room['things'] + room.get('flats', [])}:
             pics[n], solids[n] = stands[n] if n in stands else cut(R['pieces'][n])
+        where = {}
         for n, x, y in room.get('flats', []):
+            where[n] = [round(x * 16), round(y * 16) - pics[n].height, pics[n].width, pics[n].height], round(y * 16)
             for im, key in ((base, n), (night, n + '-night' if n + '-night' in R['pieces'] else n)):
                 p = cut(R['pieces'][key])[0]; im.alpha_composite(p, (round(x * 16), round(y * 16) - p.height))
         gw, gh = w * 16 // cell, h * 16 // cell; solid = bytearray(gw * gh)
@@ -64,7 +70,7 @@ def build(cell, runs, stands):
         block(0, (h - 3) * 16 + 10, room['door'] * 16, 48); block((room['door'] + 1) * 16, (h - 3) * 16 + 10, w * 16, 48); block(0, h * 16 - 8, w * 16, 8)
         things = []
         for n, x, y in room['things']:
-            p = pics[n]; left, top = round(x * 16), round(y * 16) - p.height; things.append([n, left, top])
+            p = pics[n]; left, top = round(x * 16), round(y * 16) - p.height; things.append([n, left, top]); a, b, c, d = p.getbbox(); where[n] = [left + a, top + b, c - a, min(d, 48) - b], round(y * 16)
             for a, b, c, d in solids[n]: block(left + a, top + b, c, d)
         boxes = {'day': [0, 0, base.width, base.height], 'night': [base.width, 0, base.width, base.height]}; x, y, tall = 0, base.height, 0; width = base.width * 2
         for n, p in sorted(((n, pics[n]) for n in {t[0] for t in room['things']}), key=lambda q: (-q[1].height, q[0])):
@@ -75,7 +81,7 @@ def build(cell, runs, stands):
             if n in pics: im.paste(pics[n], (bx, by))
         out[name] = (im, dict(w=w * 16, h=h * 16, cell=cell, gw=gw, gh=gh, solid=runs(solid), boxes=boxes, things=things,
                               exit=[room['door'] * 16 + 8, (h - 3) * 16 + 34], start=[room['door'] * 16 + 8, (h - 3) * 16 + 6],
-                              spots=[dict(at=[round(a * 16), round(b * 16)], **{k: q for k, q in s.items() if k != 'at'}) for s in room['spots'] for a, b in [s['at']]]))
+                              spots=[dict(at=[round(s['at'][0] * 16), round(s['at'][1] * 16)], part=s['part']) if 'part' in s else look(s['look'], *where[s['look']]) for s in room['spots']]))
     return out
 
 def preview(name, im, data):

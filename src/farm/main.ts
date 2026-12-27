@@ -13,6 +13,7 @@ import { after } from '../village/season';
 import { Walker } from '../village/walker';
 import { World } from '../village/world';
 import { Creator } from './creator';
+import { objects, roll } from './objects';
 import { openFish, play, prepare } from './fishing';
 import { Journal, type Quest } from './journal';
 import { dialogOpen, openPanel, setUpDialogs } from './panels';
@@ -80,7 +81,7 @@ const outside: Spot[] = [
 const indoors = (room: Room): Spot[] => [
   ...room.people.map(personSpot),
   { id: 'exit', at: room.plan.exit, quiet: true, hits: [[room.plan.exit[0] - 24, room.plan.exit[1] - 22, 48, 60]], does: () => 'go outside', run: () => void leave() },
-  ...room.plan.spots.map((s): Spot => ({ id: s.part, at: s.at, hits: [[s.at[0] - 26, s.at[1] - 74, 52, 78]], does: () => (s.part === 'credits' ? 'read the credits book' : `open: ${partNames[s.part]}`), run: (from) => { if (s.part === 'credits') location.href = '/credits'; else openPlace(room.id, from, s.part); } })),
+  ...room.plan.spots.map((s): Spot => s.look !== undefined ? { id: s.look, at: s.at, reach: s.at, quiet: true, hits: [s.box], does: () => objects[s.look]!.does, run: () => { room.shake(s.look); tell(s.look === 'dice' ? roll() : objects[s.look]!.say); } } : ({ id: s.part, at: s.at, hits: [[s.at[0] - 26, s.at[1] - 74, 52, 78]], does: () => (s.part === 'credits' ? 'read the credits book' : `open: ${partNames[s.part]}`), run: (from) => { if (s.part === 'credits') location.href = '/credits'; else openPlace(room.id, from, s.part); } })),
 ];
 let spots = outside;
 

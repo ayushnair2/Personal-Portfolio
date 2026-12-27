@@ -39,7 +39,7 @@ export interface Village extends Land {
 /** A room as packed by tools/art/rooms.py. Its picture is /art/room-<place>.png. */
 export interface Plan extends Omit<Land, 'spawn'> {
   w: number; h: number; boxes: Record<string, Box>; things: [string, number, number][];
-  start: [number, number]; exit: [number, number]; spots: { at: [number, number]; part: Part }[];
+  start: [number, number]; exit: [number, number]; spots: ({ at: [number, number]; part: Part; look?: undefined } | { at: [number, number]; look: string; box: Box })[];
 }
 
 async function load<T>(name: string): Promise<T> { const reply = await fetch(`/art/${name}.json`); if (!reply.ok) throw new Error(`${name} did not load: ${reply.status}`); return reply.json(); }

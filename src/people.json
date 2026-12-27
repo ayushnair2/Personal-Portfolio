@@ -28,9 +28,9 @@
     {
       "id": "clint", "name": "Clint", "place": "workshop", "at": [10.7, 8.9], "sprite": "/art/people/clint.png", "portrait": "/art/people/clint-face.png",
       "poses": {"hammer": {"ms": 100, "wide": true, "cells": [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 20, 22, 18, 16]}},
-      "day": [{"at": [10.7, 8.9], "pose": "hammer"}, {"at": [9.4, 7.2], "way": "up"}, {"at": [8.2, 8.6], "way": "down"}],
-      "evening": [{"at": [9.4, 7.2], "way": "up"}, {"at": [8.2, 8.6], "way": "left"}],
-      "night": [{"at": [8.2, 8.6], "way": "down"}],
+      "day": [{"at": [10.7, 8.9], "pose": "hammer"}, {"at": [9.4, 7.2], "way": "up"}, {"at": [10.4, 7.7], "way": "down"}],
+      "evening": [{"at": [9.4, 7.2], "way": "up"}, {"at": [10.4, 7.7], "way": "left"}],
+      "night": [{"at": [10.4, 7.7], "way": "down"}],
       "lines": ["Mind the sparks. The board on the wall lists every job so far.", "Two co-op terms at Sun Life are done. Super.com is next, in January 2027."],
       "answers": [{"label": "Show me the jobs", "go": "workshop"}, {"label": "Thanks"}]
     },

@@ -124,3 +124,9 @@ test('the fishing bar: a careful hand lands a carp, an idle one loses it, and ea
   const won = Array.from({ length: 20 }, (_, i) => run(allFish[0], false, careful, i + 1)).filter((s) => s === 'caught').length; assert.ok(won >= 16, `${won} of 20`);
   assert.equal(run({ difficulty: 60, motion: 'dart' }, false, () => false, 3), 'lost'); for (const fish of allFish) assert.equal(run(fish, true, () => false, 5), 'caught', fish.name);
 });
+
+test('everything to look at in a room says something true to the content file', async () => {
+  const { objects, roll } = await load('farm/objects.ts'); const seen = Object.values(rooms).flatMap((r) => r.spots.flatMap((s) => s.look ?? []));
+  assert.deepEqual([...seen].sort(), Object.keys(objects).sort()); for (const name of seen) { assert.ok(objects[name].does); assert.ok(name === 'dice' || objects[name].say.length > 20); assert.ok(!/undefined|\u2014|\bI\b/.test(objects[name].say), objects[name].say); }
+  assert.equal(roll(() => 0.5), '4 and 4, so 8. The odds of an 8 are 5 in 36.');
+});
