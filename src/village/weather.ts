@@ -5,9 +5,11 @@ import type { Season } from './season';
 export type Weather = 'clear' | 'rain' | 'snow';
 const KEY = 'village-weather';
 
+/** Made once. A new one for every question leaves the browser thousands to clear away, and the village stops while it does. */
+const toronto = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', dateStyle: 'short' });
 /** About one day in three, and nearly half of the days in winter. */
 export function wetDay(when: Date, season: Season): boolean {
-  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', dateStyle: 'short' }).format(when); let n = 2166136261;
+  const day = toronto.format(when); let n = 2166136261;
   for (const letter of day) n = Math.imul(n ^ letter.charCodeAt(0), 16777619) >>> 0;
   n = Math.imul(n ^ (n >>> 15), 2246822507) >>> 0; n = (n ^ (n >>> 13)) >>> 0; // spreads out days that follow each other
   return n / 4294967296 < (season === 'winter' ? 0.45 : 0.3);
@@ -24,7 +26,14 @@ export class Skies {
   private drops: Drop[] = []; private time = 0;
   constructor(private season: () => Season) { try { if (localStorage.getItem(KEY) === 'off') this.asked = false; } catch { /* storage is blocked */ } this.fetch(); }
 
-  get now(): Weather { return this.asked ?? wetDay(new Date(), this.season()) ? (this.season() === 'winter' ? 'snow' : 'rain') : 'clear'; }
+  /** what the day brings, worked out again each minute and each season, not for every frame */
+  private brings = { minute: -1, season: '' as Season | '', wet: false };
+  private get wet() {
+    const minute = Math.floor(Date.now() / 60000), season = this.season();
+    if (minute !== this.brings.minute || season !== this.brings.season) this.brings = { minute, season, wet: wetDay(new Date(), season) };
+    return this.brings.wet;
+  }
+  get now(): Weather { return this.asked ?? this.wet ? (this.season() === 'winter' ? 'snow' : 'rain') : 'clear'; }
   /** Turning it off is remembered. */
   toggle() { this.asked = this.now === 'clear'; try { if (this.asked) localStorage.removeItem(KEY); else localStorage.setItem(KEY, 'off'); } catch { /* storage is blocked */ } this.fetch(); }
 
