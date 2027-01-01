@@ -152,3 +152,11 @@ test('a villager who stops for someone never becomes solid under their feet', as
   }
   assert.ok(stopped > 50, `${stopped}`); assert.equal(caught.length, 0, `${caught.length} of ${stopped}`);
 });
+
+test('what moves in a room plays frames that are in its picture', () => {
+  for (const [id, n] of [['cabin', 2], ['workshop', 1], ['market', 1]]) assert.equal(rooms[id].moves.length, n, id);
+  for (const [id, { moves }] of Object.entries(rooms)) {
+    const png = readFileSync(new URL(`../public/art/room-${id}.png`, import.meta.url)), w = png.readUInt32BE(16), h = png.readUInt32BE(20);
+    for (const m of moves) { assert.ok(m.ms > 0 && m.frames.length > 1, id); for (const [x, y] of m.frames) assert.ok(x + m.w <= w && y + m.h <= h, id); }
+  }
+});

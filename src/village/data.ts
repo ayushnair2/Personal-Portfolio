@@ -37,8 +37,10 @@ export interface Village extends Land {
 }
 
 /** A room as packed by tools/art/rooms.py. Its picture is /art/room-<place>.png. */
+/** Something that moves on the spot, such as a fire: where it is, what it belongs to, and where its frames are in the room's picture. */
+export interface Move { x: number; y: number; base: number; w: number; h: number; ms: number; late: number; frames: [number, number][] }
 export interface Plan extends Omit<Land, 'spawn'> {
-  w: number; h: number; boxes: Record<string, Box>; things: [string, number, number][];
+  w: number; h: number; boxes: Record<string, Box>; things: [string, number, number][]; moves: Move[];
   start: [number, number]; exit: [number, number]; spots: ({ at: [number, number]; part: Part; look?: undefined } | { at: [number, number]; look: string; box: Box })[];
 }
 

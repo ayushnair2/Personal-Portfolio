@@ -2,7 +2,7 @@
 Furniture is cut out piece by piece (tools/art/rooms.config.json). x and y are the left and the bottom, in tiles, as in village.py."""
 import json, os, random
 from PIL import Image
-from game import CONFIG, sprite, tile
+from game import load, sprite, tile
 
 HERE = os.path.dirname(__file__)
 R = json.load(open(os.path.join(HERE, 'rooms.config.json')))
@@ -11,7 +11,13 @@ TRIM = 'i0 i1 i2 i3 i32 i41 i43 i36 i64 i68 i73 i74 i75 i105 i106 i107 i137 i139
 def cut(spec):
     im, solid = sprite({'from': 'ij', **spec, 'without': TRIM + ' ' + spec.get('without', '')} if 'map' in spec else spec)
     if 'crop' in spec: l, t, r, b = spec['crop']; im.paste((0, 0, 0, 0), (0, 0, im.width, t)); im.paste((0, 0, 0, 0), (0, b, im.width, im.height))
-    return im, solid
+    return im, [spec['solid']] if 'solid' in spec else solid
+
+FLAMES = (276, 1985, 12, 11) # the first flame in the game's Cursors sheet. The rest follow to the right.
+def frames(move):
+    """The pictures of something that moves, one for each frame."""
+    if 'flames' in move: x, y, w, h = FLAMES; return [load('LooseSprites/Cursors').crop((x + w * i, y, x + w * i + w, y + h)) for i in range(move['flames'])]
+    return [sprite({'tiles': [row]})[0] for row in move['tiles']]
 
 def shell(room):
     """The empty room: floor, three rows of wall, the trim and the way out at the bottom."""
@@ -79,10 +85,18 @@ def build(cell, runs, stands):
         for n, p in sorted(((n, pics[n]) for n in {t[0] for t in room['things']}), key=lambda q: (-q[1].height, q[0])):
             if x + p.width > width: x, y, tall = 0, y + tall, 0
             boxes[n] = [x, y, p.width, p.height]; x += p.width; tall = max(tall, p.height)
+        strips, moves = [], []; y, x, tall = y + tall, 0, 0
+        for n, left, top in things:
+            for move in R['pieces'].get(n, {}).get('moves', []):
+                for i, p in enumerate(shown := frames(move)):
+                    if p not in [q for q, *_ in strips]: strips.append((p, x, y)); x += p.width; tall = max(tall, p.height)
+                at = [next([b, c] for q, b, c in strips if q == p) for p in shown]
+                moves.append(dict(x=left + move['at'][0], y=top + move['at'][1], base=top + pics[n].height, w=shown[0].width, h=shown[0].height, ms=move['ms'], late=move.get('late', 0), frames=at))
         im = Image.new('RGBA', (width, y + tall)); im.paste(base, (0, 0)); im.paste(night, (base.width, 0))
         for n, (bx, by, _, _) in boxes.items():
             if n in pics: im.paste(pics[n], (bx, by))
-        out[name] = (im, dict(w=w * 16, h=h * 16, cell=cell, gw=gw, gh=gh, solid=runs(solid), boxes=boxes, things=things,
+        for p, bx, by in strips: im.paste(p, (bx, by))
+        out[name] = (im, dict(w=w * 16, h=h * 16, cell=cell, gw=gw, gh=gh, solid=runs(solid), boxes=boxes, things=things, moves=moves,
                               exit=[room['door'] * 16 + 8, (h - 3) * 16 + 34], start=[room['door'] * 16 + 8, (h - 3) * 16 + 6],
                               spots=[dict(at=[round(s['at'][0] * 16), round(s['at'][1] * 16)], part=s['part']) if 'part' in s else look(s['look'], *where[s['look']]) for s in room['spots']]))
     return out

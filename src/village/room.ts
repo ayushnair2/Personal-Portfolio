@@ -26,6 +26,7 @@ export class Room extends Scene {
     super(plan.w, plan.h, kit, people); this.name = places[id].name;
     this.ground = new Ground({ ...plan, spawn: plan.start }); for (const p of people) p.join(this.ground);
     this.things = plan.things.map(([name, x, y]) => { const box = plan.boxes[name]!; return { box, x, y, base: y + box[3] }; }).sort((a, b) => a.base - b.base);
+    this.join(plan.moves.map((m) => ({ y: m.base + 0.1, draw: (cx) => { const [x, y] = m.frames[calm() ? 0 : Math.floor(Math.max(0, this.time * 1000 - m.late) / m.ms) % m.frames.length]!; cx.drawImage(this.picture, x, y, m.w, m.h, m.x, m.y, m.w, m.h); } })));
   }
 
   /** Something that is looked at gives a short shake, as things do in the game. */

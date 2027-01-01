@@ -194,3 +194,4 @@ The Market also uses the four project stands from the plaza.
 - **Fishing:** `fishing.png` is the bar, reel and fish sign from `LooseSprites/Cursors`. `fish.png` is 15 fish from `Maps/springobjects`. `src/farm/fish.json` has each one's name, difficulty, hours, seasons and weather, from `Data/Fish`.
 - **Room furniture:** single pieces from `TileSheets/furniture`, `TileSheets/Craftables` and `Maps/springobjects`, listed in `tools/art/rooms.config.json`.
 - **Torn paper:** its side edges now repeat only the rows where both run flat, so they have no step.
+- **Things that move in rooms:** the forge's four frames and the blue arcade cabinet from the game's own maps (`Blacksmith`, `Saloon`), and the hearth flames from `LooseSprites/Cursors`. The times between frames are the game's.
