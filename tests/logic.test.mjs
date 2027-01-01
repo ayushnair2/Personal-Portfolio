@@ -160,3 +160,17 @@ test('what moves in a room plays frames that are in its picture', () => {
     for (const m of moves) { assert.ok(m.ms > 0 && m.frames.length > 1, id); for (const [x, y] of m.frames) assert.ok(x + m.w <= w && y + m.h <= h, id); }
   }
 });
+
+test('holidays go up in their own weeks, and every door and stop stays within reach', async () => {
+  const { holidayAt } = await load('village/season.ts'), { stopsOf } = await load('village/people.ts'), on = (day) => holidayAt(new Date(`${day}T12:00:00-05:00`), village.holidays);
+  for (const [day, want] of [['2026-12-17', undefined], ['2026-12-18', 'december'], ['2026-12-31', 'december'], ['2027-01-01', undefined], ['2026-10-24', undefined], ['2026-10-25', 'halloween'], ['2026-10-31', 'halloween'], ['2026-11-01', undefined]]) assert.equal(on(day), want, day);
+  assert.equal(holidayAt(new Date('2027-01-01T03:00:00Z'), village.holidays), 'december', 'the day is Toronto\'s');
+  const stops = people.filter((p) => p.place === 'village').flatMap((p) => ['day', 'evening', 'night'].flatMap((when) => stopsOf(p, when).map((s) => s.at.map((n) => n * 16))));
+  const places = [...Object.values(village.doors), ...village.stalls.map((s) => [s.x, s.y]), village.spawn, village.spots.race, village.spots.fish, ...stops];
+  for (const [name, { solid, things, boxes }] of Object.entries(village.holidays)) {
+    const ground = new Ground(village); for (const box of solid) ground.hold(box, box);
+    for (const at of places) { assert.ok(!ground.hits(...at), `${name} covers ${at}`); const end = ground.route(village.spawn, at).at(-1) ?? village.spawn; assert.ok(Math.hypot(end[0] - at[0], end[1] - at[1]) < 8, `${name} blocks the way to ${at}`); }
+    for (const [x, y] of Object.values(village.doors)) for (const [a, b, w, h] of solid) assert.ok(a > x + 14 || a + w < x - 14 || b > y + 40 || b + h < y - 8, `${name} crowds the door at ${x}, ${y}`);
+    for (const [thing] of things) assert.ok(boxes[thing], thing);
+  }
+});

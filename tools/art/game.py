@@ -6,7 +6,7 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ART = os.path.join(ROOT, 'art-source')
 CONFIG = json.load(open(os.path.join(os.path.dirname(__file__), 'art.config.json')))
-SHEETS = {'o': 'spring_outdoorsTileSheet', 't': 'spring_town', 'p': 'spring_outdoorsTileSheet2', 's': 'spring_Shadows', 'i': 'townInterior', 'j': 'townInterior_2'}
+SHEETS = {'o': 'spring_outdoorsTileSheet', 't': 'spring_town', 'p': 'spring_outdoorsTileSheet2', 's': 'spring_Shadows', 'i': 'townInterior', 'j': 'townInterior_2', 'f': 'Festivals'}
 KEYS = {v: k for k, v in SHEETS.items()}
 SEASONS = ('spring', 'summer', 'fall', 'winter')
 now = ['spring'] # the season being cut out. The game keeps every season's sheets laid out alike, so only the file changes.
@@ -41,7 +41,7 @@ class GameMap:
     def _key(sets, g):
         if not g: return None
         first, name = [s for s in sets if s[0] <= g][-1]
-        return KEYS.get(name, '?') + str(g - first)
+        return KEYS.get(re.sub('^(summer|fall|winter)_', 'spring_', name), '?') + str(g - first)
 
 @lru_cache(None)
 def game_map(name): return GameMap(name)
@@ -58,7 +58,7 @@ def sprite(spec):
                     if not k or k[0] not in spec['from'] or k in drop: continue
                     im.alpha_composite(tile(k), ((x - x0) * 16, (y - y0) * 16))
                     if name.startswith('Buildings'): solid.append([(x - x0) * 16, (y - y0) * 16, 16, 16])
-        return im, solid
+        return im, [spec['solid']] if 'solid' in spec else solid
     if 'tiles' in spec: # rows of single tiles, the last row stands on the ground
         rows = [r.split() for r in spec['tiles']]; im = Image.new('RGBA', (len(rows[0]) * 16, len(rows) * 16)); first = 0 if spec.get('allSolid') else len(rows) - 1
         for y, r in enumerate(rows):

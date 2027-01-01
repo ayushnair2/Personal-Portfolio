@@ -137,11 +137,28 @@ def runs(data):
         else: out.append(n); last, n = b, 1
     return out + [n]
 
+# ---- what the village wears on holidays: one small picture each, fetched only in those weeks ----
+def holiday(name, c):
+    game.now[0] = c['season']; cut = {n: sprite(s) for n, s in c['pieces'].items()}; game.now[0] = 'spring'
+    at_, x, y, tall = {}, 0, 0, 0
+    for n, (im, _) in sorted(cut.items(), key=lambda p: (-p[1][0].height, p[0])):
+        if x + im.width > 160: x, y, tall = 0, y + tall, 0
+        at_[n] = [x, y, im.width, im.height]; x += im.width; tall = max(tall, im.height)
+    out = Image.new('RGBA', (160, y + tall))
+    for n, b in at_.items(): out.paste(cut[n][0], (b[0], b[1]))
+    save(out, f'holiday-{name}.png'); stands_, solid_, glow = [], [], []
+    for n, px, py in c['stands']:
+        im, boxes_ = cut[n]; left, top = round(px * 16), round(py * 16) - im.height; stands_.append([n, left, top]); solid_ += [[left + a, top + b, w_, h_] for a, b, w_, h_ in boxes_ if w_]
+        if n in c['glows']: glow.append([left + im.width // 2, top + im.height // 2, c['glows'][n]])
+    hides = [next(i for i, t in enumerate(v.things) if t['name'] == n and abs(t['x'] - px * 16) < 3 and abs(t['y'] - py * 16) < 3) for n, px, py in c['hides']]
+    return {'season': c['season'], 'from': c['from'], 'to': c['to'], 'boxes': at_, 'things': stands_, 'solid': solid_, 'lights': glow, 'hides': hides}
+holidays = {n: holiday(n, c) for n, c in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'holidays.config.json'))).items() if n != 'about'}
+
 stalls = [dict(key=k, x=(x + 1.5) * 16, y=(y + 0.7) * 16) for k, (x, y) in v.STANDS.items()]
 data = dict(w=v.W * 16, h=v.H * 16, cols=v.W, rows=v.H, tileCols=COLS, layers=[[at[k] if k else 0 for row in l for k in row] for l in v.layers],
             boxes=boxes, things=placed, field=[v.fx * 16, v.fy * 16], flats=v.flats, cell=CELL, gw=GW, gh=GH, solid=runs(solid), water=[list(c) for c in sorted(v.water_cells)], wet=[list(c) for c in sorted(v.wet_cells)],
             doors={k: [round(d[0] * 16), round(d[1] * 16)] for k, d in v.DOORS.items() if d}, stalls=stalls, labels=v.LABEL_AT, hits=v.HITS, spawn=[round(n * 16) for n in v.SPAWN],
-            animals=animals, chimneys=[[round(a * 16), round(b * 16), s] for a, b, s in v.CHIMNEYS], perches=[list(p) for p in v.PERCHES], spots={k: [round(a * 16), round(b * 16)] for k, (a, b) in v.SPOTS.items()}, lights=lights, farmer=farmer.build(OUT), scale=CONFIG['scale'])
+            animals=animals, chimneys=[[round(a * 16), round(b * 16), s] for a, b, s in v.CHIMNEYS], perches=[list(p) for p in v.PERCHES], spots={k: [round(a * 16), round(b * 16)] for k, (a, b) in v.SPOTS.items()}, lights=lights, farmer=farmer.build(OUT), scale=CONFIG['scale'], holidays=holidays)
 ui.build(OUT)
 me = Image.open(os.path.join(OUT, 'farmer.png')); strip = Image.new('RGBA', (64, 32))
 for i in range(4): strip.paste(me.crop((0, i * 32, 16, i * 32 + 32)), (i * 16, 0))

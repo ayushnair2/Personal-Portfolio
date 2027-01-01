@@ -15,6 +15,8 @@ export interface Land { cell: number; gw: number; gh: number; solid: number[]; s
 /** run: the frames of a run, each with its time in milliseconds and how far the body lifts, in quarters of an art pixel. */
 export interface FarmerSheet { w: number; h: number; rows: Record<Way, number>; speed: number; run: Record<Way, [frame: number, ms: number, lift: number][]> }
 
+/** What the village wears for a few days, in one season. Its picture is /art/holiday-<name>.png. hides: the numbers of the things that make way for it. */
+export interface Holiday { season: Season; from: number; to: number; boxes: Record<string, Box>; things: [string, number, number][]; solid: Box[]; lights: [number, number, number][]; hides: number[] }
 export interface Village extends Land {
   w: number; h: number; cols: number; rows: number;
   tileCols: number; layers: number[][];
@@ -34,6 +36,7 @@ export interface Village extends Land {
   /** what shines at night: x, y and how far */
   lights: [number, number, number][];
   scale: { desktop: number; phone: number };
+  holidays: Record<string, Holiday>;
 }
 
 /** A room as packed by tools/art/rooms.py. Its picture is /art/room-<place>.png. */

@@ -50,6 +50,8 @@ const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPictu
 const { v } = world, me = new Walker(...v.spawn, world.ground, v.farmer.speed), keys = new Set<Way>();
 let scene: Scene = world, view: View = world.fit(canvas, stage.clientWidth, stage.clientHeight), near: Spot | null = null, hover: Spot | null = null, goal: Spot | null = null, busy = false, waiting: (() => void) | null = null;
 
+/** A decoration may have gone up right where the visitor stands. They step to the nearest open ground. */
+world.dressed = () => { if (scene === world && me.ground.hits(...me.at)) [me.x, me.y] = world.ground.route(me.at, me.at).at(-1) ?? me.at; if (!loop.running) draw(); };
 const camera = () => scene.camera(view, me.x, me.y - 16);
 const inRoom = () => (scene instanceof Room ? scene : null);
 const secrets = new Secrets(world, tell, () => { showPrompt(); if (!loop.running) draw(); }, (what) => journal.mark(what), { prepare, play: (fish) => play(fish, stage) });

@@ -11,7 +11,7 @@ TRIM = 'i0 i1 i2 i3 i32 i41 i43 i36 i64 i68 i73 i74 i75 i105 i106 i107 i137 i139
 def cut(spec):
     im, solid = sprite({'from': 'ij', **spec, 'without': TRIM + ' ' + spec.get('without', '')} if 'map' in spec else spec)
     if 'crop' in spec: l, t, r, b = spec['crop']; im.paste((0, 0, 0, 0), (0, 0, im.width, t)); im.paste((0, 0, 0, 0), (0, b, im.width, im.height))
-    return im, [spec['solid']] if 'solid' in spec else solid
+    return im, solid
 
 FLAMES = (276, 1985, 12, 11) # the first flame in the game's Cursors sheet. The rest follow to the right.
 def frames(move):

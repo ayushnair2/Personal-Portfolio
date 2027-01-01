@@ -195,3 +195,4 @@ The Market also uses the four project stands from the plaza.
 - **Room furniture:** single pieces from `TileSheets/furniture`, `TileSheets/Craftables` and `Maps/springobjects`, listed in `tools/art/rooms.config.json`.
 - **Torn paper:** its side edges now repeat only the rows where both run flat, so they have no step.
 - **Things that move in rooms:** the forge's four frames and the blue arcade cabinet from the game's own maps (`Blacksmith`, `Saloon`), and the hearth flames from `LooseSprites/Cursors`. The times between frames are the game's.
+- **Holidays:** `holiday-december.png` (18 to 31 December, in winter) and `holiday-halloween.png` (25 to 31 October, in fall), from the game's `Town-Christmas` and `Town-Halloween` maps and its `Maps/Festivals` sheet. `tools/art/holidays.config.json` lists the pieces, where they stand and the days. Only the one in season is loaded.

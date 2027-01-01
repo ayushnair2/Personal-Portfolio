@@ -1,12 +1,12 @@
 /* Paints the village the way the game does: ground, water, banks and paving, then everything that stands up, from back to front. */
 import { Animal } from './animals';
-import { loadPicture, loadVillage, type Box, type Point, type Village } from './data';
+import { loadPicture, loadVillage, type Box, type Holiday, type Point, type Village } from './data';
 import { Ground } from './ground';
 import { Life, swaying } from './life';
 import { Dark, sky } from './light';
 import { calm } from './motion';
 import { Villager, stopsOf } from './people';
-import { seasonAt, type Season } from './season';
+import { holidayAt, seasonAt, type Season } from './season';
 import { Scene, type Standing, type Thing, type View } from './scene';
 import type { Walker } from './walker';
 import { Skies } from './weather';
@@ -24,15 +24,20 @@ export class World extends Scene {
   private wave = -1;
   private signs: { id: string; box: Box; x: number; y: number }[];
   private dark: Dark;
+  private shine: [number, number, number][];
   readonly life: Life;
   readonly skies = new Skies(() => this.season);
   private who?: Walker;
   private lit: Thing[];
   private unlit: Thing[];
+  /** the village dressed for today, shown only in the holiday's own season */
+  private feast?: { on: Holiday; lit: Thing[]; unlit: Thing[]; dark: Dark };
 
   static async load(peopled = false) {
     const wearing = seasonAt(new Date()), [v, [tiles, sprites], water, farmer, people] = await Promise.all([loadVillage(), World.cloth(wearing), loadPicture('water'), loadPicture('farmer'), peopled ? Villager.in('village') : []]);
-    return new World(v, wearing, tiles, sprites, water, farmer, people);
+    const world = new World(v, wearing, tiles, sprites, water, farmer, people), today = holidayAt(new Date(), v.holidays);
+    if (today) void loadPicture(`holiday-${today}`).then((picture) => world.dress(v.holidays[today]!, picture), () => {}); // without it the village is simply as it always is
+    return world;
   }
   /** The ground and everything on it for one season. Every season is laid out alike, so the map itself never changes. */
   private static cloth(name: Season) { return Promise.all([loadPicture(`tiles-${name}`), loadPicture(`sprites-${name}`)]); }
@@ -40,9 +45,8 @@ export class World extends Scene {
   private constructor(readonly v: Village, public season: Season, private tiles: ImageBitmap, private sprites: ImageBitmap, private water: ImageBitmap, farmer: ImageBitmap, people: Villager[]) {
     super(v.w, v.h, { sprites, boxes: v.boxes, farmer, sheet: v.farmer, scale: v.scale }, people);
     this.ground = new Ground(v); for (const p of people) p.join(this.ground); this.animals = Animal.all(v, this.ground);
-    const place = (end: string) => v.things.map(([name, x, y]) => { const box = v.boxes[name + end] ?? v.boxes[name]!; return { box, x, y, base: y + box[3], sways: swaying(name) }; }).sort((a, b) => a.base - b.base);
-    this.dark = new Dark(v.w, v.h, [...v.lights, ...people.map(({ who }) => { const { at: [x, y] } = stopsOf(who, 'night')[0]!; return [x! * T, y! * T - 14, 34] as const; })]);
-    this.unlit = place(''); this.lit = place('-lit');
+    this.shine = [...v.lights, ...people.map(({ who }): [number, number, number] => { const { at: [x, y] } = stopsOf(who, 'night')[0]!; return [x! * T, y! * T - 14, 34]; })]; this.dark = new Dark(v.w, v.h, this.shine);
+    this.unlit = this.place(''); this.lit = this.place('-lit');
     this.signs = Object.entries(v.labels).map(([id, [x, y]]) => { const box = v.boxes[`label-${id}`]!; return { id, box, x: Math.round(x - box[2] / 2), y: y - 9 }; });
     this.join(this.animals.map((a) => ({ get y() { return a.y; }, draw: (cx, d) => { if (this.season !== 'winter' && !this.wet) a.draw(cx, this.sprites, d); } }))); // in winter and in the rain the farm animals stay in, as in the game
     const xs = v.wet.map((c) => c[0] * T), ys = v.wet.map((c) => c[1] * T), left = Math.min(...xs), top = Math.min(...ys); this.pond = [left, top, Math.max(...xs) + T - left, Math.max(...ys) + T - top];
@@ -50,12 +54,30 @@ export class World extends Scene {
     this.lay();
   }
 
+  private place(end: string, without: number[] = [], more: Thing[] = []): Thing[] {
+    const { v } = this, own = v.things.map(([name, x, y]): Thing => { const box = v.boxes[name + end] ?? v.boxes[name]!; return { box, x, y, base: y + box[3], sways: swaying(name) }; }).filter((_, i) => !without.includes(i));
+    return [...own, ...more].sort((a, b) => a.base - b.base);
+  }
+
+  /** Puts the holiday up. */
+  private dress(on: Holiday, from: ImageBitmap) {
+    const more = on.things.map(([name, x, y]): Thing => { const box = on.boxes[name]!; return { box, x, y, base: y + box[3], from }; });
+    this.feast = { on, unlit: this.place('', on.hides, more), lit: this.place('-lit', on.hides, more), dark: new Dark(this.v.w, this.v.h, [...this.shine, ...on.lights]) };
+    this.life.watch([...this.unlit, ...this.lit, ...this.feast.unlit, ...this.feast.lit]); this.clearWay(); this.dressed?.();
+  }
+  /** Called when something new stands in the way. */
+  dressed?: () => void;
+  private get festive() { return this.feast?.on.season === this.season ? this.feast : undefined; }
+  private get worn(): { lit: Thing[]; unlit: Thing[]; dark: Dark } { return this.festive ?? { lit: this.lit, unlit: this.unlit, dark: this.dark }; }
+  /** Decorations are solid only while they are up. */
+  private clearWay() { for (const box of this.feast?.on.solid ?? []) this.ground.hold(box, this.festive ? box : null); }
+
   /** Changes the season. Only the pictures for this one are fetched. */
   async wear(name: Season, still = () => true) {
     const [tiles, sprites] = await World.cloth(name); if (!still()) { tiles.close(); sprites.close(); return; }
     // the last season's pictures go now. Left to the browser, they are cleared up a few seconds later, in the middle of a walk
     const old = [this.tiles, this.sprites], drawn = [this.under, this.over, this.floor.canvas];
-    this.season = name; this.tiles = tiles; this.sprites = this.kit.sprites = sprites; this.lay();
+    this.season = name; this.tiles = tiles; this.sprites = this.kit.sprites = sprites; this.lay(); this.clearWay(); this.dressed?.();
     for (const picture of old) picture.close(); for (const canvas of drawn) canvas.width = canvas.height = 0;
   }
 
@@ -78,7 +100,7 @@ export class World extends Scene {
 
   override step(dt: number, me?: Point) { super.step(dt, me); this.skies.step(dt); for (const a of this.animals) a.step(dt); this.life.step(dt, this.who?.at ?? [0, 0], !!this.who?.moving); }
 
-  override warm() { this.dark.at('evening'); this.dark.at('night'); }
+  override warm() { const { dark } = this.worn; dark.at('evening'); dark.at('night'); }
 
   /** Repaints the wet tiles of the floor for one step of the waves. */
   private ripple(wave: number) {
@@ -93,9 +115,9 @@ export class World extends Scene {
     this.who = who; const { cx, w, h } = view, [ox, oy] = camera, [px, py, pw, ph] = this.pond;
     if (px < ox + w && px + pw > ox && py < oy + h && py + ph > oy) this.ripple(calm() ? 0 : Math.floor(this.time * 5) % 10);
     this.clear(view, camera, '#0f3a2c'); cx.drawImage(this.floor.canvas, 0, 0);
-    this.stand(view, camera, who, this.sprites, sky() === 'day' ? this.unlit : this.lit, more, calm() ? undefined : this.life.lean);
+    this.stand(view, camera, who, this.sprites, sky() === 'day' ? this.worn.unlit : this.worn.lit, more, calm() ? undefined : this.life.lean);
     if (!calm()) { this.life.over(cx, [ox, oy, w, h]); this.skies.draw(cx, [ox, oy, w, h]); }
-    this.dark.over(view, camera, who.x, who.y - 14);
+    this.worn.dark.over(view, camera, who.x, who.y - 14);
     // the signs come last, so they stay easy to read at night
     for (const { id, box: [a, b, c, e], x, y } of this.signs) if (x < ox + w && x + c > ox && y < oy + h && y + e > oy) cx.drawImage(this.sprites, a, b, c, e, x, y - (lifted === id ? 2 : 0), c, e);
   }

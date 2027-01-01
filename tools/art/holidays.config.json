@@ -1,0 +1,44 @@
+{
+  "about": "What the village wears for the last two weeks of December and for Halloween week, from the game's own festival maps and Festivals sheet. season: it only shows in that season. from and to: the first and last day, as month * 100 + day. hides: what makes way for it. pieces: where each is cut from. stands: each piece with its left and bottom in tiles, never on a path or at a door. glows: how far a piece shines at night.",
+  "december": {
+    "season": "winter", "from": 1218, "to": 1231, "hides": [["elm", 20, 12.4]],
+    "pieces": {
+      "bigtree": {"map": "Town-Christmas", "cells": [28, 62, 32, 68], "from": "tf", "solid": [4, 70, 56, 24]},
+      "garland": {"sheet": "Maps/Festivals", "parts": [[288, 368, 48, 32, 0, 12], [176, 288, 16, 16, 16, 0]], "solid": [0, 32, 48, 12]},
+      "cane": {"sheet": "Maps/Festivals", "rect": [304, 400, 16, 47], "solid": [2, 39, 12, 8]},
+      "canesmall": {"sheet": "Maps/Festivals", "rect": [320, 416, 16, 31], "solid": [2, 23, 12, 8]},
+      "blue": {"sheet": "Maps/Festivals", "rect": [384, 352, 16, 16], "solid": [0, 4, 16, 12]},
+      "red": {"sheet": "Maps/Festivals", "rect": [400, 352, 16, 16], "solid": [0, 4, 16, 12]},
+      "green": {"sheet": "Maps/Festivals", "rect": [416, 352, 16, 16], "solid": [0, 4, 16, 12]},
+      "purple": {"sheet": "Maps/Festivals", "rect": [432, 352, 16, 16], "solid": [0, 4, 16, 12]},
+      "snowman": {"sheet": "Maps/Festivals", "rect": [64, 400, 16, 32], "solid": [1, 22, 14, 10]},
+      "snowman2": {"sheet": "Maps/Festivals", "rect": [80, 400, 16, 32], "solid": [1, 22, 14, 10]},
+      "snowman3": {"sheet": "Maps/Festivals", "rect": [112, 400, 16, 32], "solid": [1, 22, 14, 10]}
+    },
+    "glows": {"bigtree": 62, "garland": 26},
+    "stands": [["bigtree", 19.6, 13.4], ["blue", 18.6, 13.2], ["red", 19.2, 14], ["green", 18, 14.2],
+      ["garland", 24.8, 31], ["garland", 35.2, 31], ["cane", 23.6, 31.2], ["cane", 38.4, 31.2],
+      ["cane", 20, 25.4], ["canesmall", 18.9, 25.6], ["canesmall", 41.6, 25.6], ["cane", 40.6, 25.4],
+      ["cane", 41.4, 12.6], ["cane", 9.8, 19], ["canesmall", 5, 18.8], ["cane", 45.8, 42.4], ["canesmall", 50.6, 42.2],
+      ["snowman", 50.9, 25.3], ["snowman2", 52, 25.7], ["snowman3", 51.2, 26.9], ["purple", 8.6, 31], ["red", 44, 18.2]]
+  },
+  "halloween": {
+    "season": "fall", "from": 1025, "to": 1031, "hides": [["cherry", 52.6, 30.6]],
+    "pieces": {
+      "haypile": {"map": "Town-Halloween", "cells": [33, 75, 36, 79], "from": "t", "layers": ["Buildings", "Front"]},
+      "jack": {"sheet": "Maps/Festivals", "rect": [224, 272, 16, 16], "solid": [1, 5, 14, 10]},
+      "jack2": {"sheet": "Maps/Festivals", "rect": [240, 272, 16, 16], "solid": [1, 5, 14, 10]},
+      "pumpkin": {"sheet": "Maps/Festivals", "rect": [416, 256, 16, 16], "solid": [1, 5, 14, 10]},
+      "feast": {"sheet": "Maps/Festivals", "rect": [0, 288, 64, 62], "solid": [1, 18, 62, 38]},
+      "cauldron": {"sheet": "Maps/Festivals", "rect": [352, 272, 16, 16], "solid": [1, 5, 14, 10]},
+      "skull": {"sheet": "Maps/Festivals", "rect": [288, 288, 16, 16], "solid": [1, 5, 14, 9]},
+      "bones": {"sheet": "Maps/Festivals", "rect": [272, 288, 16, 16]}
+    },
+    "glows": {"jack": 30, "jack2": 30, "cauldron": 24},
+    "stands": [["haypile", 25, 31.6], ["haypile", 35, 31.6], ["jack", 24, 31.2], ["jack2", 38.2, 31.2],
+      ["jack", 33, 15.5], ["pumpkin", 34, 15.4], ["jack2", 5.4, 17.4], ["jack", 44, 18.2], ["jack2", 8.6, 31], ["jack", 50, 40],
+      ["jack", 20, 25.4], ["pumpkin", 18.9, 25.6], ["jack2", 41, 25.4], ["pumpkin", 42, 25.7],
+      ["feast", 51.6, 28.8], ["pumpkin", 55.9, 28.2], ["jack2", 55.8, 26.8],
+      ["cauldron", 4.6, 21], ["skull", 3.6, 21.4], ["bones", 4.9, 21.9]]
+  }
+}

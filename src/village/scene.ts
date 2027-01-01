@@ -9,7 +9,7 @@ import type { Walker } from './walker';
 export interface View { cx: CanvasRenderingContext2D; d: number; z: number; w: number; h: number }
 /** Something that stands at a height on the map, painted in order of its feet. */
 export interface Standing { readonly y: number; draw: (cx: CanvasRenderingContext2D, d: number) => void }
-export interface Thing { box: Box; x: number; y: number; base: number; /** moves in the wind */ sways?: 'tree' | 'grass' | undefined }
+export interface Thing { box: Box; x: number; y: number; base: number; /** moves in the wind */ sways?: 'tree' | 'grass' | undefined; /** cut from a picture of its own */ from?: ImageBitmap }
 /** The packed sprites of the village. Bubbles are used in rooms too. */
 export interface Kit { sprites: ImageBitmap; boxes: Record<string, Box>; farmer: ImageBitmap; sheet: FarmerSheet; scale: { desktop: number; phone: number } }
 
@@ -55,12 +55,13 @@ export abstract class Scene {
     const { now } = this; now.length = 0; now.push({ y: who.y + 1, draw: () => this.walker(cx, d, who) }, ...this.crowd, ...more); now.sort((a, b) => a.y - b.y);
     let i = 0;
     for (const t of things) {
+      const from = t.from ?? picture;
       while (i < now.length && now[i]!.y <= t.base) now[i++]!.draw(cx, d);
       if (t.x >= ox + w || t.x + t.box[2] <= ox || t.y >= oy + h || t.base <= oy) continue;
       // a tree or a building in front of the farmer turns see-through, as in the game
       const hides = t.base > who.y + 1 && t.box[3] > 90 && t.x + 6 < who.x - 5 && t.x + t.box[2] - 6 > who.x + 5 && t.y < who.y - 24 && t.base - 30 > who.y - 8;
       const far = lean && t.sways ? lean(t) : 0;
-      if (hides) cx.globalAlpha = 0.45; if (far) this.bend(cx, picture, t, far); else cx.drawImage(picture, t.box[0], t.box[1], t.box[2], t.box[3], t.x, t.y, t.box[2], t.box[3]); if (hides) cx.globalAlpha = 1;
+      if (hides) cx.globalAlpha = 0.45; if (far) this.bend(cx, from, t, far); else cx.drawImage(from, t.box[0], t.box[1], t.box[2], t.box[3], t.x, t.y, t.box[2], t.box[3]); if (hides) cx.globalAlpha = 1;
     }
     while (i < now.length) now[i++]!.draw(cx, d);
   }
