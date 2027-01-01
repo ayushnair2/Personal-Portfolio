@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import '../styles/arcade.css';
 import '../styles/facts.css';
 import '../styles/farm.css';
 import '../styles/fishing.css';
@@ -8,6 +9,7 @@ import '../styles/panel.css';
 import '../styles/player.css';
 import '../styles/things.css';
 import '../styles/visitors.css';
+import Arcade from '../components/Arcade.astro';
 import Certification from '../components/Certification.astro';
 import Creator from '../components/Creator.astro';
 import Education from '../components/Education.astro';
@@ -80,6 +82,7 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
   <Talk />
   <RunBoard />
   <Things />
+  <Arcade />
 
   <Panel id="market">{content.projects.map((project) => <article class="project" id={`part-${project.id}`}><ProjectBody project={project} />{shots[project.id] ? <Image class="peek" src={shots[project.id]!.src} alt={shots[project.id]!.alt} widths={[400, 700]} sizes="(max-width: 860px) 85vw, 760px" quality={75} loading="lazy" /> : <Stand id={project.id} lazy />}</article>)}</Panel>
   <Panel id="workshop" scrolls><div id="part-now"><Now /></div><div id="part-jobs"><Jobs /></div></Panel>

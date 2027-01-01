@@ -7,7 +7,7 @@ const pages = content.projects.filter((p) => p.repo).map((p) => p.name);
 
 /** does: finishes "Press E to". say: the line shown. The names are those in tools/art/rooms.config.json. */
 export const objects: Record<string, { does: string; say: string }> = {
-  arcade: { does: 'try the arcade machine', say: about('trade') },
+  arcade: { does: 'play the arcade machine', say: '' }, // it opens src/farm/arcade.ts
   crates: { does: 'look in the crates', say: about('gridiron') },
   easel: { does: 'read the easel', say: about('teachly') },
   map: { does: 'study the map', say: about('minewatch') },

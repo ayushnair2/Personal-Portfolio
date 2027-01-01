@@ -148,7 +148,7 @@ test('the fishing bar: a careful hand lands a carp, an idle one loses it, and ea
 
 test('everything to look at in a room says something true to the content file', async () => {
   const { objects, roll } = await load('farm/objects.ts'); const seen = Object.values(rooms).flatMap((r) => r.spots.flatMap((s) => s.look ?? []));
-  assert.deepEqual([...seen].sort(), Object.keys(objects).sort()); for (const name of seen) { assert.ok(objects[name].does); assert.ok(name === 'dice' || objects[name].say.length > 20); assert.ok(!/undefined|\u2014|\bI\b/.test(objects[name].say), objects[name].say); }
+  assert.deepEqual([...seen].sort(), Object.keys(objects).sort()); for (const name of seen) { assert.ok(objects[name].does); assert.ok(['dice', 'arcade'].includes(name) || objects[name].say.length > 20); assert.ok(!/undefined|\u2014|\bI\b/.test(objects[name].say), objects[name].say); }
   assert.equal(roll(() => 0.5), '4 and 4, so 8. The odds of an 8 are 5 in 36.');
 });
 
@@ -204,4 +204,16 @@ test('the trail can be run from flag to flag, and the medal times suit it', asyn
   assert.equal(medalFor(gold.under - 0.1).id, 'gold'); assert.equal(medalFor(gold.under).id, 'silver'); assert.equal(medalFor(bronze.under), undefined);
   assert.equal(readBest('{"best":31.4}'), 31.4); for (const bad of [null, '', '{', '3', '{"best":"9"}', '{"best":2}', '{"best":null}']) assert.equal(readBest(bad), null);
   assert.ok(near(ground.route(trail.spawn, trail.start).at(-1), trail.start, 4)); assert.ok(near(outside.route(village.spawn, village.doors.trail).at(-1), village.doors.trail, 6), 'the stairs are out of reach');
+});
+
+test('the arcade market adds up, and spreading money softens the fall', async () => {
+  const { Market, athletes, CASH, lesson } = await load('farm/market.ts'); let one = 0, spread = 0;
+  for (let n = 0; n < 300; n++) {
+    let seed = n + 1; const chance = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const a = new Market(chance); seed = n + 1; const b = new Market(chance), all = a.hurt.who; assert.notEqual(a.hurt.who, a.star.who);
+    for (let i = 0; i < 5; i++) a.buy(all); assert.equal(a.cash, 0); assert.ok(Math.abs(a.worth - CASH) < 1e-6); athletes.forEach((_, i) => b.buy(i));
+    while (!a.over) a.tick(); seed = n + 99; while (!b.over) b.tick(); assert.equal(a.left, 0); assert.equal(a.beat, 120); assert.ok(a.most > 0.99 && b.most < 0.5); one += a.lost; spread += b.lost;
+    const w = b.worth; athletes.forEach((_, i) => b.sell(i)); assert.ok(Math.abs(b.worth - w) < 1e-6); for (const p of a.prices.flat()) assert.ok(p >= 1 && Number.isFinite(p)); for (const text of [...lesson(a), ...lesson(b)]) assert.doesNotMatch(text, /NaN|undefined/);
+  }
+  assert.ok(one / 300 > 380 && spread / 300 < 180, `${one / 300} and ${spread / 300}`); assert.match(lesson(new Market())[0], /kept your cash/);
 });

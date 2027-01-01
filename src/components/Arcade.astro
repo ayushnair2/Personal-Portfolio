@@ -1,0 +1,38 @@
+---
+/* The arcade machine in the Market. Its rules are in src/farm/market.ts and its behaviour in src/farm/arcade.ts. */
+import { content, projectPath } from '../content';
+import { athletes, CASH, LUMP, SECONDS } from '../farm/market';
+const trade = content.projects.find((p) => p.id === 'trade')!;
+---
+<dialog id="arcade" class="panel frame arcade" aria-labelledby="arcade-title">
+  <header class="panel-head"><h2 id="arcade-title" tabindex="-1">Pocket Market</h2><button type="button" class="close">Close</button></header>
+  <div class="panel-body arcade-body">
+    <div data-screen="intro">
+      <p>You have ${CASH.toLocaleString('en-CA')} of pretend money and {SECONDS} seconds. Prices move, news breaks, and you buy and sell.</p>
+      <p class="mini">This is a mini version made for this site. It is not {trade.name} itself, and these athletes are made up.</p>
+      <button type="button" class="btn start">Start</button>
+    </div>
+    <div data-screen="game" hidden>
+      <dl class="tally"><div><dt>Time</dt><dd class="left"></dd></div><div><dt>Cash</dt><dd class="cash"></dd></div><div><dt>Total</dt><dd class="worth"></dd></div></dl>
+      <p class="news" role="status"></p>
+      <ul class="stocks">{athletes.map((a) => (
+        <li data-athlete={a.id}>
+          <canvas class="face" width="16" height="18" aria-hidden="true"></canvas>
+          <div class="who"><h3>{a.name}</h3><p>{a.sport}</p></div>
+          <p class="rate"><span class="price"></span> <span class="change"></span></p>
+          <canvas class="chart" width="120" height="28" aria-hidden="true"></canvas>
+          <p class="held"></p>
+          <div class="deal"><button type="button" class="plain" data-do="buy" aria-label={`Buy ${LUMP} dollars of ${a.name}`}>Buy ${LUMP}</button><button type="button" class="plain" data-do="sell" aria-label={`Sell all ${a.name}`}>Sell all</button></div>
+        </li>
+      ))}</ul>
+    </div>
+    <div data-screen="end" hidden>
+      <h3 tabindex="-1">Time is up</h3>
+      <p class="result"></p>
+      <h3>One idea: do not put everything in one player</h3>
+      <div class="lesson"></div>
+      <p class="mini">This was a mini version made for this site, with made-up athletes. The full project is {trade.name}.</p>
+      <div class="go"><a class="btn" href={projectPath(trade)}>See {trade.name}</a><button type="button" class="plain start">Play again</button></div>
+    </div>
+  </div>
+</dialog>

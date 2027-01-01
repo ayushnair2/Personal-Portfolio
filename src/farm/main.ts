@@ -95,7 +95,7 @@ const outside: Spot[] = [
 const indoors = (room: Room): Spot[] => [
   ...room.people.map(personSpot),
   { id: 'exit', at: room.plan.exit, quiet: true, hits: [[room.plan.exit[0] - 24, room.plan.exit[1] - 22, 48, 60]], does: () => 'go outside', run: () => void leave() },
-  ...room.plan.spots.map((s): Spot => s.look !== undefined ? { id: s.look, at: s.at, reach: s.at, quiet: true, hits: [s.box], does: () => objects[s.look]!.does, run: () => { room.shake(s.look); tell(s.look === 'dice' ? roll() : objects[s.look]!.say); } } : ({ id: s.part, at: s.at, hits: [[s.at[0] - 26, s.at[1] - 74, 52, 78]], does: () => (s.part === 'credits' ? 'read the credits book' : `open: ${partNames[s.part]}`), run: (from) => { if (s.part === 'credits') location.href = '/credits'; else openPlace(room.id, from, s.part); } })),
+  ...room.plan.spots.map((s): Spot => s.look !== undefined ? { id: s.look, at: s.at, reach: s.at, quiet: true, hits: [s.box], does: () => objects[s.look]!.does, run: (from) => { room.shake(s.look); if (s.look === 'arcade') { arcade(from); return; } tell(s.look === 'dice' ? roll() : objects[s.look]!.say); } } : ({ id: s.part, at: s.at, hits: [[s.at[0] - 26, s.at[1] - 74, 52, 78]], does: () => (s.part === 'credits' ? 'read the credits book' : `open: ${partNames[s.part]}`), run: (from) => { if (s.part === 'credits') location.href = '/credits'; else openPlace(room.id, from, s.part); } })),
 ];
 const trailSpots = (plan: Trail): Spot[] => [
   { id: 'home', sign: 'home', at: plan.spawn, hits: [[plan.spawn[0] - 34, plan.spawn[1] - 58, 68, 80]], does: () => 'go back to the village', run: () => void leave() },
@@ -169,7 +169,9 @@ function board(from: HTMLElement, result?: Result) {
 const savedBest = () => { try { return readBest(localStorage.getItem('village-run')); } catch { return null; } };
 get('run-start').addEventListener('click', () => { runBoard.close(); if (onTrail()) startRun(); else void toTrail(true); });
 get('run-walk').addEventListener('click', () => { runBoard.close(); void toTrail(); });
-goTo = (thing) => { if (busy || dialogOpen()) return; if (thing === 'trail') void toTrail(); };
+/** The arcade machine. The game loads the first time someone plays it. */
+function arcade(from: HTMLElement) { import('./arcade').then(({ openArcade }) => { if (dialogOpen() || busy) return; halt(); draw(); openArcade(from, wardrobe); }).catch(() => tell('The arcade machine did not start. Try again in a moment.')); }
+goTo = (thing, from) => { if (busy || dialogOpen()) return; secrets.stop(); endRun(); if (thing === 'trail') void toTrail(); if (thing === 'arcade') arcade(from); };
 get('leave').addEventListener('click', () => { if (dialogOpen()) return; void leave().then(() => stage.focus({ preventScroll: true })); });
 
 const named = (word: string) => word[0]!.toUpperCase() + word.slice(1);
@@ -247,7 +249,7 @@ stage.addEventListener('pointerdown', () => stage.focus({ preventScroll: true })
 document.getElementById('player')!.addEventListener('pointerleave', () => { if (document.activeElement?.tagName === 'IFRAME') stage.focus({ preventScroll: true }); }); // so the arrow keys walk again after a click on play
 
 /* For browser checks: /farm?inspect shows the running farm. It changes nothing on the page. */
-if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, world, keys, loop, V: v, walkTo, go: (id: string) => { const s = spots.find((q) => q.id === id)!; walkTo(s.at, s); }, camera, secrets, enter, leave, toTrail, get trail() { return trail; }, findNear, get busy() { return busy; }, get scene() { return scene; }, get ground() { return scene.ground; }, get spots() { return spots; }, get view() { return view; }, get near() { return near; } } });
+if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, world, keys, loop, V: v, walkTo, go: (id: string) => { const s = spots.find((q) => q.id === id)!; walkTo(s.at, s); }, camera, secrets, enter, leave, toTrail, arcade: () => arcade(stage), get trail() { return trail; }, findNear, get busy() { return busy; }, get scene() { return scene; }, get ground() { return scene.ground; }, get spots() { return spots; }, get view() { return view; }, get near() { return near; } } });
 
 /* Who is visiting: the saved character, or the character page on a first visit. */
 const creator = new Creator(wardrobe, mirror), changeButton = get('change');
