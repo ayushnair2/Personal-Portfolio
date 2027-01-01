@@ -210,8 +210,8 @@ for y in range(8, H - 2):
 SPAWN = (30.5, 19.4)
 
 # name scrolls over each place, and the area that answers a click, in art pixels
-LABELS = {'market': 'Market', 'workshop': 'Workshop', 'post': 'Post office', 'cabin': 'Cabin', 'library': 'Library', 'race': 'Race board', 'trail': 'Trail', 'mine': 'Mine'}
-LABEL_AT = {'market': [480, 84], 'workshop': [729, 142], 'post': [784, 462], 'cabin': [112, 388], 'library': [152, 130], 'race': [592, 408], 'trail': [624, 26], 'mine': [712, 50]}
+LABELS = {'market': 'Market', 'workshop': 'Workshop', 'post': 'Post office', 'cabin': 'Cabin', 'library': 'Library', 'race': 'Race board', 'trail': 'Trail', 'mine': 'Mine', 'garden': 'Garden'}
+LABEL_AT = {'market': [480, 84], 'workshop': [729, 142], 'post': [784, 462], 'cabin': [112, 388], 'library': [152, 130], 'race': [592, 408], 'trail': [624, 26], 'mine': [712, 50], 'garden': [264, 562]}
 HITS = {'market': [400, 80, 160, 160], 'workshop': [688, 144, 80, 128], 'post': [720, 460, 128, 164], 'cabin': [72, 384, 80, 96], 'library': [80, 130, 144, 126]}
 
 # the stairs in the north lead to the trail, and the opening in the cliff beside the workshop to the mine
@@ -262,4 +262,10 @@ for j in range(3):
     for i in range(3):
         k = hill['Front'][3 + j][53 + i] or hill['Buildings'][3 + j][53 + i]; edges[4 + j][43 + i] = k
         if i == 1 and j: ground[4 + j][43 + i] = hill['Back'][3 + j][53 + i]
+# the visitor's garden: six beds of turned soil beside the coop, and a chest with seeds
+things[:] = [t for t in things if not (t['name'] == 'berrybush' and (t['x'], t['y']) == (298, 650))]
+patch(13, 37, 20, 42, [(x, y) for y in range(38, 42) for x in range(14, 20)])
+BEDS = [(x, y) for y in (38, 40) for x in (14, 16, 18)]; GARDEN = (16.5, 37.9)
+for x, y in BEDS: flat('bed', x, y)
+put('chest', 16, 37.3)
 GLOWS = [(727, 92, 40)] # the lantern beside it

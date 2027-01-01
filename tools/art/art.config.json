@@ -106,6 +106,7 @@
     "bin": { "tiles": ["t46", "t78"] },
     "pot": { "tiles": ["t56", "t88"] },
     "shade": { "comment": "The soft shadow the game draws in front of farm buildings: left, middle and right.", "sheet": "LooseSprites/Cursors", "rect": [656, 394, 48, 16], "wide": { "cabin": 5, "well": 3, "coop": 6 } },
+    "chest": { "sheet": "TileSheets/Craftables", "rect": [32, 512, 16, 32], "solid": [0, 20, 16, 11] },
     "hay": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [320, 128, 32, 32], "solid": [2, 12, 28, 18] },
     "well": { "sheet": "Buildings/Well", "rect": [0, 0, 48, 80], "solid": [2, 46, 44, 32] }
   },
@@ -145,5 +146,12 @@
     "dice": { "sheet": "LooseSprites/Cursors", "rect": [381, 361, 10, 10] },
     "cursor": { "sheet": "LooseSprites/Cursors", "rect": [0, 0, 16, 16] },
     "hand": { "sheet": "LooseSprites/Cursors", "rect": [32, 0, 16, 16] }
+  },
+  "garden": {
+    "comment": "What can grow in the visitor's garden in each season: [name, row in TileSheets/crops.png, its five cells from seed to ripe, what is picked]. A last cell of -1 shows what is picked.",
+    "spring": [["parsnip", 0, [0, 2, 3, 4, 5], 24], ["cauliflower", 2, [0, 2, 3, 5, 6], 190], ["potato", 3, [0, 2, 4, 5, 6], 192]],
+    "summer": [["radish", 12, [0, 2, 3, 4, 5], 264], ["melon", 7, [0, 2, 3, 5, 6], 254], ["blueberry", 9, [0, 2, 3, 4, 6], 258]],
+    "fall": [["pumpkin", 18, [0, 2, 3, 5, 6], 276], ["yam", 20, [0, 2, 3, 4, 5], 280], ["beet", 22, [0, 2, 3, 4, 5], 284]],
+    "winter": [["powdermelon", 51, [0, 2, 3, 5, 6], "Objects_2/83"], ["winter root", 23, [0, 7, 7, 7, -1], 412], ["crocus", 23, [1, 7, 7, 7, -1], 418]]
   }
 }

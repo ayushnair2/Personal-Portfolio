@@ -34,7 +34,9 @@ export interface Village extends Land {
   water: [number, number][]; wet: [number, number][];
   doors: Record<PlaceId | WayOut, [number, number]>;
   stalls: { key: ProjectId; x: number; y: number }[];
-  labels: Record<PlaceId | WayOut | 'race', [number, number]>; hits: Record<PlaceId, Box>;
+  /** the visitor's garden: where to stand, and the foot of each bed */
+  garden: { at: [number, number]; beds: [number, number][] };
+  labels: Record<PlaceId | WayOut | 'race' | 'garden', [number, number]>; hits: Record<PlaceId, Box>;
   animals: Record<string, AnimalSheet>;
   farmer: FarmerSheet;
   /** the race board, the three secrets, and where the bobber lands */

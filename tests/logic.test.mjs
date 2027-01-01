@@ -217,3 +217,14 @@ test('the arcade market adds up, and spreading money softens the fall', async ()
   }
   assert.ok(one / 300 > 380 && spread / 300 < 180, `${one / 300} and ${spread / 300}`); assert.match(lesson(new Market())[0], /kept your cash/);
 });
+
+test('the garden grows by the clock, needs water twice, and survives a spoiled save', async () => {
+  const { HALF, growth, ripe, thirsty, pour, stage, read } = await load('farm/garden.ts'), bed = { crop: 0, water: [] };
+  assert.ok(thirsty(bed, 0) && stage(bed, 1e9) === 0, 'seeds wait for water'); assert.ok(pour(bed, 1000) && !pour(bed, 2000), 'wet soil takes no more');
+  assert.equal(growth(bed, 1000 + HALF * 9), 0.5); assert.ok(pour(bed, 1000 + HALF * 9)); assert.ok(!ripe(bed, HALF * 10 - 1) && ripe(bed, 1000 + HALF * 10) && !thirsty(bed, 1e12)); assert.ok(HALF * 2 >= 60_000 && HALF * 2 <= 120_000, 'a minute or two');
+  for (const bad of [null, '', 'x', '[]', 'null', '{"patches":{"winter":{"next":9,"beds":"no"}},"picked":-2}']) assert.equal(read(bad, 6, 5).picked, 0);
+  const kept = read(JSON.stringify({ picked: 4, patches: { winter: { next: 1, beds: [{ crop: 1, water: [9e9, 'a'] }, { crop: 77, water: [] }] } } }), 6, 50).patches.winter;
+  assert.deepEqual(kept, { next: 1, beds: [{ crop: 1, water: [50] }, null, null, null, null, null] });
+});
+
+test('every bed and the seed chest can be reached', () => { const ground = new Ground(village); for (const at of [village.garden.at, ...village.garden.beds.map(([x, y]) => [x, y + 2])]) assert.ok(near(follow(ground, village.spawn, at), at, 8), `${at} is out of reach`); });

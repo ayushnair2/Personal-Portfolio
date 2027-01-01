@@ -36,7 +36,7 @@ def seasonal():
     soil = sheet('TerrainFeatures/hoeDirtSnow' if game.now[0] == 'winter' else 'TerrainFeatures/hoeDirt'); field = Image.new('RGBA', (v.fw * 16, v.fh * 16))
     for y in range(v.fh):
         for x in range(v.fw): field.paste(soil_tile(soil, int(y > 0), int(y < v.fh - 1), int(x > 0), int(x < v.fw - 1)), (x * 16, y * 16))
-    pics['field'] = field
+    pics['field'] = field; pics['bed'] = soil.crop((0, 0, 16, 16))
     # small moving things
     life, now = CONFIG['life'], game.now[0]; cursors = sheet('LooseSprites/Cursors'); critters = sheet('TileSheets/critters')
     bird = Image.new('RGBA', (9 * 32, 32)); n = life['bird'][now]
@@ -159,7 +159,7 @@ holidays = {n: holiday(n, c) for n, c in json.load(open(os.path.join(os.path.dir
 stalls = [dict(key=k, x=(x + 1.5) * 16, y=(y + 0.7) * 16) for k, (x, y) in v.STANDS.items()]
 data = dict(w=v.W * 16, h=v.H * 16, cols=v.W, rows=v.H, tileCols=COLS, layers=[[at[k] if k else 0 for row in l for k in row] for l in v.layers],
             boxes=boxes, things=placed, field=[v.fx * 16, v.fy * 16], flats=v.flats, cell=CELL, gw=GW, gh=GH, solid=runs(solid), water=[list(c) for c in sorted(v.water_cells)], wet=[list(c) for c in sorted(v.wet_cells)],
-            doors={k: [round(d[0] * 16), round(d[1] * 16)] for k, d in {**v.DOORS, **v.WAYS_OUT}.items() if d}, stalls=stalls, labels=v.LABEL_AT, hits=v.HITS, spawn=[round(n * 16) for n in v.SPAWN],
+            doors={k: [round(d[0] * 16), round(d[1] * 16)] for k, d in {**v.DOORS, **v.WAYS_OUT}.items() if d}, stalls=stalls, garden=dict(at=[round(n * 16) for n in v.GARDEN], beds=[[x * 16 + 8, y * 16 + 16] for x, y in v.BEDS]), labels=v.LABEL_AT, hits=v.HITS, spawn=[round(n * 16) for n in v.SPAWN],
             animals=animals, chimneys=[[round(a * 16), round(b * 16), s] for a, b, s in v.CHIMNEYS], perches=[list(p) for p in v.PERCHES], spots={k: [round(a * 16), round(b * 16)] for k, (a, b) in v.SPOTS.items()}, lights=lights, farmer=farmer.build(OUT), scale=CONFIG['scale'], holidays=holidays)
 # ---- the trail, fetched only when someone goes there. It uses the same pictures as the village ----
 gw, gh, cells, stood = trail_ground; px = lambda p: [round(p[0] * 16), round(p[1] * 16)]
@@ -173,6 +173,17 @@ save(strip, 'people/ayush.png')
 strip = Image.new('RGBA', (48, 16)) # a gold, an iron and a copper bar stand for the three medals
 for i, n in enumerate(CONFIG['medals']): strip.paste(item(n), (i * 16, 0))
 save(strip, 'medals.png')
+# the visitor's garden: a row for each crop, from seed to ripe, then what is picked. The wet soil is at the right, for snow in the second row
+rows = [(s, *c) for s in game.SEASONS for c in CONFIG['garden'][s]]; im = Image.new('RGBA', (112, 32 * len(rows))); cells = sheet('TileSheets/crops'); grown = {s: [] for s in game.SEASONS}
+for i, (s, n, row, steps, got) in enumerate(rows):
+    if isinstance(got, str): name, k = got.split('/'); k = int(k); fruit = sheet('TileSheets/' + name).crop((k % 8 * 16, k // 8 * 16, k % 8 * 16 + 16, k // 8 * 16 + 16))
+    else: fruit = item(got)
+    for j, c in enumerate(steps):
+        if c < 0: im.paste(fruit, (j * 16, i * 32 + 14))
+        else: x = row % 2 * 128 + c * 16; im.paste(cells.crop((x, row // 2 * 32, x + 16, row // 2 * 32 + 32)), (j * 16, i * 32))
+    im.paste(fruit, (80, i * 32)); grown[s].append([n, i])
+for i, n in enumerate(('hoeDirt', 'hoeDirtSnow')): im.paste(sheet('TerrainFeatures/' + n).crop((64, 0, 80, 16)), (96, i * 32))
+save(im, 'garden.png'); json.dump(grown, open(os.path.join(ROOT, 'src', 'farm', 'crops.json'), 'w'), separators=(',', ':'))
 plans = {}
 for name, (im, plan) in rooms.build(CELL, runs, {'stand-' + k: (pics['stand-' + k], solids['stand-' + k]) for k in v.STANDS}).items(): save(im, f'room-{name}.png'); plans[name] = plan
 json.dump(plans, open(os.path.join(OUT, 'rooms.json'), 'w'), separators=(',', ':'))
