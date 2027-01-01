@@ -106,13 +106,13 @@ export const content: Content = {
   soundtrack: { label: 'Stardew Valley (Original Game Soundtrack)', url: 'https://open.spotify.com/album/0swXkrnGm7RP1BIHiqV8Jk' },
 };
 
-/** The five village places, in menu order. */
-export const places: Record<PlaceId, { name: string; about: string }> = {
-  market: { name: 'Market', about: 'Projects' },
-  workshop: { name: 'Workshop', about: 'Work experience' },
-  post: { name: 'Post office', about: 'GitHub and LinkedIn' },
-  cabin: { name: 'Cabin', about: 'Interests' },
-  library: { name: 'Library', about: content.resume ? 'Resume, education and skills' : 'Education and skills' },
+/** The five village places, in menu order. The menu says what is inside, for visitors who do not know the village yet. */
+export const places: Record<PlaceId, { name: string; about: string; menu: string }> = {
+  market: { name: 'Market', about: 'Projects', menu: 'Projects' },
+  workshop: { name: 'Workshop', about: 'Work experience', menu: 'Work' },
+  library: { name: 'Library', about: content.resume ? 'Resume, education and skills' : 'Education and skills', menu: content.resume ? 'Resume' : 'Education' },
+  cabin: { name: 'Cabin', about: 'Interests', menu: 'Interests' },
+  post: { name: 'Post office', about: 'GitHub and LinkedIn', menu: 'Links' },
 };
 export const placeIds = Object.keys(places) as PlaceId[];
 

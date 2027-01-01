@@ -6,6 +6,8 @@ import { show } from './panels';
 export interface Answer { label: string; run?: () => void }
 export interface Line {
   who: string; text: string; answers: Answer[];
+  /** the answers are there from the start, for a visitor in a hurry */
+  atOnce?: boolean;
   /** a 64 by 64 portrait, or the face from a character sheet. None for a note */
   face?: { portrait: string } | { sheet: CanvasImageSource };
 }
@@ -17,8 +19,8 @@ const portrait = find<HTMLImageElement>('.portrait img'), face = find<HTMLCanvas
 const LETTER = 30;
 let typing = 0, whole = '';
 /** The whole line is in the page from the start, so nothing moves and screen readers get all of it. Letters still to come are see-through. */
-function type(text: string) {
-  finish(); whole = text; answers.classList.add('wait'); if (calm()) { finish(); return; }
+function type(text: string, atOnce = false) {
+  finish(); whole = text; answers.classList.toggle('wait', !atOnce); if (calm()) { finish(); return; }
   const letters = [...text], rest = document.createElement('span'), shown = document.createTextNode(''); rest.className = 'rest'; rest.textContent = text; line.replaceChildren(shown, rest);
   let start = 0, n = 0; const tick = (now: number) => {
     start ||= now; const next = Math.min(letters.length, Math.floor((now - start) / LETTER)); if (next >= letters.length) { finish(); return; }
@@ -42,11 +44,11 @@ export function say(words: Line, from: HTMLElement) {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
     button.addEventListener('click', () => { box.close(); run?.(); }); return button;
   }));
-  type(words.text); // always as text, never as HTML
+  type(words.text, words.atOnce); // always as text, never as HTML
   if (!box.open) show(box, from, find('h2')); else find<HTMLElement>('h2').focus();
   sharpen(box);
 }
 // a click or a key shows the rest of the line at once; after that, a click on the village behind the box closes it
 box.addEventListener('click', (e) => { if (!finish() && e.target === box) box.close(); });
-box.addEventListener('keydown', (e) => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== 'Escape' && e.key !== 'Shift' && finish() && e.key !== 'Tab') e.preventDefault(); });
+box.addEventListener('keydown', (e) => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== 'Escape' && e.key !== 'Shift' && finish() && e.key !== 'Tab' && !(e.target as Element).closest('.answers')) e.preventDefault(); });
 box.addEventListener('close', () => { finish(); });

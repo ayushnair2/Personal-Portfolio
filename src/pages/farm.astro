@@ -42,7 +42,7 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
     <nav class="farm-nav" aria-label="Village places">
       <a class="farm-home" href="/">{content.name}</a>
       <ul>
-        {placeIds.map((id) => <li><button type="button" aria-haspopup="dialog" data-place={id}>{places[id].name}</button></li>)}
+        {placeIds.map((id) => <li><button type="button" aria-haspopup="dialog" data-place={id}>{places[id].menu}</button></li>)}
         <li><a href="/quick">Quick view</a></li>
         <li class="change"><button type="button" aria-haspopup="dialog" id="change" aria-label="Change character">Character</button></li>
         <li><a href="/credits">Credits</a></li>

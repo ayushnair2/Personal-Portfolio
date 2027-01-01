@@ -76,7 +76,7 @@ const outside: Spot[] = [
   { id: 'fish', at: v.spots.fish, hits: [[v.spots.bobber[0] - 26, v.spots.bobber[1] - 18, 52, 40]], does: () => secrets.prompt, run: () => { me.facing = 'up'; secrets.fish(); } },
   { id: 'race', sign: 'race', at: v.spots.race, hits: [[v.labels.race[0] - 46, v.labels.race[1] - 11, 92, 52]], does: () => 'read the race board', run: (from) => openPanel('cabin', from, 'race') },
   ...v.stalls.map((s): Spot => ({ id: s.key, sign: 'market', at: [s.x, s.y], hits: [[s.x - 26, s.y - 76, 52, 70]], does: () => `open: ${partNames[s.key]} stall`, run: (from) => openPlace('market', from, s.key) })),
-  ...placeIds.map((id): Spot => { const [x, y] = v.labels[id], w = v.boxes[`label-${id}`]![2]; return { id, sign: id, at: v.doors[id], hits: [v.hits[id], [x - w / 2, y - 11, w, 22]], does: () => `go into the ${places[id].name}`, run: () => void enter(id) }; }),
+  ...placeIds.map((id): Spot => { const [x, y] = v.labels[id], w = v.boxes[`label-${id}`]![2]; return { id, sign: id, at: v.doors[id], hits: [v.hits[id], [x - w / 2, y - 11, w, 22]], does: () => `go into the ${places[id].name}: ${places[id].menu.toLowerCase()}`, run: () => void enter(id) }; }),
 ];
 const indoors = (room: Room): Spot[] => [
   ...room.people.map(personSpot),
@@ -104,8 +104,8 @@ openPlace = (id, from, part) => { if (busy) waiting = () => openPlace(id, from, 
 openJournal = () => { if (busy) return; halt(); secrets.stop(); findNear(); draw(); journal.open(journalButton); };
 function use(spot: Spot, from: HTMLElement) { if (dialogOpen() || busy) return; halt(); if (spot.id !== 'fish') secrets.stop(); findNear(); draw(); spot.run(from); }
 function arrive() { const to = goal; goal = null; me.moving = false; if (to) { me.facing = 'up'; use(to, stage); } }
-function walkTo(to: Point, spot: Spot | null = null) {
-  if (busy) return;
+function walkTo(to: Point, spot: Spot | null = null, hurry = 1) {
+  if (busy) return; me.hurry = hurry;
   goal = spot; me.path = me.ground.route(me.at, to); hideHint(); if (!calm() && me.path.length) { wake(); return; }
   const end = me.path.at(-1); if (end) { if (Math.hypot(end[0] - me.x, end[1] - me.y) > 1) secrets.stop(); [me.x, me.y] = end; }
   me.path = []; findNear(); draw(); arrive();
@@ -175,22 +175,24 @@ const wear = (next: Visitor) => { visitor = next; me.sheet = dress(next.look, wa
 dressAgain = () => wear(visitor);
 const player = new Player(() => stage.focus({ preventScroll: true }));
 
+/** Someone who asked for a place gets there quicker than on a stroll. */
+const HURRY = 1.8;
 /** Walks to a place outdoors, or opens it straight away from inside. */
 function show(id: PlaceId, from: HTMLElement) {
   if (scene !== world) { openPlace(id, from); return; }
-  if (id !== 'market') { walkTo(v.doors[id], { id, at: v.doors[id], hits: [], does: () => '', run: (f) => openPlace(id, f) }); return; }
-  const stall = outside.find((s) => s.id === 'trade')!; walkTo(stall.at, stall);
+  if (id !== 'market') { walkTo(v.doors[id], { id, at: v.doors[id], hits: [], does: () => '', run: (f) => openPlace(id, f) }, HURRY); return; }
+  const stall = outside.find((s) => s.id === 'trade')!; walkTo(stall.at, stall, HURRY);
 }
 /** From the journal: outdoors the visitor walks there, and Sam is outdoors. */
 lead = (quest) => {
-  if (quest === 'sam') { const go = () => { const spot = outside.find((s) => s.id === 'sam')!; walkTo(spot.at, spot); }; if (scene === world) go(); else void leave().then(go); return; }
+  if (quest === 'sam') { const go = () => { const spot = outside.find((s) => s.id === 'sam')!; walkTo(spot.at, spot, HURRY); }; if (scene === world) go(); else void leave().then(go); return; }
   const [id] = LEADS[quest] ?? []; if (id) show(id, stage);
 };
 function talk(person: Villager, from: HTMLElement) {
   const { who } = person; person.facing = towards(me.at, person.at); me.facing = towards(person.at, me.at); draw(); if (who.id === 'ayush') setGreeted(); if (who.id === 'sam') journal.mark('sam');
   const lines = music.picked && who.withPick ? who.withPick : who.lines, fill = (text: string) => text.replace('{hey}', visitor.name ? `Hey ${visitor.name}, welcome!` : 'Hey, welcome!').replace('{song}', content.pick.title.trim()).replace('{artist}', content.pick.artist.trim());
   const face = who.portrait ? { portrait: who.portrait } : { sheet: person.sheet };
-  const line = (i: number) => say({ who: who.name, text: fill(lines[i]!), face, answers: i < lines.length - 1 ? [{ label: 'Next', run: () => line(i + 1) }, { label: 'Bye' }] : who.answers.map(({ label, go }) => ({ label, run: go === 'music' ? () => player.open() : go ? () => show(go as PlaceId, from) : undefined })) }, from);
+  const line = (i: number) => say({ atOnce: who.id === 'ayush', who: who.name, text: fill(lines[i]!), face, answers: i < lines.length - 1 ? [{ label: 'Next', run: () => line(i + 1) }, { label: 'Bye' }] : who.answers.map(({ label, go }) => ({ label, run: go === 'music' ? () => player.open() : go ? () => show(go as PlaceId, from) : undefined })) }, from);
   line(0);
 }
 stage.addEventListener('pointerdown', () => stage.focus({ preventScroll: true }));

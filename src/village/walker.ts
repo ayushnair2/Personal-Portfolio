@@ -11,6 +11,8 @@ export class Walker {
   /** how far since the last stop, in art pixels */
   walked = 0;
   path: Point[] = [];
+  /** how much faster than usual they follow a route */
+  hurry = 1;
   /** what they look like, laid out like farmer.png. Without one they look like the site's owner. */
   sheet?: CanvasImageSource;
   constructor(public x: number, public y: number, public ground: Ground, private speed: number) {}
@@ -39,6 +41,7 @@ export class Walker {
       return false;
     }
     if (!this.path.length) return false;
+    left *= this.hurry;
     if (this.blocked(left)) this.path = this.ground.route(this.at, this.path.at(-1)!); // a villager has stopped on the way since it was planned, so go round
     while (left > 0 && this.path.length) {
       const [x, y] = this.path[0]!, ex = x - this.x, ey = y - this.y, d = Math.hypot(ex, ey), g = Math.min(left, d);

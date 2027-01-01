@@ -4,7 +4,7 @@
     {
       "id": "ayush", "name": "Ayush", "place": "village", "at": [28, 17.3], "sprite": "/art/people/ayush.png",
       "lines": ["{hey} Projects are at the market and work experience is at the workshop. Sam has some music for you."],
-      "answers": [{"label": "Show me the projects", "go": "market"}, {"label": "Show me the work", "go": "workshop"}, {"label": "I'll look around"}]
+      "answers": [{"label": "Show me the projects", "go": "market"}, {"label": "Show me the work", "go": "workshop"}, {"label": "Show me the resume", "go": "library"}, {"label": "I'll look around"}]
     },
     {
       "id": "sam", "name": "Sam", "place": "village", "at": [26.3, 23.6], "sprite": "/art/people/sam.png", "portrait": "/art/people/sam-face.png", "bubble": "music",
