@@ -17,7 +17,7 @@
       "answers": [{"label": "Yes", "go": "music"}, {"label": "Not now"}]
     },
     {
-      "id": "pierre", "name": "Pierre", "place": "market", "at": [4.6, 5.6], "talkFrom": [4.6, 7.4], "sprite": "/art/people/pierre.png", "portrait": "/art/people/pierre-face.png",
+      "id": "pierre", "name": "Pierre", "place": "market", "at": [4.6, 5.6], "talkFrom": [4.6, 7.4], "counter": [2, 8], "sprite": "/art/people/pierre.png", "portrait": "/art/people/pierre-face.png",
       "poses": {"thinking": {"ms": 400, "cells": [20, 20, 21, 21, 22, 22, 21]}},
       "day": [{"at": [4.6, 5.6], "way": "down"}, {"at": [7, 5.6], "way": "right"}, {"at": [3.4, 5.6], "way": "up"}],
       "evening": [{"at": [4.6, 5.6], "pose": "thinking"}, {"at": [6.6, 5.6], "way": "down"}],
@@ -35,7 +35,7 @@
       "answers": [{"label": "Show me the jobs", "go": "workshop"}, {"label": "Thanks"}]
     },
     {
-      "id": "gunther", "name": "Gunther", "place": "library", "at": [6.4, 7], "talkFrom": [6.4, 9], "sprite": "/art/people/gunther.png", "portrait": "/art/people/gunther-face.png",
+      "id": "gunther", "name": "Gunther", "place": "library", "at": [6.4, 7], "talkFrom": [6.4, 9], "counter": [1.2, 8.2], "sprite": "/art/people/gunther.png", "portrait": "/art/people/gunther-face.png",
       "poses": {"record": {"ms": 300, "cells": [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 2, 1]}},
       "day": [{"at": [6.4, 7], "pose": "record"}],
       "lines": ["Quiet, please. Well, quiet enough. Ayush studies math at the University of Waterloo.", "Skills are on the right, education is on the left, and the resume is on the desk.", "Each skill points to a project that uses it. A good record names its sources."],

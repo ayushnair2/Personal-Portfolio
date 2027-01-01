@@ -101,6 +101,27 @@ test('villagers keep clear of doors, stalls and shelves, and have a free way bet
   }
 });
 
+test('the weather can be asked about every frame without leaving anything to clear away', async () => {
+  const { Skies, wetDay } = await load('village/weather.ts'), made = Intl.DateTimeFormat; let n = 0; Intl.DateTimeFormat = new Proxy(made, { construct: (to, args) => { n++; return new to(...args); } });
+  try { for (let i = 0; i < 1000; i++) wetDay(new Date(), 'winter'); const skies = Object.create(Skies.prototype, { asked: { value: null }, season: { value: () => 'winter' }, brings: { value: { minute: -1, season: '', wet: false }, writable: true } }); for (let i = 0; i < 1000; i++) assert.equal(skies.now, wetDay(new Date(), 'winter') ? 'snow' : 'clear'); } finally { Intl.DateTimeFormat = made; }
+  assert.equal(n, 0);
+});
+
+test('a visitor can talk across the whole front of a counter, and whoever is behind it stops and turns', async () => {
+  globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
+  const { Villager } = await load('village/people.ts');
+  for (const p of people.filter((q) => q.talkFrom)) {
+    const room = rooms[p.place], ground = new Ground({ ...room, spawn: room.start }), y = px(p.talkFrom)[1];
+    const open = []; for (let x = p.counter[0] * 16; x <= p.counter[1] * 16; x += 4) if (!ground.hits(x, y)) open.push(x);
+    assert.ok(open.length > 15, `${p.id} has ${open.length} places along the counter`);
+    for (const x of open) {
+      const v = new Villager(p, {}); v.join(ground); v.rest = 0; for (let i = 0; i < 20; i++) v.step(1 / 60, [0, 999]); // on the move, if they ever are
+      const me = [x, y]; assert.deepEqual(v.across(me), me); const was = [...v.at]; for (let i = 0; i < 300; i++) v.step(1 / 60, me);
+      assert.deepEqual(v.at, was, `${p.id} walks off while someone is at ${me}`); const [dx, dy] = [me[0] - v.at[0], me[1] - v.at[1]]; assert.equal(v.facing, Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : 'down');
+    }
+  }
+});
+
 test('when a villager moves on, the ground is free again', () => {
   const ground = new Ground(village), was = ground.solid.slice(), reach = ground.reach.slice(), who = {}; ground.hold(who, [420, 370, 12, 8]); assert.ok(ground.hits(426, 376)); ground.hold(who, [500, 370, 12, 8]); assert.ok(!ground.hits(426, 376)); ground.hold(who, null);
   assert.deepEqual(ground.solid, was); assert.deepEqual(ground.reach, reach);

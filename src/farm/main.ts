@@ -6,7 +6,7 @@ import { loadPicture, type Box, type Part, type Point, type Way } from '../villa
 import { dress, randomLook } from '../village/dress';
 import { nextSky, sky } from '../village/light';
 import { Loop, calm, onCalmChange } from '../village/motion';
-import { towards, type Villager } from '../village/people';
+import { REACH, towards, type Villager } from '../village/people';
 import { Room } from '../village/room';
 import type { Scene, Standing, View } from '../village/scene';
 import { after } from '../village/season';
@@ -22,7 +22,7 @@ import { ready, say } from './talk';
 import { saveVisitor, savedVisitor, setGreeted, wasGreeted, type Visitor } from './visitor';
 
 /** Somewhere to walk to and do something. `does` finishes the sentence "Press E to". */
-interface Spot { id: string; at: Point; hits: Box[]; does: () => string; run: (from: HTMLElement) => void; /** the sign that lifts */ sign?: string; reach?: Point; /** no sign of it, so nothing marks it in a room */ quiet?: boolean }
+interface Spot { id: string; at: Point; hits: Box[]; does: () => string; run: (from: HTMLElement) => void; /** the sign that lifts */ sign?: string; reach?: Point; /** someone who has stopped for the visitor. It counts only when nothing closer is in reach */ met?: () => boolean; /** no sign of it, so nothing marks it in a room */ quiet?: boolean }
 
 const get = (id: string) => document.getElementById(id)!;
 const stage = get('stage'), canvas = stage.querySelector('canvas')!, hint = get('hint'), prompt = get('prompt'), inside = get('inside'), told = get('told'), fade = get('fade'), skyButton = get('sky'), seasonButton = get('season'), weatherButton = get('weather'), journalButton = get('journal-open');
@@ -70,7 +70,7 @@ const loop = new Loop((dt) => {
 wake = () => { if (dialogOpen() || document.hidden) loop.stop(); else if (calm() && !keys.size) { loop.stop(); scene.settle(me.at); findNear(); draw(); } else loop.start(); };
 
 /* What there is to do, outdoors and in each room. */
-const personSpot = (p: Villager): Spot => ({ id: p.who.id, get at() { return p.from; }, get reach() { return p.at; }, get hits(): Box[] { return [[p.at[0] - 11, p.at[1] - 34, 22, 37]]; }, quiet: true, does: () => `talk to ${p.who.name}`, run: (from) => talk(p, from) });
+const personSpot = (p: Villager): Spot => ({ id: p.who.id, get at() { return p.from; }, get reach() { return p.at; }, met: () => p.meets(me.at), get hits(): Box[] { return [[p.at[0] - 11, p.at[1] - 34, 22, 37]]; }, quiet: true, does: () => `talk to ${p.who.name}`, run: (from) => talk(p, from) });
 const outside: Spot[] = [
   ...world.people.map(personSpot),
   { id: 'cat', at: [v.spots.cat[0] - 18, v.spots.cat[1]], reach: v.spots.cat, hits: [[v.spots.cat[0] - 10, v.spots.cat[1] - 24, 20, 26]], does: () => 'pet the cat', run: () => secrets.pet() },
@@ -94,9 +94,10 @@ function showPrompt() {
   const key = document.createElement('kbd'); key.textContent = 'E'; prompt.replaceChildren('Press ', key, ` to ${what}`);
 }
 function findNear() {
-  let best: Spot | null = null, reach = 20;
+  let best: Spot | null = null, reach = REACH;
   const far = ([x, y]: Point) => Math.hypot(x - me.x, y - me.y);
   for (const s of spots) { const d = s.reach ? Math.min(far(s.at), far(s.reach)) : far(s.at); if (d < reach) { reach = d; best = s; } }
+  best ??= spots.find((s) => s.met?.()) ?? null;
   if (best === near) return;
   near = best; showPrompt();
 }
