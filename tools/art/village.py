@@ -42,19 +42,21 @@ put('store', 25, 15); put('museum', 5, 16); put('smith', 41, 17); put('cabin', 4
 put('mailbox', 44, 39.9)
 STANDS = {'trade': (20.8, 18), 'gridiron': (21.4, 22.2), 'teachly': (33.6, 19), 'minewatch': (36.2, 22.8)}
 for key, (x, y) in STANDS.items(): put('stand', x, y, items=key)
-for x, y in ((19.2, 22.4), (40.2, 22.4), (27.5, 25.9), (32.5, 25.9), (17.4, 18.2), (40.2, 14.6), (17.4, 27.2), (43.4, 27.2)): put('lamp', x, y)
-put('bench', 42.2, 23); put('bench', 21.5, 25.6); put('pots', 21.8, 14.6); put('well', 13.4, 24.4); put('coop', 12.4, 35.4)
-put('bench', 13.8, 18.4); put('scarecrow', 12.2, 38.6)
+# each lamp at the edge of the cobbles stands on its own stone foot: the kerb steps out one tile for it
+FEET = ((18, 22, 19), (41, 22, 41), (16, 17, 17), (41, 14, 41), (18, 31, 0), (42, 25, 0))
+for x, y in ((27.5, 25.9), (32.5, 25.9), *((a, b) for a, b, _ in FEET)): put('lamp', x, y)
+put('bench', 43.3, 23.5); put('bench', 20, 25.2); put('benchleft', 19, 26.3); put('benchright', 24, 26.3); put('pots', 21.8, 14.6); put('well', 13.4, 24.4); put('coop', 12.4, 35.4)
+put('bench', 11.6, 18.4); put('scarecrow', 12.2, 38.6)
 flat('shade-cabin', 4.5, 30); flat('shade-well', 13.4, 24.4); flat('shade-coop', 12.4, 35.4)
 
 # plank fences round the gardens, as in the game's town
-put('planks', 50.6, 19.6); put('planksshort', 10.4, 20); put('planksshort', 54, 41.8); put('planks', 41, 10.4)
+put('yard', 50.6, 19.6); put('yardleft', 50.6, 23.6); put('yardright', 56.6, 23.6); put('planksshort', 10.4, 20); put('planksshort', 54, 41.8); put('planks', 41, 10.4)
 
 # bins and flower pots by the doors
 put('bin', 51.2, 40); put('pot', 46.4, 40); put('pot', 5.1, 31); put('bin', 9.8, 30.4); put('bin', 35.2, 15.2); put('pot', 27.6, 15.9); put('pot', 9.2, 17.2)
 
 # raised flower beds
-put('flowerbed', 52, 23.4); put('flowerbed', 41.6, 21.4)
+put('flowerbed', 52, 23.4); put('flowerbed', 42.6, 21.4)
 
 # the woods are a little untidy: cut stumps and mushrooms between the trees
 for x, y in ((3.4, 19), (56.4, 14.6), (19.4, 43.6), (56, 34.6), (12.6, 13.2), (38.6, 45.2), (54.8, 44.6), (10.4, 2.6), (30.6, 2.8), (52.4, 2.7)): put('stump', x, y)
@@ -106,14 +108,17 @@ for kind, x, y in (('cherry', 17.4, 13.6), ('elm', 22, 12.4), ('maple', 41.8, 32
 for kind, x, y in (('berrybush', 14.2, 15.2), ('shrub', 15.6, 13.7), ('bush', 23, 12.8), ('shrub', 55, 33), ('bush', 1.2, 15), ('shrub', 11.2, 22.6), ('berrybush', 18.6, 40.6), ('bush', 50.6, 10.6), ('shrub', 47.4, 9.9)): put(kind, x, y)
 
 # cobbles: the plaza, the street below it and the way up to the stairs
-fill(20, 15, 40, 24, 'C'); fill(18, 15, 20, 18, 'C'); fill(29, 24, 32, 26, 'C'); fill(18, 26, 43, 29, 'C'); fill(21, 25, 25, 26, 'C')
+fill(20, 15, 40, 24, 'C'); fill(18, 15, 20, 18, 'C'); fill(29, 24, 32, 26, 'C'); fill(18, 26, 43, 29, 'C'); fill(20, 25, 24, 26, 'C')
 for x in (20, 39): fill(x, 23, x + 1, 24, 'L') # its edge steps in and out, and the street has a nook for a bench, as in the game
 fill(STAIRS, 6, STAIRS + 3, 15, 'C')
+for x, y, edge in FEET: # a foot beside the cobbles (edge is its column of corners), or above and below the street
+    if edge: fill(edge, y - 1, edge, y, 'C')
+    else: fill(x, 30 if y > 30 else 25, x + 1, 30 if y > 30 else 25, 'C')
 # dirt: narrow trails to every door, the yards and the pond's banks
 path([(16, 27.4), (12, 27.6), (8.6, 26), (8, 21.5), (7.6, 17.4)], 0.75); path([(10.6, 27.4), (10.8, 31), (8, 31.2)], 0.75); blob(7.4, 31.2, 3.4, 1.2, wob=0.4)
 path([(45, 27.4), (49, 27.2), (49.4, 23), (47.4, 18.6)], 0.75)
 fill(17, 27, 17, 28, 'S'); fill(44, 27, 44, 28, 'S'); fill(17, 26, 17, 26, 'L'); fill(17, 29, 17, 29, 'L'); fill(44, 26, 44, 26, 'L'); fill(44, 29, 44, 29, 'L')
-blob(32, 36.4, 8.9, 6.2, wob=0.35); fill(18, 30, 44, 30, 'L'); fill(26, 31, 39, 31, 'S'); fill(29, 30, 34, 30, 'S')
+blob(32, 36.4, 8.9, 6.2, wob=0.35); fill(20, 30, 44, 30, 'L'); fill(26, 31, 39, 31, 'S'); fill(29, 30, 34, 30, 'S')
 fill(44, 33, 45, 41, 'S'); path([(48.6, 28), (46.6, 30.6), (44.8, 33)], 0.75)
 blob(49, 41, 5.4, 1.5, wob=0.6)
 # bare patches in the grass, as on the lawns of the game's town
@@ -193,6 +198,8 @@ for y in range(H):
             ground[y][x:x + 3] = ['o229', 'o230', 'o204']; x += 3
         elif q == ['DDLL'] * 3 and rnd.random() < 0.75:
             ground[y][x:x + 3] = ['o276', 'o277', 'o278']; x += 3
+        elif q == ['LLDD'] * 3 and rnd.random() < 0.6:
+            ground[y][x:x + 3] = ['o301', 'o302', 'o303']; x += 3
         else: x += 1
 
 # pebbles, sprigs and hoof marks on open dirt, as on the game's own trails
@@ -200,6 +207,15 @@ loose = random.Random(3)
 for y in range(H):
     for x in range(W):
         if corners(x, y) == 'SSSS' and loose.random() < 0.16: ground[y][x] = loose.choice(['o560', 'o560', 'o488', 'o231', 'o585', 'o598', 'o599', 'o610', 'o623'])
+
+# a row of flat stones along the trails beside the street, and deep dark spots, two or three together, in the long grass
+for y, x0, x1 in ((27, 8, 17), (27, 44, 50)):
+    for x in range(x0, x1):
+        if corners(x, y) == 'SSSS' and loose.random() < 0.85: ground[y][x] = loose.choice(['o598', 'o599', 'o623'])
+for y in range(8, H - 1):
+    for x in range(1, W - 3):
+        n = 2 + loose.randrange(2)
+        if loose.random() < 0.05 and all(corners(x + i, y) == 'DDDD' for i in range(n)) and not any('o329' in ground[b][max(0, x - 2):x + n + 2] for b in (y - 1, y)): ground[y][x:x + n] = ['o329'] * n
 
 layers = [ground]
 def layer(): layers.append([[None] * W for _ in range(H)]); return layers[-1]

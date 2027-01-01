@@ -18,8 +18,8 @@
     "glows": {"bigtree": 62, "garland": 26},
     "stands": [["bigtree", 19.6, 13.4], ["blue", 18.6, 13.2], ["red", 19.2, 14], ["green", 18, 14.2],
       ["garland", 24.8, 31], ["garland", 35.2, 31], ["cane", 23.6, 31.2], ["cane", 38.4, 31.2],
-      ["cane", 20, 25.4], ["canesmall", 18.9, 25.6], ["canesmall", 41.6, 25.6], ["cane", 40.6, 25.4],
-      ["cane", 41.4, 12.6], ["cane", 9.8, 19], ["canesmall", 5, 18.8], ["cane", 45.8, 42.4], ["canesmall", 50.6, 42.2],
+      ["cane", 18, 25.7], ["canesmall", 17, 25.8], ["canesmall", 41.1, 25.6], ["cane", 40.2, 25.4],
+      ["cane", 42.5, 12.6], ["cane", 9.8, 19], ["canesmall", 5, 18.8], ["cane", 45.8, 42.4], ["canesmall", 50.6, 42.2],
       ["snowman", 50.9, 25.3], ["snowman2", 52, 25.7], ["snowman3", 51.2, 26.9], ["purple", 8.6, 31], ["red", 44, 18.2]]
   },
   "halloween": {
@@ -37,7 +37,7 @@
     "glows": {"jack": 30, "jack2": 30, "cauldron": 24},
     "stands": [["haypile", 25, 31.6], ["haypile", 35, 31.6], ["jack", 24, 31.2], ["jack2", 38.2, 31.2],
       ["jack", 33, 15.5], ["pumpkin", 34, 15.4], ["jack2", 5.4, 17.4], ["jack", 44, 18.2], ["jack2", 8.6, 31], ["jack", 50, 40],
-      ["jack", 20, 25.4], ["pumpkin", 18.9, 25.6], ["jack2", 41, 25.4], ["pumpkin", 42, 25.7],
+      ["jack", 18, 25.7], ["pumpkin", 17, 25.8], ["jack2", 40.2, 25.4], ["pumpkin", 41.1, 25.6],
       ["feast", 51.6, 28.8], ["pumpkin", 55.9, 28.2], ["jack2", 55.8, 26.8],
       ["cauldron", 4.6, 21], ["skull", 3.6, 21.4], ["bones", 4.9, 21.9]]
   }

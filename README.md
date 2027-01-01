@@ -65,6 +65,7 @@ The packed pictures in `public/art` are committed, so building the site needs no
 ## Seasons, weather and fishing
 
 - The village follows the date in Toronto: its season, and whether light rain or snow falls that day. The buttons on the farm change both for one visitor.
+- Decorations go up from December 18 to 31 and from October 25 to 31. What stands where is in [tools/art/holidays.config.json](tools/art/holidays.config.json). Run `python3 tools/art/build.py` after a change; the tests check that doors and paths stay clear.
 - `day`, `evening` and `night` in [src/people.json](src/people.json) list where a villager goes. A stop can name a pose. The tests check that nobody blocks a door or walks into furniture.
 - What the objects in the rooms say is in [src/farm/objects.ts](src/farm/objects.ts). The facts in those lines come from `src/content.ts`.
 - The fish are listed by number in `tools/art/art.config.json`. Their seasons, hours and difficulty come from the game's own data.

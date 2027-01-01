@@ -49,7 +49,8 @@ Packed into `sprites.png`. For pieces taken from the Town map, only the building
 | bush | Maps/spring_outdoorsTileSheet, 208,0,48,48 | 48 x 48 |
 | shrub | Maps/spring_outdoorsTileSheet, 208,48,32,32 | 32 x 32 |
 | berrybush | TileSheets/bushes, 32,96,32,32 | 32 x 32 |
-| bench | Maps/spring_town, 432,528,48,32 | 48 x 32 |
+| bench, benchleft, benchright | Maps/spring_town | tiles 290, 291, 295, 322, 323, 327; 8, 40, 72; 22, 54, 86 |
+| yard, yardleft, yardright | Maps/spring_town | tiles 800, 801, 802, 832, 833, 834; 864, 896, 928; 866, 898, 930 |
 | barrels | Maps/spring_outdoorsTileSheet, 320,944,32,32 | 32 x 32 |
 | pots | Maps/spring_town, 368,480,48,32 | 48 x 32 |
 | scarecrow | TileSheets/Craftables, 0,32,16,32 | 16 x 32 |
@@ -127,6 +128,8 @@ Sam's guitar frames play in the order the game itself uses.
 
 **Lit windows** are the same buildings with their glass recoloured (`lit` in the config). The lit lamp is the game's own tile, 908 in the town sheet.
 
+**Night light** follows the game's code, with no picture shipped: a lamp or shop front lights 51 art pixels and a window or door 26, strongest in the middle and fading in a straight line. Fireflies, on summer nights, are single white pixels with a green light, as the game draws them.
+
 ## Rooms
 Each room is an original layout. The trim, walls, floors and windows come from Maps/townInterior and Maps/townInterior_2. The furniture was cut from these maps, by cell. Night windows are the game's own night tiles, 1253 and 1285.
 
@@ -156,8 +159,18 @@ Each room is an original layout. The trim, walls, floors and windows come from M
 | produce | SeedShop | [1, 19, 2, 26] |
 | shelves | ArchaeologyHouse | [10, 5, 14, 9] |
 | shelveswide | ArchaeologyHouse | [15, 6, 21, 9] |
+| potatoes | SeedShop | [1, 26, 3, 28] |
+| boxes | SeedShop | [3, 26, 5, 28] |
+| hanging | SeedShop | [20, 25, 21, 27] |
+| tree | SeedShop | [20, 28, 22, 31] |
+| lampdesk | ArchaeologyHouse | [13, 14, 15, 16] |
+| logs | LeahHouse | [10, 3, 11, 5] |
+| treepainting | LeahHouse | [4, 1, 5, 3] |
+| hills | LeahHouse | [6, 1, 7, 3] |
+| radio | Blacksmith | [2, 3, 3, 5] |
+| geodes | Blacksmith | [7, 17, 9, 19] |
 
-The light under a window is townInterior tiles 228 and 260, by day only. The wall lamp is tile 1344, and the two small pictures are from TileSheets/furniture at 18,806 and 66,806.
+The light under a window is townInterior tiles 228 and 260, by day only. The darker boards under tall shelves are tile 540. The wall lamp is tile 1344, and the two small pictures are from TileSheets/furniture at 18,806 and 66,806.
 
 The Market also uses the four project stands from the plaza.
 
