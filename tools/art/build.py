@@ -80,19 +80,19 @@ for who, c in CONFIG['villagers'].items():
     n = c['portrait']; save(strip, f'people/{who}.png'); save(sheet('Portraits/' + who.capitalize()).crop((n % 2 * 64, n // 2 * 64, n % 2 * 64 + 64, n // 2 * 64 + 64)), f'people/{who}-face.png')
 for name, c in CONFIG['extras'].items():
     if name != 'comment': pics[name] = item(c['object']) if 'object' in c else sprite(c)[0]
-# ---- buildings with their lights on. Spring's picture shows which pixels are glass, because snow is as pale as glass ----
+# ---- buildings with their lights on. The game lights a lamp or a shop front 51 pixels far and a window or a door 26. Spring's picture shows which pixels are glass, because snow is as pale as glass ----
 lights, glass = [], {}
 for name, c in CONFIG['lit'].items():
     if name == 'comment': continue
     im = pics[name]; at_ = [(t['x'], t['y'] - im.height) for t in v.things if t['name'] == name]; glass[name] = []
-    if 'swap' in c: lights += [[x + 8, y + 9, 60] for x, y in at_]
+    if 'swap' in c: lights += [[x + 8, y + 9, 51] for x, y in at_]
     for kind in ('bright', 'dark'):
         for x0, y0, w, h in c.get(kind, []):
             for y in range(y0, y0 + h):
                 for x in range(x0, x0 + w):
                     r, g, b, a = im.getpixel((x, y))
                     if a and ((b > 120 and b >= r) if kind == 'bright' else r + g + b < 130): glass[name].append((x, y, (255, 226, 128, 255) if y - y0 < h * 0.6 else (250, 200, 96, 255)))
-            lights += [[x + x0 + w // 2, y + y0 + h // 2, 16 + max(w, h)] for x, y in at_]
+            lights += [[x + x0 + w // 2, y + y0 + h // 2, 51 if max(w, h) > 26 else 26] for x, y in at_]
 def light_up(pics):
     for name, spots in glass.items():
         im = pics[name].copy()

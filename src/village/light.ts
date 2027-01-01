@@ -11,18 +11,14 @@ export const skyAt = (hour: number): Sky => (hour >= 6 && hour < 17 ? 'day' : ho
 export const sky = () => chosen ?? skyAt(new Date().getHours());
 export const nextSky = () => { chosen = skies[(skies.indexOf(sky()) + 1) % 3]!; return chosen; };
 
-const TINT = { evening: 'rgba(96,34,40,.3)', night: 'rgba(8,14,58,.62)' };
-/** Three flat rings, so the light has pixel edges like everything else. */
-const RINGS = [[1, 0.35], [0.7, 0.45], [0.4, 0.6]] as const;
+const TINT = { evening: 'rgba(96,34,40,.3)', night: 'rgba(6,14,68,.62)' };
 type Light = readonly [x: number, y: number, far: number];
 const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d')!; };
 
+/** The game's own lamp light: it takes all the dark away at the lamp and less and less in a straight line out to its edge. */
 function hole(cx: CanvasRenderingContext2D, [x, y, far]: Light) {
-  for (const [size, strength] of RINGS) { // one row of whole pixels at a time
-    const r = Math.round(far * size); cx.fillStyle = `rgba(0,0,0,${strength})`; cx.beginPath();
-    for (let dy = -r; dy < r; dy += 2) { const half = Math.round(Math.sqrt(r * r - (dy + 1) ** 2) / 2) * 2; cx.rect(Math.round(x) - half, Math.round(y) + dy, half * 2, 2); }
-    cx.fill();
-  }
+  const cone = cx.createRadialGradient(x, y, 0, x, y, far); cone.addColorStop(0, '#000'); cone.addColorStop(1, 'transparent');
+  cx.fillStyle = cone; cx.fillRect(Math.floor(x - far), Math.floor(y - far), Math.ceil(far * 2) + 1, Math.ceil(far * 2) + 1);
 }
 
 /** The dark over a map, with a soft hole for every light. The fixed lights are painted once, so a frame only adds the visitor's own, in a small box around them. */

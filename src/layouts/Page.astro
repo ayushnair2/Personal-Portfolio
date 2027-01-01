@@ -3,7 +3,7 @@ import '../styles/base.css';
 import { content } from '../content';
 
 interface Props { title?: string; description: string; bodyClass?: string; index?: boolean; /** fetch the fonts before the styles ask for them */ earlyFonts?: boolean; /** the picture for link previews, in public/art, 1200 by 630 */ image?: { name: string; alt: string } }
-const { title, description, bodyClass, index = true, earlyFonts = true, image = { name: 'social', alt: `${content.name}. A pixel-art village square in spring.` } } = Astro.props;
+const { title, description, bodyClass, index = true, earlyFonts = true, image = { name: 'social', alt: `${content.name}. A pixel-art village square in spring, summer, fall and winter.` } } = Astro.props;
 const fullTitle = title ? `${title}, ${content.name}` : content.name;
 /* Absolute links need the site address from src/config.ts. Until it is set, only the picture gets a (relative) link. */
 /* Letters stay sharp when one of their pixels covers whole screen pixels. The styles know ordinary screens; this handles the rest, such as a zoomed page. */

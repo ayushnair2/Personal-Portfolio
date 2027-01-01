@@ -117,7 +117,7 @@ export class World extends Scene {
     this.clear(view, camera, '#0f3a2c'); cx.drawImage(this.floor.canvas, 0, 0);
     this.stand(view, camera, who, this.sprites, sky() === 'day' ? this.worn.unlit : this.worn.lit, more, calm() ? undefined : this.life.lean);
     if (!calm()) { this.life.over(cx, [ox, oy, w, h]); this.skies.draw(cx, [ox, oy, w, h]); }
-    this.worn.dark.over(view, camera, who.x, who.y - 14);
+    this.worn.dark.over(view, camera, who.x, who.y - 14); if (!calm()) this.life.shine(cx);
     // the signs come last, so they stay easy to read at night
     for (const { id, box: [a, b, c, e], x, y } of this.signs) if (x < ox + w && x + c > ox && y < oy + h && y + e > oy) cx.drawImage(this.sprites, a, b, c, e, x, y - (lifted === id ? 2 : 0), c, e);
   }
