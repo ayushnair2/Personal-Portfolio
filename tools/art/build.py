@@ -2,7 +2,7 @@
 import json, os, sys
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
-from game import CONFIG, ROOT, sheet, sprite, tile
+from game import CONFIG, ROOT, item, sheet, sprite, tile
 import farmer, game, rooms, trail, ui, village as v
 
 OUT = os.path.join(ROOT, 'public', 'art'); CELL = 4
@@ -18,8 +18,6 @@ def tiles():
     return im
 
 # ---- sprites. Everything that changes with the seasons is made in seasonal(), and has the same size in all of them. ----
-objects = sheet('Maps/springobjects')
-def item(n): return objects.crop((n % 24 * 16, n // 24 * 16, n % 24 * 16 + 16, n // 24 * 16 + 16))
 NAMES = sorted({t['name'] for t in v.things + trail.things if not t['name'].startswith('tuft')})
 def soil_tile(soil, up, down, left, right):
     col = {(0, 1): 1, (1, 1): 2, (1, 0): 3, (0, 0): 0}[(left, right)]; row = {(0, 1): 0, (1, 1): 1, (1, 0): 2, (0, 0): 3}[(up, down)]
@@ -93,6 +91,7 @@ for name, c in CONFIG['lit'].items():
                     r, g, b, a = im.getpixel((x, y))
                     if a and ((b > 120 and b >= r) if kind == 'bright' else r + g + b < 130): glass[name].append((x, y, (255, 226, 128, 255) if y - y0 < h * 0.6 else (250, 200, 96, 255)))
             lights += [[x + x0 + w // 2, y + y0 + h // 2, 51 if max(w, h) > 26 else 26] for x, y in at_]
+lights += [list(g) for g in v.GLOWS]
 def light_up(pics):
     for name, spots in glass.items():
         im = pics[name].copy()

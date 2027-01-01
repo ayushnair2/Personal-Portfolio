@@ -1,6 +1,6 @@
 /* One room. Its plan, picture and people load the first time someone goes in. */
-import { places, type PlaceId } from '../content';
-import { loadPicture, loadPlans, type Plan, type Point } from './data';
+import { places } from '../content';
+import { loadPicture, loadPlans, type Plan, type Point, type RoomId } from './data';
 import { Ground } from './ground';
 import { sky } from './light';
 import { calm } from './motion';
@@ -8,7 +8,7 @@ import { Villager } from './people';
 import { Scene, type Kit, type Standing, type Thing, type View } from './scene';
 import type { Walker } from './walker';
 
-const rooms = new Map<PlaceId, Promise<Room>>();
+const rooms = new Map<RoomId, Promise<Room>>();
 let plans: ReturnType<typeof loadPlans> | undefined;
 
 export class Room extends Scene {
@@ -16,14 +16,14 @@ export class Room extends Scene {
   private things: Thing[]; private shaken: { it: Thing; x: number; left: number } | null = null;
   readonly name: string;
 
-  static enter(id: PlaceId, kit: Kit): Promise<Room> {
+  static enter(id: RoomId, kit: Kit): Promise<Room> {
     let room = rooms.get(id);
     if (!room) { room = (async () => { const [all, picture, people] = await Promise.all([plans ??= loadPlans(), loadPicture(`room-${id}`), Villager.in(id)]); return new Room(id, all[id], picture, kit, people); })(); rooms.set(id, room); room.catch(() => { rooms.delete(id); plans = undefined; }); }
     return room;
   }
 
-  private constructor(readonly id: PlaceId, readonly plan: Plan, private picture: ImageBitmap, kit: Kit, people: Villager[]) {
-    super(plan.w, plan.h, kit, people); this.name = places[id].name;
+  private constructor(readonly id: RoomId, readonly plan: Plan, private picture: ImageBitmap, kit: Kit, people: Villager[]) {
+    super(plan.w, plan.h, kit, people); this.name = id === 'mine' ? 'Mine' : places[id].name;
     this.ground = new Ground({ ...plan, spawn: plan.start }); for (const p of people) p.join(this.ground);
     this.things = plan.things.map(([name, x, y]) => { const box = plan.boxes[name]!; return { box, x, y, base: y + box[3] }; }).sort((a, b) => a.base - b.base);
     this.join(plan.moves.map((m) => ({ y: m.base + 0.1, draw: (cx) => { const [x, y] = m.frames[calm() ? 0 : Math.floor(Math.max(0, this.time * 1000 - m.late) / m.ms) % m.frames.length]!; cx.drawImage(this.picture, x, y, m.w, m.h, m.x, m.y, m.w, m.h); } })));

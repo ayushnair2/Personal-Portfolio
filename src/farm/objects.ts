@@ -23,6 +23,9 @@ export const objects: Record<string, { does: string; say: string }> = {
   dice: { does: 'roll the dice', say: '' },
   parcels: { does: 'read the parcels', say: `${pages.length} parcels, one for each public project: ${pages.slice(0, -1).join(', ')} and ${pages.at(-1)}. The code is on GitHub.` },
   phone: { does: 'try the phone', say: 'No ring. LinkedIn is the better line.' },
+  low: { does: 'look at the green stones', say: 'Low risk: one lantern and green stones.' },
+  medium: { does: 'look at the orange stones', say: 'Medium risk: two lanterns and orange stones.' },
+  high: { does: 'look at the red stones', say: 'High risk: three lanterns and red stones. A ranking puts sites like this at the top.' },
   bench: { does: 'look at the bench', say: 'A bench for anyone waiting on a reply.' },
 };
 /** Two dice, and how often that total comes up. */

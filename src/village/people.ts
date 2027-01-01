@@ -1,7 +1,6 @@
 /* The villagers. Who they are, where they go and what they say is all in src/people.json. */
-import type { PlaceId } from '../content';
 import config from '../people.json';
-import { loadImage, type Box, type Point, type Way } from './data';
+import { loadImage, type Box, type Point, type RoomId, type Way } from './data';
 import type { Ground } from './ground';
 import { sky, type Sky } from './light';
 import { calm } from './motion';
@@ -9,7 +8,7 @@ import { calm } from './motion';
 export interface Pose { ms: number; cells: number[]; wide?: boolean }
 export interface Stop { at: number[]; way?: Way; pose?: string }
 export interface Person extends Partial<Record<Sky, Stop[]>> {
-  id: string; name: string; place: 'village' | PlaceId; at: number[]; talkFrom?: number[]; /** where the counter they stand behind starts and ends */ counter?: number[];
+  id: string; name: string; place: 'village' | RoomId; at: number[]; talkFrom?: number[]; /** where the counter they stand behind starts and ends */ counter?: number[];
   sprite: string; portrait?: string; bubble?: 'music'; poses?: Record<string, Pose>;
   lines: string[]; withPick?: string[]; answers: { label: string; go?: string }[];
 }

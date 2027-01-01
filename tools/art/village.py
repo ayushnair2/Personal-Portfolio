@@ -1,7 +1,7 @@
 """The village itself: an original 60 by 47 tile map, put together with the game's own edge tiles."""
 import math, random
 from game import game_map
-from terrain import Terrain, is_wet, noise, sandy
+from terrain import TILES, Terrain, is_wet, noise, pick, sandy
 
 W, H = 60, 47
 rnd = random.Random(7)
@@ -25,7 +25,7 @@ put('bench', 11.6, 18.4); put('scarecrow', 12.2, 38.6)
 flat('shade-cabin', 4.5, 30); flat('shade-well', 13.4, 24.4); flat('shade-coop', 12.4, 35.4)
 
 # plank fences round the gardens, as in the game's town
-put('yard', 50.6, 19.6); put('yardleft', 50.6, 23.6); put('yardright', 56.6, 23.6); put('planksshort', 10.4, 20); put('planksshort', 54, 41.8); put('planks', 41, 10.4)
+put('yard', 50.6, 19.6); put('yardleft', 50.6, 23.6); put('yardright', 56.6, 23.6); put('planksshort', 10.4, 20); put('planksshort', 54, 41.8); put('planksshort', 45.6, 10.6)
 
 # bins and flower pots by the doors
 put('bin', 51.2, 40); put('pot', 46.4, 40); put('pot', 5.1, 31); put('bin', 9.8, 30.4); put('bin', 35.2, 15.2); put('pot', 27.6, 15.9); put('pot', 9.2, 17.2)
@@ -210,12 +210,12 @@ for y in range(8, H - 2):
 SPAWN = (30.5, 19.4)
 
 # name scrolls over each place, and the area that answers a click, in art pixels
-LABELS = {'market': 'Market', 'workshop': 'Workshop', 'post': 'Post office', 'cabin': 'Cabin', 'library': 'Library', 'race': 'Race board', 'trail': 'Trail'}
-LABEL_AT = {'market': [480, 84], 'workshop': [729, 142], 'post': [784, 462], 'cabin': [112, 388], 'library': [152, 130], 'race': [592, 408], 'trail': [624, 26]}
+LABELS = {'market': 'Market', 'workshop': 'Workshop', 'post': 'Post office', 'cabin': 'Cabin', 'library': 'Library', 'race': 'Race board', 'trail': 'Trail', 'mine': 'Mine'}
+LABEL_AT = {'market': [480, 84], 'workshop': [729, 142], 'post': [784, 462], 'cabin': [112, 388], 'library': [152, 130], 'race': [592, 408], 'trail': [624, 26], 'mine': [712, 50]}
 HITS = {'market': [400, 80, 160, 160], 'workshop': [688, 144, 80, 128], 'post': [720, 460, 128, 164], 'cabin': [72, 384, 80, 96], 'library': [80, 130, 144, 126]}
 
-# the stairs in the north lead to the trail
-WAYS_OUT = {'trail': (39, 3.3)}
+# the stairs in the north lead to the trail, and the opening in the cliff beside the workshop to the mine
+WAYS_OUT = {'trail': (39, 3.3), 'mine': (44.5, 7.9)}
 
 # where each small thing is, in tiles. fish: where to stand, and where the bobber lands
 SPOTS = {'race': (39, 28.8), 'cat': (54.6, 37.6), 'letter': (35.8, 11.4), 'fish': (31.4, 41.7), 'bobber': (31.4, 38.6)}
@@ -235,3 +235,31 @@ for x, y in OPEN:
 PERCHES = []
 for x, y in extra.sample(OPEN, len(OPEN)):
     if noise(x / 2.6, y / 2.6, 47) < 0.6 and all(math.hypot(x - a / 16, y - b / 16) > 4.5 for a, b in PERCHES): PERCHES.append((x * 16 + 8, y * 16 + 10))
+
+# ---- late additions. They come last, with chance of their own, so nothing above moves ----
+late = random.Random(29)
+def patch(x0, y0, x1, y1, soil):
+    """Opens bare earth over finished ground. `soil` lists corners. Whatever grew there goes."""
+    was = {(x, y): corners(x, y) for y in range(y0 - 2, y1 + 2) for x in range(x0 - 2, x1 + 2)}
+    for x, y in soil: land[y][x] = 'S'
+    for x, y in soil: # long grass steps back from it, as everywhere
+        for b in (y - 1, y, y + 1):
+            for a in (x - 1, x, x + 1): land[b][a] = 'L' if land[b][a] == 'D' else land[b][a]
+    for (x, y), q in was.items():
+        if corners(x, y) != q and (ground[y][x] not in ('o405', 'o355') or 'S' in corners(x, y)): ground[y][x] = pick(TILES[corners(x, y)], late); decals[y][x] = None
+    dark = [x for x in range(x0 - 2, x1 + 2) if ground[y0][x] == 'o405'] # the shadow under the cliff fades out where short grass now lies below it
+    for x in dark:
+        below = corners(x, y0)[2:]
+        if 'S' not in corners(x, y0) and below != 'DD':
+            q = ''.join('D' if x + d in dark else 'L' for d in (-1, 1)) + below
+            if q in TILES: ground[y0][x] = pick(TILES[q], late); decals[y0][x] = None
+    box = lambda px, py: x0 * 16 - 8 < px < x1 * 16 + 8 and y0 * 16 < py < y1 * 16 + 12
+    things[:] = [t for t in things if not (t['name'].startswith('tuft') and box(t['x'] + 7, t['y']))]; PERCHES[:] = [p for p in PERCHES if not box(*p)]
+# the way into the mine, as on the game's mountain
+patch(40, 7, 47, 11, [(x, y) for y in (9, 10) for x in range(41, 46)] + [(44, 7), (45, 7), (44, 8), (45, 8)])
+hill = game_map('Mountain').layers
+for j in range(3):
+    for i in range(3):
+        k = hill['Front'][3 + j][53 + i] or hill['Buildings'][3 + j][53 + i]; edges[4 + j][43 + i] = k
+        if i == 1 and j: ground[4 + j][43 + i] = hill['Back'][3 + j][53 + i]
+GLOWS = [(727, 92, 40)] # the lantern beside it
