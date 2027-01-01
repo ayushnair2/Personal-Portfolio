@@ -228,3 +228,20 @@ test('the garden grows by the clock, needs water twice, and survives a spoiled s
 });
 
 test('every bed and the seed chest can be reached', () => { const ground = new Ground(village); for (const at of [village.garden.at, ...village.garden.beds.map(([x, y]) => [x, y + 2])]) assert.ok(near(follow(ground, village.spawn, at), at, 8), `${at} is out of reach`); });
+
+test('nobody has to chase Clint: whoever walks to where he is finds him there', async () => {
+  globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
+  const { Villager } = await load('village/people.ts'), clint = people.find((p) => p.id === 'clint'), room = rooms.workshop, missed = []; let walks = 0, strolling = 0;
+  for (let i = 0; i < 240; i++) {
+    const ground = new Ground({ ...room, spawn: room.start }), v = new Villager({ ...clint, evening: clint.day, night: clint.day }, { width: 256 }); v.join(ground);
+    const from = i % 3 ? room.spots[i % room.spots.length].at : room.start; for (let n = 0; n < 200 + i * 47; n++) v.step(1 / 60, from); // somewhere on his round
+    if (i % 2) { for (let n = 0; n < 60 * 90 && !v.walking; n++) v.step(1 / 60, from); for (let n = 0; n < i % 50; n++) v.step(1 / 60, from); } // or just setting off
+    if (ground.hits(...from) || v.meets(from)) continue; const seen = [...v.at]; if (v.walking) strolling++; walks++;
+    const me = new Walker(...from, ground, village.farmer.speed), to = [[18, 4], [-18, 4], [0, 18], [0, -16]].map(([a, b]) => [seen[0] + a, seen[1] + b]).filter(([a, b]) => !ground.hits(a, b)).sort((a, b) => Math.hypot(a[0] - from[0], a[1] - from[1]) - Math.hypot(b[0] - from[0], b[1] - from[1]))[0]; if (!to) continue;
+    me.path = ground.route(from, to); let n = 0; while (me.path.length && n++ < 1200) { me.step(1 / 60, new Set()); v.step(1 / 60, me.at); }
+    if (!v.meets(me.at)) missed.push(`${from} to ${seen}, now ${v.at.map(Math.round)}`);
+  }
+  assert.ok(walks > 120 && strolling > 20, `${walks} walks, ${strolling} while he was on his way`); assert.deepEqual(missed, []);
+  // and he still goes on his round when nobody comes, or when someone walks away
+  const v = new Villager({ ...clint, evening: clint.day, night: clint.day }, { width: 256 }); v.join(new Ground({ ...room, spawn: room.start })); const stops = new Set(); let y = v.at[1] + 40; for (let n = 0; n < 60 * 120; n++) { y += 0.06; v.step(1 / 60, [v.at[0], y]); if (!v.walking) stops.add(v.at.join()); } assert.ok(stops.size > 1, 'he stands still for good');
+});

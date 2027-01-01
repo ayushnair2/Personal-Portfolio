@@ -20,6 +20,8 @@ export const towards = ([x, y]: Point, [a, b]: Point): Way => { const dx = x - a
 const apart = ([x, y]: Point, [a, b]: Point) => Math.hypot(x - a, y - b);
 /** A villager's walk: art pixels a second and milliseconds a step, about half the visitor's pace. They stop and turn when someone is this close. */
 const PACE = 32, STEP = 170, CLOSE = 30;
+/** Someone walking their way from this near is noticed, and they wait this many seconds after the last step towards them. */
+const NOTICE = 160, PATIENCE = 1.5;
 /** How near something has to be before a key answers it. */
 export const REACH = 20;
 
@@ -37,6 +39,7 @@ export class Villager {
   private rest = 8 + Math.random() * 14;
   private time = 0;
   private ground?: Ground;
+  private last?: Point; private heed = 0;
   constructor(readonly who: Person, readonly sheet: ImageBitmap) { this.stop = stopsOf(who, this.when)[0]!; this.at = inPixels(this.stop.at); this.facing = this.stop.way ?? 'down'; }
 
   static in(place: Person['place']) { return Promise.all(people.filter((p) => p.place === place).map(async (p) => new Villager(p, await loadImage(p.sprite)))); }
@@ -55,6 +58,13 @@ export class Villager {
   /** Is this visitor beside them, or anywhere at their counter? Then they stop, turn, and can be talked to. */
   meets(me: Point) { const over = this.across(me); return apart(me, this.at) < CLOSE || (!!over && apart(me, over) < REACH); }
 
+  /** Is someone walking towards them? Nobody should have to chase a villager. A way round a table still counts for a moment. */
+  private noticed(me: Point, dt: number) {
+    const last = this.last ?? me, mx = me[0] - last[0], my = me[1] - last[1], tx = this.at[0] - me[0], ty = this.at[1] - me[1], gone = Math.hypot(mx, my), far = Math.hypot(tx, ty); this.last = me; this.heed -= dt;
+    if (gone > 0.05 && gone < 24 && far < NOTICE && mx * tx + my * ty > gone * far * 0.7) this.heed = PATIENCE;
+    return this.heed > 0;
+  }
+
   private stand(way?: Way) { this.walking = false; if (way) this.facing = way; this.ground?.hold(this, Villager.box(this.at)); }
 
   step(dt: number, me: Point) {
@@ -62,6 +72,7 @@ export class Villager {
     if (now !== this.when) { this.when = now; if (!stops.includes(this.stop)) { this.stop = stops[0]!; this.index = 0; return; } }
     if (this.meets(me) || this.waiting) { if (this.walking) { this.stand(); if (this.ground?.hits(...me)) { this.ground.hold(this, null); this.walking = true; return; } } // never solid under someone's feet
       this.facing = towards(me, this.at); this.rest = Math.max(this.rest, 2.5); return; }
+    if (this.noticed(me, dt)) { if (this.walking) this.stand(towards(me, this.at)); return; } // where they are is where they will be found
     if (there) {
       if (this.walking) { this.stand(this.stop.way ?? 'down'); this.rest = 14 + Math.random() * 16; this.time = 0; }
       this.facing = this.stop.way ?? 'down'; this.rest -= dt; if (this.rest > 0 || stops.length < 2) return;
