@@ -37,7 +37,8 @@
     "music": { "sheet": "TileSheets/emotes", "rect": [0, 224, 64, 16] }, "heart": { "sheet": "TileSheets/emotes", "rect": [0, 80, 64, 16] }, "alert": { "sheet": "TileSheets/emotes", "rect": [0, 64, 64, 16] },
     "cat": { "sheet": "Animals/cat", "parts": [[64, 128, 64, 32, 0, 0], [0, 160, 128, 32, 64, 0]] },
     "bobber": { "sheet": "LooseSprites/Cursors", "rect": [170, 1903, 7, 8] },
-    "letter": { "object": 79 }
+    "letter": { "object": 79 },
+    "flag": { "sheet": "Maps/Festivals", "rect": [240, 0, 80, 16] }
   },
   "life": {
     "comment": "Small moving things, for each season. bird: the first of nine frames in critters.png (stand, hop, look, peck, peck, sleep, and three in flight). butterfly: the row, in pixels, of three kinds with four frames each. drift: the row in Cursors.png of a petal or leaf turning over. grass: the row in grass.png of three tufts.",
@@ -47,6 +48,7 @@
     "grass": { "spring": 0, "summer": 20, "fall": 40, "winter": 80 },
     "flakes": [391, 1236, 20, 4], "smoke": [372, 1956, 10, 10]
   },
+  "medals": [336, 335, 334],
   "fish": [142, 145, 132, 702, 136, 137, 700, 141, 144, 138, 139, 706, 140, 143, 269],
   "lit": {
     "comment": "Glass that glows at night, as x, y, width and height in the sprite. bright: pale blue glass. dark: dark glass between lighter bars.",
@@ -89,6 +91,7 @@
     "barrels": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [320, 944, 32, 32], "solid": [2, 14, 28, 16] },
     "pots": { "sheet": "Maps/spring_town", "rect": [368, 480, 48, 32], "solid": [2, 14, 40, 16] },
     "race": { "sheet": "Maps/Festivals", "rect": [64, 0, 48, 32], "solid": [0, 23, 48, 9] },
+    "torch": { "sheet": "Maps/Festivals", "rect": [32, 128, 16, 32], "solid": [4, 24, 8, 6] },
     "scarecrow": { "sheet": "TileSheets/Craftables", "rect": [0, 32, 16, 32], "solid": [4, 24, 8, 6] },
     "coop": { "sheet": "Buildings/Coop", "parts": [[16, 112, 16, 16, 32, 96], [0, 0, 96, 112, 0, 0]], "solid": [2, 60, 92, 48] },
     "fence": { "tiles": ["o361 o358 o359 o360 o359 o359 o360 o359 o359 o360 o361", "o386 o383 o384 o385 o384 o384 o385 o384 o384 o385 o386"] },

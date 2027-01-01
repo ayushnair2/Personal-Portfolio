@@ -1,38 +1,13 @@
 """The village itself: an original 60 by 47 tile map, put together with the game's own edge tiles."""
 import math, random
-from game import CONFIG, game_map, tile
-
-def sandy(key):
-    """Does this water tile show any bank?"""
-    return any(p[0] > 150 and p[0] > p[2] + 70 for p in tile(key).get_flattened_data())
+from game import game_map
+from terrain import Terrain, is_wet, noise, sandy
 
 W, H = 60, 47
 rnd = random.Random(7)
 
-def noise(x, y, seed):
-    def v(i, j):
-        n = math.sin(i * 127.1 + j * 311.7 + seed * 74.7) * 43758.5453; return n - math.floor(n)
-    i, j = math.floor(x), math.floor(y); fx, fy = x - i, y - j; fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
-    return (v(i, j) * (1 - fx) + v(i + 1, j) * fx) * (1 - fy) + (v(i, j + 1) * (1 - fx) + v(i + 1, j + 1) * fx) * fy
-
-# ---- terrain, one letter per tile corner ----
-land = [['L'] * (W + 1) for _ in range(H + 1)]
-def fill(x0, y0, x1, y1, t):
-    for y in range(max(0, y0), min(H, y1) + 1):
-        for x in range(max(0, x0), min(W, x1) + 1): land[y][x] = t
-def path(points, r=1.0):
-    """A dirt path through the points, a little uneven like the game's."""
-    for (ax, ay), (bx, by) in zip(points, points[1:]):
-        n = int(max(abs(bx - ax), abs(by - ay)) * 4) + 1
-        for i in range(n + 1):
-            x, y = ax + (bx - ax) * i / n, ay + (by - ay) * i / n; rr = r + 0.75 * (noise(x / 2.3, y / 2.3, 3) - 0.35)
-            for cy in range(int(y - 4), int(y + 5)):
-                for cx in range(int(x - 4), int(x + 5)):
-                    if 0 <= cx <= W and 0 <= cy <= H and math.hypot(cx - x, cy - y) <= rr + 0.35: land[cy][cx] = 'S'
-def blob(cx, cy, rx, ry, t='S', wob=0.5):
-    for y in range(H + 1):
-        for x in range(W + 1):
-            if math.hypot((x - cx) / rx, (y - cy) / ry) + (noise(x / 2.5, y / 2.5, 11) - 0.5) * wob < 1: land[y][x] = t
+# ---- terrain ----
+field = Terrain(W, H, rnd); land, corners, fill, path, blob, shade = field.land, field.corners, field.fill, field.path, field.blob, field.shade
 
 # ---- what stands where. x and y are the left and the bottom, in tiles ----
 things, flats = [], []
@@ -126,16 +101,11 @@ for x, y, rx, ry in ((53, 29.4, 2.2, 1.2), (20.4, 31.8, 2, 1.1), (13.2, 16.6, 1.
 # the pond is the one on the game's farm. The ground under all of its banks is dirt, so grass never ends in a straight cut beside it.
 PX, PY = 25, 31
 pond = {name: [row[33:47] for row in game_map('Farm').layers[name][49:59]] for name in ('Back', 'Buildings')}
-def is_wet(k): return bool(k) and ((k[0] == 'o' and 1227 <= int(k[1:]) <= 1305) or (k[0] == 'p' and int(k[1:]) >= 820))
 for j in range(10):
     for i in range(14):
         if is_wet(pond['Back'][j][i]) or pond['Buildings'][j][i]: fill(PX + i, PY + j, PX + i + 1, PY + j + 1, 'S')
 
 # darker grass gathers under the woods, the trees and the walls
-def shade(cx, cy, rx, ry):
-    for y in range(H + 1):
-        for x in range(W + 1):
-            if land[y][x] == 'L' and math.hypot((x - cx) / rx, (y - cy) / ry) + (noise(x / 2.2, y / 2.2, 21) - 0.5) * 0.5 < 1: land[y][x] = 'D'
 for kind, x, y in trees: shade(x, y - 0.4, WIDE[kind] / 2 + 1.6, 2.3)
 for x, y, rx, ry in ((9.5, 14, 6.6, 4.6), (49, 15, 9.5, 4.6), (49.5, 34, 6.5, 5), (7, 28.5, 4, 2.6), (15, 34, 4.4, 3), (7.6, 38, 7, 3), (15, 23.6, 3.4, 2.2), (16.6, 17.6, 3, 1.8), (53, 24, 3, 2)): shade(x, y, rx, ry)
 for y in range(H + 1):
@@ -143,79 +113,14 @@ for y in range(H + 1):
         wave = 4.4 * (noise(x / 3.1, y / 3.1, 31) - 0.5) # the edge of the woods is never a straight line
         if land[y][x] == 'L' and (4 < y <= 9 or x <= 2 + wave / 2 or x >= W - 2 + wave / 2 or y >= H - 3 + wave or y <= wave - 0.4): land[y][x] = 'D'
         if land[y][x] == 'D' and (2 <= y <= 4 or (y < 5 and STAIRS - 3 < x < STAIRS + 7)): land[y][x] = 'L' # light grass along the cliff's rim
-for y in range(1, H):
-    for x in range(1, W):
-        if land[y][x] == 'D' and any(land[b][a] in 'SC' for b in (y - 1, y, y + 1) for a in (x - 1, x, x + 1)): land[y][x] = 'L'
-def tidy(kind, other, least): # small lone patches go
-    seen = set()
-    for y in range(H + 1):
-        for x in range(W + 1):
-            if land[y][x] != kind or (x, y) in seen: continue
-            patch, todo = [], [(x, y)]; seen.add((x, y))
-            while todo:
-                a, b = todo.pop(); patch.append((a, b))
-                for q in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
-                    if 0 <= q[0] <= W and 0 <= q[1] <= H and q not in seen and land[q[1]][q[0]] == kind: seen.add(q); todo.append(q)
-            if len(patch) < least:
-                for a, b in patch: land[b][a] = other
-tidy('D', 'L', 14); tidy('L', 'D', 10)
+field.part(); field.tidy('D', 'L', 14); field.tidy('L', 'D', 10); field.settle()
+loose = random.Random(3); ground = field.ground(loose)
 
-TILES = CONFIG['ground']
-def corners(x, y): return land[y][x] + land[y][x + 1] + land[y + 1][x] + land[y + 1][x + 1]
-for _ in range(60): # round off any corner the game has no tile for
-    bad = [(x, y) for y in range(H) for x in range(W) if corners(x, y) not in TILES]
-    if not bad: break
-    for x, y in bad:
-        q = corners(x, y)
-        if q in TILES: continue
-        kinds = set(q)
-        if {'S', 'C'} <= kinds: # soil may only meet the kerb head on
-            for a, b in ((x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)):
-                if land[b][a] == 'S': land[b][a] = 'L'
-        elif 'D' in kinds and kinds & {'S', 'C'}:
-            for a, b in ((x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)):
-                if land[b][a] == 'D': land[b][a] = 'L'
-        else: # two corners touching only at a point
-            odd = next(t for t in q if t != 'L')
-            a, b = rnd.choice([(x + i, y + j) for i in (0, 1) for j in (0, 1) if land[y + j][x + i] == 'L']); land[b][a] = odd
-assert not bad, bad
-
-def pick(spec):
-    names, odds = zip(*((s.split('*') + ['1'])[:2] for s in spec.split())); return rnd.choices(names, [int(o) for o in odds])[0]
-ground = [[pick(TILES[corners(x, y)]) for x in range(W)] for y in range(H)]
-# the cobbles come in pairs, so lay them the way the game does
-for y in range(H):
-    for x in range(W):
-        if corners(x, y) == 'CCCC' and rnd.random() < 0.86: ground[y][x] = ('t736', 't737', 't768', 't769')[(y % 2) * 2 + x % 2]
-# longer stretches of path edge use the game's three-tile waves
-for y in range(H):
-    x = 0
-    while x < W - 2:
-        q = [corners(x + i, y) for i in range(3)]
-        if q == ['LLSS'] * 3 and rnd.random() < 0.6:
-            ground[y][x:x + 3] = ['o179', 'o180', 'o205']; x += 3
-        elif q == ['SSLL'] * 3 and rnd.random() < 0.6:
-            ground[y][x:x + 3] = ['o229', 'o230', 'o204']; x += 3
-        elif q == ['DDLL'] * 3 and rnd.random() < 0.75:
-            ground[y][x:x + 3] = ['o276', 'o277', 'o278']; x += 3
-        elif q == ['LLDD'] * 3 and rnd.random() < 0.6:
-            ground[y][x:x + 3] = ['o301', 'o302', 'o303']; x += 3
-        else: x += 1
-
-# pebbles, sprigs and hoof marks on open dirt, as on the game's own trails
-loose = random.Random(3)
-for y in range(H):
-    for x in range(W):
-        if corners(x, y) == 'SSSS' and loose.random() < 0.16: ground[y][x] = loose.choice(['o560', 'o560', 'o488', 'o231', 'o585', 'o598', 'o599', 'o610', 'o623'])
-
-# a row of flat stones along the trails beside the street, and deep dark spots, two or three together, in the long grass
+# a row of flat stones along the trails beside the street
 for y, x0, x1 in ((27, 8, 17), (27, 44, 50)):
     for x in range(x0, x1):
         if corners(x, y) == 'SSSS' and loose.random() < 0.85: ground[y][x] = loose.choice(['o598', 'o599', 'o623'])
-for y in range(8, H - 1):
-    for x in range(1, W - 3):
-        n = 2 + loose.randrange(2)
-        if loose.random() < 0.05 and all(corners(x + i, y) == 'DDDD' for i in range(n)) and not any('o329' in ground[b][max(0, x - 2):x + n + 2] for b in (y - 1, y)): ground[y][x:x + n] = ['o329'] * n
+field.spots(ground, loose)
 
 layers = [ground]
 def layer(): layers.append([[None] * W for _ in range(H)]); return layers[-1]
@@ -305,9 +210,12 @@ for y in range(8, H - 2):
 SPAWN = (30.5, 19.4)
 
 # name scrolls over each place, and the area that answers a click, in art pixels
-LABELS = {'market': 'Market', 'workshop': 'Workshop', 'post': 'Post office', 'cabin': 'Cabin', 'library': 'Library', 'race': 'Race board'}
-LABEL_AT = {'market': [480, 84], 'workshop': [729, 142], 'post': [784, 462], 'cabin': [112, 388], 'library': [152, 130], 'race': [592, 408]}
+LABELS = {'market': 'Market', 'workshop': 'Workshop', 'post': 'Post office', 'cabin': 'Cabin', 'library': 'Library', 'race': 'Race board', 'trail': 'Trail'}
+LABEL_AT = {'market': [480, 84], 'workshop': [729, 142], 'post': [784, 462], 'cabin': [112, 388], 'library': [152, 130], 'race': [592, 408], 'trail': [624, 26]}
 HITS = {'market': [400, 80, 160, 160], 'workshop': [688, 144, 80, 128], 'post': [720, 460, 128, 164], 'cabin': [72, 384, 80, 96], 'library': [80, 130, 144, 126]}
+
+# the stairs in the north lead to the trail
+WAYS_OUT = {'trail': (39, 3.3)}
 
 # where each small thing is, in tiles. fish: where to stand, and where the bobber lands
 SPOTS = {'race': (39, 28.8), 'cat': (54.6, 37.6), 'letter': (35.8, 11.4), 'fish': (31.4, 41.7), 'bobber': (31.4, 38.6)}

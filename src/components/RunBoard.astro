@@ -1,0 +1,18 @@
+---
+/* The race board: the marathon, and a short timed run on the trail. Its behaviour is in src/farm/main.ts and src/farm/run.ts. */
+import { content } from '../content';
+import { medals } from '../farm/medals';
+const { race } = content;
+---
+<dialog id="run-board" class="panel frame run-board" aria-labelledby="run-title">
+  <header class="panel-head"><h2 id="run-title" tabindex="-1">Race board</h2><button type="button" class="close">Close</button></header>
+  <div class="panel-body">
+    <div class="ran" role="status" hidden><i aria-hidden="true"></i><p></p></div>
+    <div class="marathon"><h3>{race.name}</h3><p>{race.date}</p></div>
+    <h3>A short run on the trail</h3>
+    <p>Once round the lake, past six checkpoints in order. It takes under half a minute.</p>
+    <ul class="medals">{medals.map((m, i) => <li><i style={`background-position-x:${-i * 48}px`} aria-hidden="true"></i><span>{m.name}<b>under {m.under} s</b></span></li>)}</ul>
+    <p class="best">No time yet. Your best is kept in this browser only.</p>
+    <div class="go"><button type="button" class="btn" id="run-start">Start the run</button><button type="button" class="plain" id="run-walk">Just walk the trail</button></div>
+  </div>
+</dialog>

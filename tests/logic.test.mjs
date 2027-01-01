@@ -195,3 +195,13 @@ test('holidays go up in their own weeks, and every door and stop stays within re
     for (const [thing] of things) assert.ok(boxes[thing], thing);
   }
 });
+
+test('the trail can be run from flag to flag, and the medal times suit it', async () => {
+  const trail = art('trail'), ground = new Ground(trail), { medals, PACE, medalFor, readBest } = await load('farm/medals.ts');
+  const me = new Walker(...trail.start, ground, village.farmer.speed); me.pace = PACE; let seconds = 0; assert.ok(!ground.hits(...trail.start));
+  for (const goal of [...trail.flags, trail.start]) { me.path = ground.route(me.at, goal); while (me.path.length) { me.step(1 / 60, new Set()); seconds += 1 / 60; assert.ok(!ground.hits(me.x, me.y)); assert.ok(seconds < 60); } assert.ok(near(me.at, goal, 8), `${goal} is out of reach`); }
+  const [gold, silver, bronze] = medals; assert.ok(seconds < gold.under - 1 && gold.under < seconds * 1.25, `the quickest way takes ${seconds.toFixed(1)}`); assert.ok(gold.under < silver.under && silver.under < bronze.under);
+  assert.equal(medalFor(gold.under - 0.1).id, 'gold'); assert.equal(medalFor(gold.under).id, 'silver'); assert.equal(medalFor(bronze.under), undefined);
+  assert.equal(readBest('{"best":31.4}'), 31.4); for (const bad of [null, '', '{', '3', '{"best":"9"}', '{"best":2}', '{"best":null}']) assert.equal(readBest(bad), null);
+  assert.ok(near(ground.route(trail.spawn, trail.start).at(-1), trail.start, 4)); assert.ok(near(outside.route(village.spawn, village.doors.trail).at(-1), village.doors.trail, 6), 'the stairs are out of reach');
+});

@@ -1,6 +1,6 @@
 /* Paints the village the way the game does: ground, water, banks and paving, then everything that stands up, from back to front. */
 import { Animal } from './animals';
-import { loadPicture, loadVillage, type Box, type Holiday, type Point, type Village } from './data';
+import { loadPicture, loadTrail, loadVillage, type Box, type Holiday, type Point, type Trail, type Village } from './data';
 import { Ground } from './ground';
 import { Life, swaying } from './life';
 import { Dark, sky } from './light';
@@ -26,7 +26,9 @@ export class World extends Scene {
   private dark: Dark;
   private shine: [number, number, number][];
   readonly life: Life;
-  readonly skies = new Skies(() => this.season);
+  readonly skies: Skies;
+  /** the trail, once someone has been there. It wears the same season */
+  private far?: Promise<World>; private twin?: World;
   private who?: Walker;
   private lit: Thing[];
   private unlit: Thing[];
@@ -42,9 +44,9 @@ export class World extends Scene {
   /** The ground and everything on it for one season. Every season is laid out alike, so the map itself never changes. */
   private static cloth(name: Season) { return Promise.all([loadPicture(`tiles-${name}`), loadPicture(`sprites-${name}`)]); }
 
-  private constructor(readonly v: Village, public season: Season, private tiles: ImageBitmap, private sprites: ImageBitmap, private water: ImageBitmap, farmer: ImageBitmap, people: Villager[]) {
-    super(v.w, v.h, { sprites, boxes: v.boxes, farmer, sheet: v.farmer, scale: v.scale }, people);
-    this.ground = new Ground(v); for (const p of people) p.join(this.ground); this.animals = Animal.all(v, this.ground);
+  private constructor(readonly v: Village, public season: Season, private tiles: ImageBitmap, private sprites: ImageBitmap, private water: ImageBitmap, farmer: ImageBitmap, people: Villager[], skies?: Skies) {
+    super(v.w, v.h, { sprites, boxes: v.boxes, farmer, sheet: v.farmer, scale: v.scale }, people); this.skies = skies ?? new Skies(() => this.season);
+    this.ground = new Ground(v); for (const p of people) p.join(this.ground); this.animals = v.animals.chicken ? Animal.all(v, this.ground) : [];
     this.shine = [...v.lights, ...people.map(({ who }): [number, number, number] => { const { at: [x, y] } = stopsOf(who, 'night')[0]!; return [x! * T, y! * T - 14, 34]; })]; this.dark = new Dark(v.w, v.h, this.shine);
     this.unlit = this.place(''); this.lit = this.place('-lit');
     this.signs = Object.entries(v.labels).map(([id, [x, y]]) => { const box = v.boxes[`label-${id}`]!; return { id, box, x: Math.round(x - box[2] / 2), y: y - 9 }; });
@@ -52,6 +54,12 @@ export class World extends Scene {
     const xs = v.wet.map((c) => c[0] * T), ys = v.wet.map((c) => c[1] * T), left = Math.min(...xs), top = Math.min(...ys); this.pond = [left, top, Math.max(...xs) + T - left, Math.max(...ys) + T - top];
     this.life = new Life(v, this.kit, () => this.season, () => this.wet, (x, y) => !this.ground.isSolid(x, y) && !this.ground.isWater(x, y)); this.life.watch([...this.unlit, ...this.lit]); this.join(this.life.birds);
     this.lay();
+  }
+
+  /** The running trail. Its map loads the first time someone goes there, and it is drawn with the village's own pictures. */
+  async trail(): Promise<{ scene: World; plan: Trail }> {
+    this.far ??= loadTrail().then((t) => (this.twin = new World({ ...t, animals: {}, chimneys: [], holidays: {}, doors: {}, stalls: [], hits: {}, spots: {}, farmer: this.v.farmer, scale: this.v.scale } as unknown as Village, this.season, this.tiles, this.sprites, this.water, this.kit.farmer, [], this.skies)));
+    try { const scene = await this.far; return { scene, plan: scene.v as unknown as Trail }; } catch (error) { this.far = undefined; throw error; }
   }
 
   private place(end: string, without: number[] = [], more: Thing[] = []): Thing[] {
@@ -76,16 +84,20 @@ export class World extends Scene {
   async wear(name: Season, still = () => true) {
     const [tiles, sprites] = await World.cloth(name); if (!still()) { tiles.close(); sprites.close(); return; }
     // the last season's pictures go now. Left to the browser, they are cleared up a few seconds later, in the middle of a walk
-    const old = [this.tiles, this.sprites], drawn = [this.under, this.over, this.floor.canvas];
-    this.season = name; this.tiles = tiles; this.sprites = this.kit.sprites = sprites; this.lay(); this.clearWay(); this.dressed?.();
-    for (const picture of old) picture.close(); for (const canvas of drawn) canvas.width = canvas.height = 0;
+    const old = [this.tiles, this.sprites];
+    this.put(name, tiles, sprites); this.twin?.put(name, tiles, sprites); this.clearWay(); this.dressed?.();
+    for (const picture of old) picture.close();
+  }
+  private put(name: Season, tiles: ImageBitmap, sprites: ImageBitmap) {
+    const drawn = [this.under, this.over, this.floor.canvas]; this.season = name; this.tiles = tiles; this.sprites = this.kit.sprites = sprites; this.lay();
+    for (const canvas of drawn) canvas.width = canvas.height = 0;
   }
 
   private lay() {
     const { v, sprites } = this; [this.under] = this.paint(v.layers.slice(0, 1));
     const [over, cx] = this.paint(v.layers.slice(1)); this.over = over;
     const stamp = (name: string, x: number, y: number) => { const b = v.boxes[name]!; cx.drawImage(sprites, ...b, x, y, b[2], b[3]); };
-    stamp('field', ...v.field); for (const flat of v.flats) stamp(...flat);
+    if (v.field) stamp('field', ...v.field); for (const flat of v.flats) stamp(...flat);
     this.floor = this.paint([])[1]; this.floor.drawImage(this.under, 0, 0); this.floor.drawImage(over, 0, 0); this.wave = -1; this.ripple(0);
   }
 
@@ -102,18 +114,18 @@ export class World extends Scene {
 
   override warm() { const { dark } = this.worn; dark.at('evening'); dark.at('night'); }
 
-  /** Repaints the wet tiles of the floor for one step of the waves. */
-  private ripple(wave: number) {
+  /** Repaints the wet tiles of the floor for one step of the waves: those in view, or all of them at first. */
+  private ripple(wave: number, [ox, oy, w, h]: Box = [0, 0, this.w, this.h]) {
     if (wave === this.wave) return; this.wave = wave; const { floor, under, over } = this;
     for (const [a, b] of this.v.wet) {
-      const x = a * T, y = b * T; floor.clearRect(x, y, T, T); floor.drawImage(under, x, y, T, T, x, y, T, T);
+      const x = a * T, y = b * T; if (x > ox + w + T || x < ox - T * 2 || y > oy + h + T || y < oy - T * 2) continue; floor.clearRect(x, y, T, T); floor.drawImage(under, x, y, T, T, x, y, T, T);
       floor.globalAlpha = 0.3; floor.drawImage(this.water, wave * T, ((a + b) % 2) * 32, T, T, x, y, T, T); floor.globalAlpha = 1; floor.drawImage(over, x, y, T, T, x, y, T, T);
     }
   }
 
   draw(view: View, camera: Point, who: Walker, lifted?: string, more: Standing[] = []) {
     this.who = who; const { cx, w, h } = view, [ox, oy] = camera, [px, py, pw, ph] = this.pond;
-    if (px < ox + w && px + pw > ox && py < oy + h && py + ph > oy) this.ripple(calm() ? 0 : Math.floor(this.time * 5) % 10);
+    if (px < ox + w && px + pw > ox && py < oy + h && py + ph > oy) this.ripple(calm() ? 0 : Math.floor(this.time * 5) % 10, [ox, oy, w, h]);
     this.clear(view, camera, '#0f3a2c'); cx.drawImage(this.floor.canvas, 0, 0);
     this.stand(view, camera, who, this.sprites, sky() === 'day' ? this.worn.unlit : this.worn.lit, more, calm() ? undefined : this.life.lean);
     if (!calm()) { this.life.over(cx, [ox, oy, w, h]); this.skies.draw(cx, [ox, oy, w, h]); }
