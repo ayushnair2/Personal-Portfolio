@@ -15,5 +15,5 @@
   .ways .btn{flex:1 1 auto}
 }
 @media (max-height:700px) and (min-width:821px){.hello{margin-block:10px}.hello .in{padding:0 10px 4px}.hello h1{font-size:calc(48*var(--p));line-height:calc(52*var(--p))}.hello p{margin-top:8px}.scene-wrap{min-height:0}}
-@media (max-height:500px){.scene-wrap{min-height:0}.hello{margin:8px;width:min(430px,60vw)}.hello .in{padding:0 4px}.hello h1{font-size:calc(48*var(--p));line-height:calc(52*var(--p))}.hello p{margin-top:4px}.plain{margin-top:0}.ways{margin-top:0;flex-wrap:nowrap}.ways .btn{min-height:46px;padding:0 4px;white-space:nowrap;font-size:calc(16*var(--u));line-height:calc(18*var(--u))}}
+@media (max-height:500px){.scene-wrap{min-height:0}.hello{margin:8px;width:min(456px,60vw)}.hello .in{padding:0 4px}.hello h1{font-size:calc(48*var(--p));line-height:calc(52*var(--p))}.hello p{margin-top:4px}.plain{margin-top:0}.ways{margin-top:0;flex-wrap:nowrap}.ways .btn{min-height:46px;padding:0 4px;white-space:nowrap;font-size:calc(16*var(--u));line-height:calc(18*var(--u))}}
 .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

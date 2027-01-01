@@ -198,10 +198,17 @@ def paint(season='spring'):
             if b: d.rectangle([i % GW * 4, i // GW * 4, i % GW * 4 + 3, i // GW * 4 + 3], fill=(255, 0, 0, 90))
         im.alpha_composite(o)
     return im
-full = paint()
-# pictures of the village for link previews and for Home without JavaScript
-view = full.crop((280, 70, 680, 280)); for_link = view.resize((1200, 630), Image.NEAREST); name = ui.label('Ayush Nair'); name = name.resize((name.width * 6, name.height * 6), Image.NEAREST)
-for_link.alpha_composite(name, ((1200 - name.width) // 2, 490)); save(for_link.convert('RGB').quantize(128), 'social.png'); save(full.crop((240, 60, 720, 360)).convert('RGB').quantize(128), 'square.png')
+# pictures of the village for link previews and for Home without JavaScript. They cannot know the date, so each shows the same view in all four seasons, in slanted strips
+worn = [paint(season) for season in game.SEASONS]
+def year(box, slant=0.18):
+    w, h = box[2] - box[0], box[3] - box[1]; out = worn[0].crop(box); edge = Image.new('RGBA', (2, 1), (250, 234, 196, 255))
+    for i in (1, 2, 3):
+        im = worn[i].crop(box)
+        for y in range(h):
+            x = round(w * i / 4 + (h / 2 - y) * slant); out.paste(im.crop((x, y, w, y + 1)), (x, y)); out.paste(edge, (x - 1, y))
+    return out
+view = year((280, 70, 680, 280)); for_link = view.resize((1200, 630), Image.NEAREST); name = ui.label('Ayush Nair'); name = name.resize((name.width * 6, name.height * 6), Image.NEAREST)
+for_link.alpha_composite(name, ((1200 - name.width) // 2, 490)); save(for_link.convert('RGB').quantize(160), 'social.png'); save(year((240, 60, 720, 360)).convert('RGB').quantize(160), 'square.png')
 if '--preview' in sys.argv:
-    for season in game.SEASONS: paint(season).save(sys.argv[-1].replace('.png', f'-{season}.png'))
+    for season, im in zip(game.SEASONS, worn): im.save(sys.argv[-1].replace('.png', f'-{season}.png'))
 print(len(used), 'tiles', {f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT))})
