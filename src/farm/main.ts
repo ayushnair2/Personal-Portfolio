@@ -149,7 +149,9 @@ const within = ([x, y]: Point, [a, b, w, h]: Box) => x >= a && x <= a + w && y >
 /** Small things, such as the note, get a finger's room around them. */
 const roomy = ([x, y, w, h]: Box, least: number): Box => { const a = Math.max(0, least - w) / 2, b = Math.max(0, least - h) / 2; return [x - a, y - b, w + a * 2, h + b * 2]; };
 /** People come first, then whatever is nearest to the pointer. */
-const spotUnder = (p: Point, least = 0) => spots.filter((s) => s.hits.some((h) => within(p, roomy(h, least)))).sort((a, b) => Number(!!b.reach) - Number(!!a.reach) || Number(placeIds.includes(a.id as PlaceId)) - Number(placeIds.includes(b.id as PlaceId)) || Math.abs(a.at[0] - p[0]) - Math.abs(b.at[0] - p[0]))[0] ?? null;
+/** What is big enough already, such as a building, gets no more room round its sign: the ground beside it is for walking. */
+const room = (hits: Box[], least: number) => (hits.some(([, , w, h]) => w >= least && h >= least) ? hits : hits.map((h) => roomy(h, least)));
+const spotUnder = (p: Point, least = 0) => spots.filter((s) => room(s.hits, least).some((h) => within(p, h))).sort((a, b) => Number(!!b.reach) - Number(!!a.reach) || Number(placeIds.includes(a.id as PlaceId)) - Number(placeIds.includes(b.id as PlaceId)) || Math.abs(a.at[0] - p[0]) - Math.abs(b.at[0] - p[0]))[0] ?? null;
 
 const WAYS: Record<string, Way | undefined> = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down' };
 addEventListener('keydown', (e) => {
