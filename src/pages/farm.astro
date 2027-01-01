@@ -44,6 +44,7 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
 };
 ---
 <Page title="Walk the farm" earlyFonts={false} description={`Walk through a small pixel-art village to see projects, work, education and interests of ${content.name}.`}>
+  <link slot="head" rel="preload" href="/art/village.json" as="fetch" crossorigin="anonymous" />
   <div class="farm">
     <nav class="farm-nav" aria-label="Village places">
       <a class="farm-home" href="/">{content.name}</a>

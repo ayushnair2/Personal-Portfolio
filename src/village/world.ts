@@ -58,7 +58,10 @@ export class World extends Scene {
 
   /** The running trail. Its map loads the first time someone goes there, and it is drawn with the village's own pictures. */
   async trail(): Promise<{ scene: World; plan: Trail }> {
-    this.far ??= loadTrail().then((t) => (this.twin = new World({ ...t, animals: {}, chimneys: [], holidays: {}, doors: {}, stalls: [], hits: {}, spots: {}, farmer: this.v.farmer, scale: this.v.scale } as unknown as Village, this.season, this.tiles, this.sprites, this.water, this.kit.farmer, [], this.skies)));
+    this.far ??= (async () => {
+      const t = await loadTrail(); let season: Season, tiles: ImageBitmap; do { season = this.season; tiles = await loadPicture(`trail-${season}`); } while (season !== this.season); // the season may turn while it loads
+      return (this.twin = new World({ ...t, animals: {}, chimneys: [], holidays: {}, doors: {}, stalls: [], hits: {}, spots: {}, farmer: this.v.farmer, scale: this.v.scale } as unknown as Village, season, tiles, this.sprites, this.water, this.kit.farmer, [], this.skies));
+    })();
     try { const scene = await this.far; return { scene, plan: scene.v as unknown as Trail }; } catch (error) { this.far = undefined; throw error; }
   }
 
@@ -82,10 +85,10 @@ export class World extends Scene {
 
   /** Changes the season. Only the pictures for this one are fetched. */
   async wear(name: Season, still = () => true) {
-    const [tiles, sprites] = await World.cloth(name); if (!still()) { tiles.close(); sprites.close(); return; }
+    const [tiles, sprites] = await World.cloth(name), far = this.twin && still() ? await loadPicture(`trail-${name}`) : undefined; if (!still()) { tiles.close(); sprites.close(); far?.close(); return; }
     // the last season's pictures go now. Left to the browser, they are cleared up a few seconds later, in the middle of a walk
-    const old = [this.tiles, this.sprites];
-    this.put(name, tiles, sprites); this.twin?.put(name, tiles, sprites); this.clearWay(); this.dressed?.();
+    const { twin } = this, old = [this.tiles, this.sprites, ...(twin && far ? [twin.tiles] : [])];
+    this.put(name, tiles, sprites); if (twin && far) twin.put(name, far, sprites); this.clearWay(); this.dressed?.();
     for (const picture of old) picture.close();
   }
   private put(name: Season, tiles: ImageBitmap, sprites: ImageBitmap) {

@@ -10,10 +10,11 @@ os.makedirs(OUT, exist_ok=True)
 def save(im, name): im.save(os.path.join(OUT, name), optimize=True)
 
 # ---- ground tiles that are really used ----
-used = sorted({k for m in (v, trail) for layer in m.layers for row in layer for k in row if k}); at = {k: i + 1 for i, k in enumerate(used)}
+def ids(m): return {k: i + 1 for i, k in enumerate(sorted({k for layer in m.layers for row in layer for k in row if k}))}
+at, out_at = ids(v), ids(trail) # the trail has a sheet of its own, fetched with its map
 COLS = 16
-def tiles():
-    im = Image.new('RGBA', (COLS * 16, -(-len(used) // COLS) * 16))
+def tiles(at):
+    im = Image.new('RGBA', (COLS * 16, -(-len(at) // COLS) * 16))
     for k, i in at.items(): im.paste(tile(k), ((i - 1) % COLS * 16, (i - 1) // COLS * 16))
     return im
 
@@ -112,7 +113,7 @@ def pack(pics):
 wear = {}
 for season in game.SEASONS:
     game.now[0] = season; mine = {**pics, **seasonal()[0]}; light_up(mine); wear[season] = mine
-    save(tiles(), f'tiles-{season}.png'); save(pack(mine), f'sprites-{season}.png')
+    save(tiles(at), f'tiles-{season}.png'); save(tiles(out_at), f'trail-{season}.png'); save(pack(mine), f'sprites-{season}.png')
 game.now[0] = 'spring'
 
 # ---- where you cannot walk, in cells of 4 art pixels ----
@@ -163,7 +164,7 @@ data = dict(w=v.W * 16, h=v.H * 16, cols=v.W, rows=v.H, tileCols=COLS, layers=[[
             animals=animals, chimneys=[[round(a * 16), round(b * 16), s] for a, b, s in v.CHIMNEYS], perches=[list(p) for p in v.PERCHES], spots={k: [round(a * 16), round(b * 16)] for k, (a, b) in v.SPOTS.items()}, lights=lights, farmer=farmer.build(OUT), scale=CONFIG['scale'], holidays=holidays)
 # ---- the trail, fetched only when someone goes there. It uses the same pictures as the village ----
 gw, gh, cells, stood = trail_ground; px = lambda p: [round(p[0] * 16), round(p[1] * 16)]
-json.dump(dict(w=tw, h=th, cols=trail.W, rows=trail.H, tileCols=COLS, layers=[[at[k] if k else 0 for row in l for k in row] for l in trail.layers], boxes=boxes, things=stood, flats=trail.flats, cell=CELL, gw=gw, gh=gh, solid=runs(cells),
+json.dump(dict(w=tw, h=th, cols=trail.W, rows=trail.H, tileCols=COLS, layers=[[out_at[k] if k else 0 for row in l for k in row] for l in trail.layers], boxes=boxes, things=stood, flats=trail.flats, cell=CELL, gw=gw, gh=gh, solid=runs(cells),
                water=[list(c) for c in sorted(trail.water_cells)], wet=[list(c) for c in sorted(trail.wet_cells)], labels=trail.LABEL_AT, spawn=px(trail.EXIT), start=px(trail.START), flags=[px(f) for f in trail.FLAGS], perches=[list(p) for p in trail.PERCHES],
                lights=[[t['x'] + 8, t['y'] - 24, 51] for t in trail.things if t['name'] == 'torch']), open(os.path.join(OUT, 'trail.json'), 'w'), separators=(',', ':'))
 ui.build(OUT)
@@ -232,4 +233,4 @@ view = year((280, 70, 680, 280)); for_link = view.resize((1200, 630), Image.NEAR
 for_link.alpha_composite(name, ((1200 - name.width) // 2, 490)); save(for_link.convert('RGB').quantize(160), 'social.png'); save(year((240, 60, 720, 360)).convert('RGB').quantize(160), 'square.png')
 if '--preview' in sys.argv:
     for season, im in zip(game.SEASONS, worn): im.save(sys.argv[-1].replace('.png', f'-{season}.png')); paint(trail, season, stood, cells).save(sys.argv[-1].replace('.png', f'-trail-{season}.png'))
-print(len(used), 'tiles', {f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT))})
+print(len(at), len(out_at), 'tiles', {f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT))})

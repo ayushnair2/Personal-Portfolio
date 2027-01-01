@@ -35,6 +35,7 @@ const picture = `/art/${image.name}.png`, preview = Astro.site ? new URL(picture
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline set:html={sharp} />
     {earlyFonts && ['valley-text', 'valley-letters'].map((font) => <link rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossorigin />)}
+    <slot name="head" />
   </head>
   <body class={bodyClass}><slot /><script>import '../sharp';</script></body>
 </html>
