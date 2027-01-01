@@ -35,6 +35,8 @@ def shell(room):
         ks = keys.split()
         for y in range(y0, y1):
             for x in range(x0, x1): lay(ks[(x * 7 + y * 3) % len(ks)], x, y)
+    for x0, y, x1 in room.get('shade', []):
+        for x in range(x0, x1): lay('i540', x, y)
     for y in (low + 1, low + 2): lay('i231' if y % 2 else 'i263', door, y)
     side = lambda x: 0 if x == 1 else 2 if x == end else 1
     for x in range(1, w - 1):
