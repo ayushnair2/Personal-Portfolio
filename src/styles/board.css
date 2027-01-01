@@ -26,7 +26,7 @@
 }
 
 /* On a phone the button at the top already leads to the farm */
-@media (max-width:900px){.stub{display:none}.c8:has(+.stub){grid-column:1/-1}}
+@media (max-width:900px){body:not(.lost) .stub{display:none}.c8:has(+.stub){grid-column:1/-1}}
 
 /* Page not found */
 .lost{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
