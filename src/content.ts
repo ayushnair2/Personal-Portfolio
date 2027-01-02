@@ -46,7 +46,7 @@ interface Content {
 
 export const content: Content = {
   name: 'Ayush Nair',
-  intro: 'Math student at the University of Waterloo. Software engineer with two co-op terms at Sun Life. Joining Super.com as a software engineering intern in January 2027.',
+  intro: 'Math student at the University of Waterloo. Software engineer with two co-op terms at Sun Life. Software engineering intern at Super.com, January to April 2027.',
   resume: '/Ayush_Nair_Resume.pdf',
   links: {
     github: { label: 'GitHub', url: 'https://github.com/ayushnair2' },
@@ -85,7 +85,7 @@ export const content: Content = {
     },
   ],
   work: [
-    { org: 'Super.com', city: 'Toronto', role: 'Incoming Software Engineering Intern', dates: 'January to April 2027' },
+    { org: 'Super.com', city: 'Toronto', role: 'Software Engineering Intern', dates: 'January to April 2027' },
     { org: 'Sun Life', city: 'Toronto', role: 'Associate Software Engineer (AI)', dates: 'May to August 2026', text: 'Built data pipelines and tools for AI agents.' },
     { org: 'Sun Life', city: 'Toronto', role: 'Associate Software Engineer (Full-Stack)', dates: 'September to December 2025', text: 'Built document Q&A and interface features for internal tools.' },
   ],
@@ -93,7 +93,7 @@ export const content: Content = {
   certification: 'AWS Certified Solutions Architect, Associate',
   interests: ['Marathon running', 'Sports analytics', 'Statistics'],
   race: { name: 'Toronto Waterfront Marathon', date: 'October 18, 2026' },
-  now: { date: 'December 2026', text: 'Starting at Super.com in January 2027. Building Trade Superstars and Gridiron Warehouse.' },
+  now: { date: 'January 2027', text: 'Software engineering intern at Super.com, January to April 2027. Building Trade Superstars and Gridiron Warehouse.' },
   skills: [
     { name: 'Languages', skills: [{ name: 'Python', proof: ['gridiron', 'trade', 'teachly'] }, { name: 'TypeScript', proof: ['teachly', 'trade'] }, { name: 'SQL', proof: ['gridiron'] }] },
     { name: 'Web', skills: [{ name: 'React', proof: ['trade', 'teachly'] }, { name: 'Next.js', proof: ['teachly'] }, { name: 'FastAPI', proof: ['trade', 'teachly'] }, { name: 'Streamlit', proof: ['gridiron'] }] },

@@ -14,7 +14,7 @@ export const objects: Record<string, { does: string; say: string }> = {
   sunflower: { does: 'look at the sunflower', say: `A sunflower for ${job('Full-Stack').org}, two co-op terms running.` },
   letters: { does: 'look through the papers', say: worked('Full-Stack') },
   robot: { does: 'look at the machine', say: worked('(AI)') },
-  parcel: { does: 'read the parcel', say: `Packed for ${job('Incoming').org}: ${job('Incoming').role}, ${job('Incoming').dates}.` },
+  parcel: { does: 'read the parcel', say: `Packed for ${job('Engineering Intern').org}: ${job('Engineering Intern').role}, ${job('Engineering Intern').dates}.` },
   study: { does: 'look at the study desk', say: `${content.education.school}. ${content.education.degree}, ${content.education.dates}.` },
   cloud: { does: 'poke the cloud', say: `A small cloud, fully certified: ${content.certification}.` },
   globe: { does: 'spin the globe', say: 'The globe spins, slows down and stops on Toronto.' },
