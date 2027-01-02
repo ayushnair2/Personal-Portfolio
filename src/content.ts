@@ -60,6 +60,7 @@ export const content: Content = {
       stack: ['React', 'FastAPI', 'PostgreSQL', 'Redis'],
       page: true,
       repo: 'https://github.com/ayushnair2/Trade-Superstars',
+      demo: { url: 'https://trade-superstars.vercel.app', label: 'See the live market', note: 'Anyone can look. Trading needs an account.' },
     },
     {
       id: 'gridiron',
