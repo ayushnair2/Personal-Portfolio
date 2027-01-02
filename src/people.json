@@ -31,7 +31,7 @@
       "day": [{"at": [10.7, 8.9], "pose": "hammer"}, {"at": [9.4, 7.2], "way": "up"}, {"at": [10.4, 7.7], "way": "down"}],
       "evening": [{"at": [9.4, 7.2], "way": "up"}, {"at": [10.4, 7.7], "way": "left"}],
       "night": [{"at": [10.4, 7.7], "way": "down"}],
-      "lines": ["Mind the sparks. The board on the wall lists every job so far.", "Two co-op terms at Sun Life are done. Super.com is next, in January 2027."],
+      "lines": ["Mind the sparks. The board on the wall lists every job so far.", "Two co-op terms at Sun Life are done. This one is at Super.com: software engineering intern, January to April 2027."],
       "answers": [{"label": "Show me the jobs", "go": "workshop"}, {"label": "Thanks"}]
     },
     {

@@ -1,12 +1,15 @@
 ---
 import { Image } from 'astro:assets';
+import '../styles/arcade.css';
 import '../styles/facts.css';
 import '../styles/farm.css';
 import '../styles/fishing.css';
 import '../styles/journal.css';
 import '../styles/panel.css';
 import '../styles/player.css';
+import '../styles/things.css';
 import '../styles/visitors.css';
+import Arcade from '../components/Arcade.astro';
 import Certification from '../components/Certification.astro';
 import Creator from '../components/Creator.astro';
 import Education from '../components/Education.astro';
@@ -20,13 +23,16 @@ import Panel from '../components/Panel.astro';
 import Player from '../components/Player.astro';
 import ProjectBody from '../components/ProjectBody.astro';
 import Race from '../components/Race.astro';
+import RunBoard from '../components/RunBoard.astro';
 import Skills from '../components/Skills.astro';
 import Stand from '../components/Stand.astro';
 import Talk from '../components/Talk.astro';
+import Things from '../components/Things.astro';
 import tradeShot from '../assets/shots/trade-market.png';
 import gridironShot from '../assets/shots/gridiron-game.png';
 import teachlyShot from '../assets/shots/teachly-loop.png';
 import { content, placeIds, places, type ProjectId } from '../content';
+import { things } from '../farm/things';
 import Page from '../layouts/Page.astro';
 
 const { github, linkedin } = content.links;
@@ -43,6 +49,8 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
       <a class="farm-home" href="/">{content.name}</a>
       <ul>
         {placeIds.map((id) => <li><button type="button" aria-haspopup="dialog" data-place={id}>{places[id].menu}</button></li>)}
+        {things.map(({ id, name }) => <li class="thing"><button type="button" data-thing={id}>{name}</button></li>)}
+        <li class="more"><button type="button" aria-haspopup="dialog" id="things-open"><span class="short">Play</span><span class="long">Things to do</span></button></li>
         <li><a href="/quick">Quick view</a></li>
         <li class="change"><button type="button" aria-haspopup="dialog" id="change" aria-label="Change character">Character</button></li>
         <li><a href="/credits">Credits</a></li>
@@ -54,6 +62,7 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
       <div class="fade" id="fade"></div>
       <div class="inside" id="inside" hidden><p class="room"></p><button type="button" id="leave">Go outside</button></div>
       <div class="skies"><button type="button" class="sky" id="season"><span class="of">Season: </span><span class="set">Spring</span></button><button type="button" class="sky" id="weather"><span class="of">Weather: </span><span class="set">Clear</span></button><button type="button" class="sky" id="sky"><span class="of">Time: </span><span class="set">Day</span></button><button type="button" class="sky journal-button" id="journal-open" aria-haspopup="dialog" aria-label="Journal"><img src="/art/ui-journal.png" width="22" height="28" alt="" /><span class="set">0/5</span></button></div>
+      <div class="run" id="run" role="group" aria-label="Your run" hidden><span class="clock" aria-hidden="true"></span><span class="flags" aria-label="Checkpoints"></span><button type="button" id="run-stop">Stop</button></div>
       <p class="told" id="told" role="status"></p>
       <div class="hint" id="hint">
         <p class="for-touch">Tap the ground to walk. Tap a place to go in.</p>
@@ -71,6 +80,9 @@ const shots: Partial<Record<ProjectId, { src: ImageMetadata; alt: string }>> = {
   <Journal />
   <Fishing />
   <Talk />
+  <RunBoard />
+  <Things />
+  <Arcade />
 
   <Panel id="market">{content.projects.map((project) => <article class="project" id={`part-${project.id}`}><ProjectBody project={project} />{shots[project.id] ? <Image class="peek" src={shots[project.id]!.src} alt={shots[project.id]!.alt} widths={[400, 700]} sizes="(max-width: 860px) 85vw, 760px" quality={75} loading="lazy" /> : <Stand id={project.id} lazy />}</article>)}</Panel>
   <Panel id="workshop" scrolls><div id="part-now"><Now /></div><div id="part-jobs"><Jobs /></div></Panel>

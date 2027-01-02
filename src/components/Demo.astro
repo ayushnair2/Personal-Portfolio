@@ -1,0 +1,8 @@
+---
+/* The link to a project's live demo, with what to know before opening it beside it. */
+import type { Project } from '../content';
+import OutLink from './OutLink.astro';
+
+const { project } = Astro.props as { project: Project }, { demo } = project;
+---
+{demo && <div class="demo"><OutLink class="repo" href={demo.url} label={demo.label ?? 'Live demo'} name={project.name} />{demo.note && <span>{demo.note}</span>}</div>}

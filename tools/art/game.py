@@ -6,14 +6,15 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ART = os.path.join(ROOT, 'art-source')
 CONFIG = json.load(open(os.path.join(os.path.dirname(__file__), 'art.config.json')))
-SHEETS = {'o': 'spring_outdoorsTileSheet', 't': 'spring_town', 'p': 'spring_outdoorsTileSheet2', 's': 'spring_Shadows', 'i': 'townInterior', 'j': 'townInterior_2', 'f': 'Festivals'}
-KEYS = {v: k for k, v in SHEETS.items()}
+SHEETS = {'o': 'spring_outdoorsTileSheet', 't': 'spring_town', 'p': 'spring_outdoorsTileSheet2', 's': 'spring_Shadows', 'i': 'townInterior', 'j': 'townInterior_2', 'f': 'Festivals', 'm': 'Mines/mine'}
+KEYS = {v.split('/')[-1]: k for k, v in SHEETS.items()}
 SEASONS = ('spring', 'summer', 'fall', 'winter')
 now = ['spring'] # the season being cut out. The game keeps every season's sheets laid out alike, so only the file changes.
 
 @lru_cache(None)
 def load(name): return Image.open(os.path.join(ART, name + '.png')).convert('RGBA')
 def sheet(name): return load(re.sub(r'(^|/)spring_', rf'\1{now[0]}_', name))
+def item(n): return load('Maps/springobjects').crop((n % 24 * 16, n // 24 * 16, n % 24 * 16 + 16, n // 24 * 16 + 16))
 def tile(key): return season_tile(key, now[0])
 
 @lru_cache(None)

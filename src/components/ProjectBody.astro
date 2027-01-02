@@ -1,6 +1,7 @@
 ---
 import { projectPath, type Project } from '../content';
 import Copy from './Copy.astro';
+import Demo from './Demo.astro';
 import OutLink from './OutLink.astro';
 
 const { project } = Astro.props as { project: Project };
@@ -11,7 +12,7 @@ const { project } = Astro.props as { project: Project };
 {(project.page || project.repo || project.demo) && (
   <div class="project-links">
     {project.page && <a class="repo" href={projectPath(project)}>Read more<span class="sr-only"> about {project.name}</span></a>}
-    {project.demo && <OutLink class="repo" href={project.demo} label="Live demo" name={project.name} />}
+    <Demo project={project} />
     {project.repo && <OutLink class="repo" href={project.repo} label="Code on GitHub" name={project.name} />}
   </div>
 )}

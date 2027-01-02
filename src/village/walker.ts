@@ -13,6 +13,8 @@ export class Walker {
   path: Point[] = [];
   /** how much faster than usual they follow a route */
   hurry = 1;
+  /** how much faster than usual they go at all, as in a run */
+  pace = 1;
   /** what they look like, laid out like farmer.png. Without one they look like the site's owner. */
   sheet?: CanvasImageSource;
   constructor(public x: number, public y: number, public ground: Ground, private speed: number) {}
@@ -34,7 +36,7 @@ export class Walker {
   /** Held keys win over a route. True when a route has just ended. */
   step(dt: number, keys: ReadonlySet<Way>): boolean {
     const dx = Number(keys.has('right')) - Number(keys.has('left')), dy = Number(keys.has('down')) - Number(keys.has('up'));
-    let left = this.speed * dt; if (!this.moving) this.walked = 0; this.moving = false;
+    let left = this.speed * this.pace * dt; if (!this.moving) this.walked = 0; this.moving = false;
     if (dx || dy) {
       this.path = []; this.facing = dx ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; // the side view wins on a diagonal, as in the game
       for (const n = Math.max(1, Math.round(left / STRIDE)), piece = left / n; left > 1e-9; left -= piece) this.push(dx, dy, piece);

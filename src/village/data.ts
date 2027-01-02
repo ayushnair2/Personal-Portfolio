@@ -17,16 +17,26 @@ export interface FarmerSheet { w: number; h: number; rows: Record<Way, number>; 
 
 /** What the village wears for a few days, in one season. Its picture is /art/holiday-<name>.png. hides: the numbers of the things that make way for it. */
 export interface Holiday { season: Season; from: number; to: number; boxes: Record<string, Box>; things: [string, number, number][]; solid: Box[]; lights: [number, number, number][]; hides: number[] }
+/** The ways out of the village that are not one of the five places. */
+export type WayOut = 'trail' | 'mine';
+/** What the running trail has of its own. The rest of a map it does without. */
+export interface Trail extends Pick<Village, 'w' | 'h' | 'cols' | 'rows' | 'tileCols' | 'layers' | 'boxes' | 'things' | 'flats' | 'perches' | 'lights'>, Land {
+  cols: number; water: [number, number][]; wet: [number, number][]; labels: Record<string, [number, number]>;
+  /** where a run starts and ends, and the checkpoints in order */
+  start: [number, number]; flags: [number, number][];
+}
 export interface Village extends Land {
   w: number; h: number; cols: number; rows: number;
   tileCols: number; layers: number[][];
   /** where each sprite sits in sprites-<season>.png */
   boxes: Record<string, Box>;
-  things: [string, number, number][]; flats: [string, number, number][]; field: [number, number];
+  things: [string, number, number][]; flats: [string, number, number][]; field?: [number, number];
   water: [number, number][]; wet: [number, number][];
-  doors: Record<PlaceId, [number, number]>;
+  doors: Record<PlaceId | WayOut, [number, number]>;
   stalls: { key: ProjectId; x: number; y: number }[];
-  labels: Record<PlaceId | 'race', [number, number]>; hits: Record<PlaceId, Box>;
+  /** the visitor's garden: where to stand, and the foot of each bed */
+  garden: { at: [number, number]; beds: [number, number][] };
+  labels: Record<PlaceId | WayOut | 'race' | 'garden', [number, number]>; hits: Record<PlaceId, Box>;
   animals: Record<string, AnimalSheet>;
   farmer: FarmerSheet;
   /** the race board, the three secrets, and where the bobber lands */
@@ -39,6 +49,8 @@ export interface Village extends Land {
   holidays: Record<string, Holiday>;
 }
 
+/** The places with an inside. The mine is one more room. */
+export type RoomId = PlaceId | 'mine';
 /** A room as packed by tools/art/rooms.py. Its picture is /art/room-<place>.png. */
 /** Something that moves on the spot, such as a fire: where it is, what it belongs to, and where its frames are in the room's picture. */
 export interface Move { x: number; y: number; base: number; w: number; h: number; ms: number; late: number; frames: [number, number][] }
@@ -49,7 +61,8 @@ export interface Plan extends Omit<Land, 'spawn'> {
 
 async function load<T>(name: string): Promise<T> { const reply = await fetch(`/art/${name}.json`); if (!reply.ok) throw new Error(`${name} did not load: ${reply.status}`); return reply.json(); }
 export const loadVillage = () => load<Village>('village');
-export const loadPlans = () => load<Record<PlaceId, Plan>>('rooms');
+export const loadTrail = () => load<Trail>('trail');
+export const loadPlans = () => load<Record<RoomId, Plan>>('rooms');
 
 /** Unpacked once, here, so nothing is left to decode while someone is walking. */
 export async function loadImage(path: string): Promise<ImageBitmap> { const image = new Image(); image.src = path; await image.decode(); return createImageBitmap(image); }

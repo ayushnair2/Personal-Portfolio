@@ -2,7 +2,7 @@
 import { content, placeIds, places, type PlaceId } from '../content';
 import { Player } from '../music/player';
 import { music } from '../music/song';
-import { loadPicture, type Box, type Part, type Point, type Way } from '../village/data';
+import { loadPicture, type Box, type Part, type Point, type RoomId, type Trail, type Way } from '../village/data';
 import { dress, randomLook } from '../village/dress';
 import { nextSky, sky } from '../village/light';
 import { Loop, calm, onCalmChange } from '../village/motion';
@@ -15,10 +15,14 @@ import { World } from '../village/world';
 import { Creator } from './creator';
 import { objects, roll } from './objects';
 import { openFish, play, prepare } from './fishing';
+import type { Garden } from './garden';
 import { Journal, type Quest } from './journal';
-import { dialogOpen, openPanel, setUpDialogs } from './panels';
+import { medalFor, medals, PACE, readBest, shown } from './medals';
+import type { Result, Run } from './run';
+import { dialogOpen, openPanel, setUpDialogs, show as showDialog } from './panels';
 import { NOTE, Secrets } from './secrets';
 import { ready, say } from './talk';
+import type { Thing } from './things';
 import { saveVisitor, savedVisitor, setGreeted, wasGreeted, type Visitor } from './visitor';
 
 /** Somewhere to walk to and do something. `does` finishes the sentence "Press E to". */
@@ -41,12 +45,15 @@ get('fish-open').addEventListener('click', () => { (get('journal') as HTMLDialog
 for (const link of document.querySelectorAll('#part-resume a')) link.addEventListener('click', () => journal.mark('resume'));
 setUpDialogs(() => wake());
 for (const button of document.querySelectorAll<HTMLElement>('[data-place]')) button.addEventListener('click', () => openPlace(button.dataset.place as PlaceId, button));
+let goTo = (_thing: Thing, _from: HTMLElement) => {};
+for (const button of document.querySelectorAll<HTMLElement>('[data-thing]')) button.addEventListener('click', () => { const list = button.closest('dialog'); list?.close(); goTo(button.dataset.thing as Thing, list ? stage : button); });
+get('things-open').addEventListener('click', () => { if (!dialogOpen()) { const list = get('things') as HTMLDialogElement; showDialog(list, get('things-open'), list.querySelector('h2')!); } });
 get('hint-close').addEventListener('click', () => { hideHint(); stage.focus({ preventScroll: true }); });
 let telling = 0;
 /** A short line over the map, read out by screen readers too. */
 const tell = (text: string) => { told.textContent = text; told.classList.add('on'); clearTimeout(telling); telling = window.setTimeout(() => told.classList.remove('on'), 5000); };
 
-const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; get('change').hidden = skyButton.hidden = seasonButton.hidden = weatherButton.hidden = true; throw error; });
+const [world, wardrobe, mirror] = await Promise.all([World.load(true), loadPicture('wardrobe'), loadPicture('mirror')]).catch((error: unknown) => { hideHint(); get('load-failed').hidden = false; get('change').hidden = skyButton.hidden = seasonButton.hidden = weatherButton.hidden = true; for (const b of document.querySelectorAll<HTMLElement>('.farm-nav .thing, .farm-nav .more')) b.hidden = true; throw error; });
 const { v } = world, me = new Walker(...v.spawn, world.ground, v.farmer.speed), keys = new Set<Way>();
 let scene: Scene = world, view: View = world.fit(canvas, stage.clientWidth, stage.clientHeight), near: Spot | null = null, hover: Spot | null = null, goal: Spot | null = null, busy = false, waiting: (() => void) | null = null;
 
@@ -54,17 +61,27 @@ let scene: Scene = world, view: View = world.fit(canvas, stage.clientWidth, stag
 world.dressed = () => { if (scene === world && me.ground.hits(...me.at)) [me.x, me.y] = world.ground.route(me.at, me.at).at(-1) ?? me.at; if (!loop.running) draw(); };
 const camera = () => scene.camera(view, me.x, me.y - 16);
 const inRoom = () => (scene instanceof Room ? scene : null);
+/** The trail, once someone has gone there, with the run on it. */
+let trail: { scene: World; plan: Trail; run: Run } | null = null;
+const onTrail = () => (trail && scene === trail.scene ? trail : null);
 const secrets = new Secrets(world, tell, () => { showPrompt(); if (!loop.running) draw(); }, (what) => journal.mark(what), { prepare, play: (fish) => play(fish, stage) });
+/** The visitor's garden. It loads when it comes into view, or from the menu. */
+let garden: Garden | null = null, growing: Promise<void> | null = null;
+const openGarden = () => (growing ??= import('./garden').then(({ Garden }) => Garden.open(world, tell, () => { if (scene !== world) return; showPrompt(); if (!loop.running) draw(); })).then((g) => { garden = g; }));
+function tendGarden() { const [x, y] = v.garden.at; if (!growing && Math.abs(x - me.x) < view.w && Math.abs(y - me.y) < view.h) openGarden().then(() => { showPrompt(); if (!loop.running) draw(); }).catch(() => { setTimeout(() => { growing = null; }, 5000); }); }
+function chest(from: HTMLElement) { if (!garden) return; const g = garden; say({ who: 'Seed chest', text: `Seeds for ${world.season}. Which ones next?`, atOnce: true, answers: [...g.seeds.map((label, i) => ({ label, run: () => g.choose(i) })), { label: 'Close' }] }, from); }
 function extras(): Standing[] {
-  if (scene === world) return secrets.standing(me.at, calm());
+  if (scene === world) { tendGarden(); return [...secrets.standing(me.at, calm()), ...(garden?.standing() ?? [])]; }
+  const out = onTrail(); if (out) return out.run.standing([...camera(), view.w, view.h] as Box);
   return spots.filter((s) => !s.quiet && s !== near).map((s) => ({ y: 9999, draw: (cx) => scene.bubble(cx, 'alert', s.at[0], s.at[1], 30) })); // marks what can be opened
 }
 const draw = () => scene.draw(view, camera(), me, hover?.sign ?? near?.sign, extras());
 const loop = new Loop((dt) => {
   if (keys.size) goal = null;
-  const arrived = me.step(dt, keys); if (me.moving) { hideHint(); secrets.stop(); if (!journal.noticed && scene === world) { journal.notice(); tell('Your journal is at the top right. It lists a few things to see.'); } } for (const p of scene.people) p.waiting = goal?.id === p.who.id; if (!calm()) scene.step(dt, me.at);
+  const run = onTrail()?.run, arrived = run?.holding ? false : me.step(dt, keys); if (me.moving) { hideHint(); secrets.stop(); if (!journal.noticed && scene === world) { journal.notice(); tell('Your journal is at the top right. It lists a few things to see.'); } } for (const p of scene.people) p.waiting = goal?.id === p.who.id; if (!calm()) scene.step(dt, me.at);
   if (arrived) arrive();
-  if (!busy && inRoom() && me.y > inRoom()!.plan.exit[1]) void leave();
+  if (!busy && (scene === world ? me.y < v.doors.trail[1] - 4 && Math.abs(me.x - v.doors.trail[0]) < 34 : me.y > (inRoom()?.plan.exit[1] ?? trail!.plan.spawn[1] + 14))) void (scene === world ? toTrail() : leave());
+  run?.step(dt, me.at);
   findNear(); draw(); if (dialogOpen() || (calm() && !keys.size)) loop.stop();
 });
 wake = () => { if (dialogOpen() || document.hidden) loop.stop(); else if (calm() && !keys.size) { loop.stop(); scene.settle(me.at); findNear(); draw(); } else loop.start(); };
@@ -76,14 +93,22 @@ const outside: Spot[] = [
   { id: 'cat', at: [v.spots.cat[0] - 18, v.spots.cat[1]], reach: v.spots.cat, hits: [[v.spots.cat[0] - 10, v.spots.cat[1] - 24, 20, 26]], does: () => 'pet the cat', run: () => secrets.pet() },
   { id: 'letter', at: [v.spots.letter[0], v.spots.letter[1] + 12], hits: [[v.spots.letter[0] - 9, v.spots.letter[1] - 17, 18, 19]], does: () => 'read the note', run: (from) => { journal.mark('letter'); say({ who: 'A folded note', text: NOTE, answers: [{ label: 'Put it back' }] }, from); } },
   { id: 'fish', at: v.spots.fish, hits: [[v.spots.bobber[0] - 26, v.spots.bobber[1] - 18, 52, 40]], does: () => secrets.prompt, run: () => { me.facing = 'up'; secrets.fish(); } },
-  { id: 'race', sign: 'race', at: v.spots.race, hits: [[v.labels.race[0] - 46, v.labels.race[1] - 11, 92, 52]], does: () => 'read the race board', run: (from) => openPanel('cabin', from, 'race') },
+  { id: 'race', sign: 'race', at: v.spots.race, hits: [[v.labels.race[0] - 46, v.labels.race[1] - 11, 92, 52]], does: () => 'read the race board', run: (from) => board(from) },
+  { id: 'trail', sign: 'trail', at: v.doors.trail, hits: [[v.doors.trail[0] - 32, 14, 64, 76]], does: () => 'go up to the trail', run: () => void toTrail() },
+  { id: 'seeds', sign: 'garden', at: v.garden.at, hits: [[v.labels.garden[0] - 30, v.labels.garden[1] - 11, 60, 46]], does: () => 'choose seeds', run: (from) => { openGarden().then(() => chest(from)).catch(() => tell('The garden did not load. Try again in a moment.')); } },
+  ...v.garden.beds.map(([x, y], i): Spot => ({ id: `bed-${i}`, at: [x, y + 2], hits: [[x - 12, y - 26, 24, 28]], does: () => garden?.does(i) ?? 'look at the garden', run: () => garden?.tend(i) })),
+  { id: 'mine', sign: 'mine', at: v.doors.mine, hits: [[v.doors.mine[0] - 24, v.labels.mine[1] - 11, 48, 90]], does: () => 'go into the mine', run: () => void toMine() },
   ...v.stalls.map((s): Spot => ({ id: s.key, sign: 'market', at: [s.x, s.y], hits: [[s.x - 26, s.y - 76, 52, 70]], does: () => `open: ${partNames[s.key]} stall`, run: (from) => openPlace('market', from, s.key) })),
   ...placeIds.map((id): Spot => { const [x, y] = v.labels[id], w = v.boxes[`label-${id}`]![2]; return { id, sign: id, at: v.doors[id], hits: [v.hits[id], [x - w / 2, y - 11, w, 22]], does: () => `go into the ${places[id].name}: ${places[id].menu.toLowerCase()}`, run: () => void enter(id) }; }),
 ];
 const indoors = (room: Room): Spot[] => [
   ...room.people.map(personSpot),
   { id: 'exit', at: room.plan.exit, quiet: true, hits: [[room.plan.exit[0] - 24, room.plan.exit[1] - 22, 48, 60]], does: () => 'go outside', run: () => void leave() },
-  ...room.plan.spots.map((s): Spot => s.look !== undefined ? { id: s.look, at: s.at, reach: s.at, quiet: true, hits: [s.box], does: () => objects[s.look]!.does, run: () => { room.shake(s.look); tell(s.look === 'dice' ? roll() : objects[s.look]!.say); } } : ({ id: s.part, at: s.at, hits: [[s.at[0] - 26, s.at[1] - 74, 52, 78]], does: () => (s.part === 'credits' ? 'read the credits book' : `open: ${partNames[s.part]}`), run: (from) => { if (s.part === 'credits') location.href = '/credits'; else openPlace(room.id, from, s.part); } })),
+  ...room.plan.spots.map((s): Spot => s.look !== undefined ? { id: s.look, at: s.at, reach: s.at, quiet: true, hits: [s.box], does: () => objects[s.look]!.does, run: (from) => { room.shake(s.look); if (s.look === 'arcade') { arcade(from); return; } tell(s.look === 'dice' ? roll() : objects[s.look]!.say); } } : ({ id: s.part, at: s.at, hits: [[s.at[0] - 26, s.at[1] - 74, 52, 78]], does: () => (s.part === 'credits' ? 'read the credits book' : `open: ${partNames[s.part]}`), run: (from) => { if (s.part === 'credits') location.href = '/credits'; else openPlace(room.id === 'mine' ? 'market' : room.id, from, s.part); } })),
+];
+const trailSpots = (plan: Trail): Spot[] => [
+  { id: 'home', sign: 'home', at: plan.spawn, hits: [[plan.spawn[0] - 34, plan.spawn[1] - 58, 68, 80]], does: () => 'go back to the village', run: () => void leave() },
+  { id: 'run', sign: 'run', at: plan.start, hits: [[plan.start[0] - 30, plan.start[1] - 76, 60, 62]], does: () => 'read the race board', run: (from) => board(from) },
 ];
 let spots = outside;
 
@@ -97,7 +122,7 @@ function findNear() {
   let best: Spot | null = null, reach = REACH;
   const far = ([x, y]: Point) => Math.hypot(x - me.x, y - me.y);
   for (const s of spots) { const d = s.reach ? Math.min(far(s.at), far(s.reach)) : far(s.at); if (d < reach) { reach = d; best = s; } }
-  best ??= spots.find((s) => s.met?.()) ?? null;
+  best ??= spots.find((s) => s.met?.()) ?? null; if (calm()) onTrail()?.run.pass(me.at);
   if (best === near) return;
   near = best; showPrompt();
 }
@@ -116,17 +141,53 @@ function walkTo(to: Point, spot: Spot | null = null, hurry = 1) {
 
 /* Doors. The picture fades to black and back at the game's pace, or simply changes with reduced motion. */
 const FADE = 530, pause = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
-async function change(to: () => Promise<Scene>, at: (next: Scene) => Point, facing: Way, words: (next: Scene) => string) {
+async function change(to: () => Promise<Scene>, at: (next: Scene) => Point, facing: Way, words: (next: Scene) => string, lost = 'That room did not load. The menu still opens everything in it.') {
   if (busy) return; busy = true; halt(); secrets.stop(); const coming = to(); coming.catch(() => {}); if (!calm()) { fade.classList.add('on'); await pause(FADE); }
   try {
     const next = await coming; scene = next; me.ground = next.ground; [me.x, me.y] = at(next); me.facing = facing; const room = inRoom();
-    spots = room ? indoors(room) : outside; near = hover = null; stage.classList.remove('can-open'); inside.hidden = !room; seasonButton.hidden = weatherButton.hidden = !!room; if (room) inside.querySelector('.room')!.textContent = room.name;
+    const out = onTrail(); spots = room ? indoors(room) : out ? trailSpots(out.plan) : outside; near = hover = null; stage.classList.remove('can-open'); inside.hidden = scene === world; seasonButton.hidden = weatherButton.hidden = scene !== world;
+    if (scene !== world) { inside.querySelector('.room')!.textContent = room?.name ?? 'Trail'; get('leave').textContent = room ? 'Go outside' : 'To the village'; }
     view = next.fit(canvas, stage.clientWidth, stage.clientHeight); if (calm()) next.settle(me.at); hideHint(); prompt.hidden = true; findNear(); tell(words(next));
-  } catch { tell('That room did not load. The menu still opens everything in it.'); }
+  } catch { tell(lost); }
   busy = false; draw(); fade.classList.remove('on'); wake(); const next = waiting; waiting = null; next?.(); // a menu button pressed during the fade
 }
 const enter = (id: PlaceId) => change(() => Room.enter(id, world.kit), (room) => (room as Room).plan.start, 'up', () => `You are in the ${places[id].name}: ${places[id].about}.`);
-const leave = () => { const room = inRoom(); if (!room) return Promise.resolve(); const [x, y] = v.doors[room.id]; return change(() => Promise.resolve(world), () => [x, y + 4], 'down', () => 'You are back outside.'); };
+/** The mine is a room like the others. It loads when someone goes there. */
+const toMine = () => change(() => Room.enter('mine', world.kit), (room) => (room as Room).plan.start, 'up', () => 'You are in the mine. MineWatch ranks Canadian mine sites by ecological risk. Its sensor data is simulated.', 'The mine did not load. Try again in a moment.');
+const toGarden = () => { void openGarden().catch(() => {}); return change(() => Promise.resolve(world), () => v.garden.at, 'down', () => 'This is the garden. Stand by a bed to plant, water or pick. The chest has other seeds.'); };
+const leave = () => { if (scene === world) return Promise.resolve(); endRun(); const [x, y] = v.doors[inRoom()?.id ?? 'trail']; return change(() => Promise.resolve(world), () => [x, y + 4], 'down', () => 'You are back outside.'); };
+
+/* The trail. Its map and the run load the first time someone goes there. */
+function endRun() { const out = onTrail(); if (out?.run.active) { out.run.stop(); me.pace = 1; spots = trailSpots(out.plan); } }
+async function toTrail(andRun = false) {
+  const coming = trail ? Promise.resolve(trail) : Promise.all([world.trail(), import('./run')]).then(([found, { Run }]) => (trail = { ...found, run: new Run(found.plan, found.scene, tell, finished) }));
+  if (!onTrail()) await change(() => coming.then((t) => t.scene), () => trail!.plan.spawn, 'up', () => 'You are on the trail. It goes once round the lake.', 'The trail did not load. Try again in a moment.');
+  if (onTrail()) { scene.warm(); if (andRun) startRun(); }
+}
+function startRun() {
+  const out = onTrail(); if (!out || busy) return; halt(); [me.x, me.y] = out.plan.start; me.facing = 'left'; me.pace = calm() ? 1 : PACE; spots = []; near = hover = null; showPrompt(); hideHint(); out.run.start(); stage.focus({ preventScroll: true }); draw(); wake();
+}
+function finished(result: Result) { halt(); me.pace = 1; const out = onTrail(); if (out) spots = trailSpots(out.plan); findNear(); draw(); board(stage, result); }
+get('run-stop').addEventListener('click', () => { endRun(); tell('The run is over.'); findNear(); draw(); stage.focus({ preventScroll: true }); });
+
+/** The race board, with how a run went when there was one. */
+const runBoard = get('run-board') as HTMLDialogElement;
+function board(from: HTMLElement, result?: Result) {
+  const ran = runBoard.querySelector<HTMLElement>('.ran')!, medal = ran.querySelector('i')!, best = trail?.run.best ?? savedBest(); ran.hidden = !result; medal.hidden = !result?.medal;
+  if (result) { const place = result.medal ? medals.indexOf(result.medal) : 0; medal.style.backgroundPositionX = `${-place * 48}px`; ran.querySelector('p')!.textContent = result.seconds === null ? 'Once round the lake, with every checkpoint. Nicely walked.' : `${shown(result.seconds)}. ${result.medal ? `${result.medal.name}!` : `Bronze is under ${medals.at(-1)!.under} seconds.`}${result.isBest ? ' That is your best time so far.' : ''}`; }
+  runBoard.querySelector('.best')!.textContent = best === null ? 'No time yet. Your best is kept in this browser only.' : `Your best: ${shown(best)}${medalFor(best) ? `, ${medalFor(best)!.name.toLowerCase()}` : ''}. Kept in this browser only.`;
+  get('run-start').textContent = result ? 'Run again' : 'Start the run'; get('run-walk').textContent = onTrail() ? 'Keep walking' : 'Just walk the trail'; showDialog(runBoard, from, runBoard.querySelector('h2')!); runBoard.querySelector('.panel-body')!.scrollTop = 0;
+}
+const savedBest = () => { try { return readBest(localStorage.getItem('village-run')); } catch { return null; } };
+get('run-start').addEventListener('click', () => { runBoard.close(); if (onTrail()) startRun(); else void toTrail(true); });
+get('run-walk').addEventListener('click', () => { runBoard.close(); void toTrail(); });
+/** The arcade machine. The game loads the first time someone plays it. */
+function arcade(from: HTMLElement) { import('./arcade').then(({ openArcade }) => { if (dialogOpen() || busy) return; halt(); draw(); openArcade(from, wardrobe); }).catch(() => tell('The arcade machine did not start. Try again in a moment.')); }
+goTo = (thing, from) => {
+  if (busy || dialogOpen()) return; secrets.stop(); endRun(); if (thing === 'arcade') { arcade(from); return; }
+  const there = thing === 'trail' ? toTrail() : thing === 'garden' ? toGarden() : inRoom()?.id === 'mine' ? Promise.resolve() : toMine();
+  void there.then(() => setTimeout(() => { if (!dialogOpen()) stage.focus({ preventScroll: true }); })); // so the arrow keys and E work at once, after the list has given focus back
+};
 get('leave').addEventListener('click', () => { if (dialogOpen()) return; void leave().then(() => stage.focus({ preventScroll: true })); });
 
 const named = (word: string) => word[0]!.toUpperCase() + word.slice(1);
@@ -204,7 +265,7 @@ stage.addEventListener('pointerdown', () => stage.focus({ preventScroll: true })
 document.getElementById('player')!.addEventListener('pointerleave', () => { if (document.activeElement?.tagName === 'IFRAME') stage.focus({ preventScroll: true }); }); // so the arrow keys walk again after a click on play
 
 /* For browser checks: /farm?inspect shows the running farm. It changes nothing on the page. */
-if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, world, keys, loop, V: v, walkTo, go: (id: string) => { const s = spots.find((q) => q.id === id)!; walkTo(s.at, s); }, camera, secrets, enter, leave, findNear, get busy() { return busy; }, get scene() { return scene; }, get ground() { return scene.ground; }, get spots() { return spots; }, get view() { return view; }, get near() { return near; } } });
+if (/[?&]inspect\b/.test(location.search)) Object.assign(window, { farm: { me, world, keys, loop, V: v, walkTo, go: (id: string) => { const s = spots.find((q) => q.id === id)!; walkTo(s.at, s); }, camera, secrets, enter, leave, toTrail, toMine, toGarden, get garden() { return garden; }, arcade: () => arcade(stage), get trail() { return trail; }, findNear, get busy() { return busy; }, get scene() { return scene; }, get ground() { return scene.ground; }, get spots() { return spots; }, get view() { return view; }, get near() { return near; } } });
 
 /* Who is visiting: the saved character, or the character page on a first visit. */
 const creator = new Creator(wardrobe, mirror), changeButton = get('change');

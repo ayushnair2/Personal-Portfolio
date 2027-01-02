@@ -148,7 +148,7 @@ test('the fishing bar: a careful hand lands a carp, an idle one loses it, and ea
 
 test('everything to look at in a room says something true to the content file', async () => {
   const { objects, roll } = await load('farm/objects.ts'); const seen = Object.values(rooms).flatMap((r) => r.spots.flatMap((s) => s.look ?? []));
-  assert.deepEqual([...seen].sort(), Object.keys(objects).sort()); for (const name of seen) { assert.ok(objects[name].does); assert.ok(name === 'dice' || objects[name].say.length > 20); assert.ok(!/undefined|\u2014|\bI\b/.test(objects[name].say), objects[name].say); }
+  assert.deepEqual([...seen].sort(), Object.keys(objects).sort()); for (const name of seen) { assert.ok(objects[name].does); assert.ok(['dice', 'arcade'].includes(name) || objects[name].say.length > 20); assert.ok(!/undefined|\u2014|\bI\b/.test(objects[name].say), objects[name].say); }
   assert.equal(roll(() => 0.5), '4 and 4, so 8. The odds of an 8 are 5 in 36.');
 });
 
@@ -194,4 +194,54 @@ test('holidays go up in their own weeks, and every door and stop stays within re
     for (const [x, y] of Object.values(village.doors)) for (const [a, b, w, h] of solid) assert.ok(a > x + 14 || a + w < x - 14 || b > y + 40 || b + h < y - 8, `${name} crowds the door at ${x}, ${y}`);
     for (const [thing] of things) assert.ok(boxes[thing], thing);
   }
+});
+
+test('the trail can be run from flag to flag, and the medal times suit it', async () => {
+  const trail = art('trail'), ground = new Ground(trail), { medals, PACE, medalFor, readBest } = await load('farm/medals.ts');
+  const me = new Walker(...trail.start, ground, village.farmer.speed); me.pace = PACE; let seconds = 0; assert.ok(!ground.hits(...trail.start));
+  for (const goal of [...trail.flags, trail.start]) { me.path = ground.route(me.at, goal); while (me.path.length) { me.step(1 / 60, new Set()); seconds += 1 / 60; assert.ok(!ground.hits(me.x, me.y)); assert.ok(seconds < 60); } assert.ok(near(me.at, goal, 8), `${goal} is out of reach`); }
+  const [gold, silver, bronze] = medals; assert.ok(seconds < gold.under - 1 && gold.under < seconds * 1.25, `the quickest way takes ${seconds.toFixed(1)}`); assert.ok(gold.under < silver.under && silver.under < bronze.under);
+  assert.equal(medalFor(gold.under - 0.1).id, 'gold'); assert.equal(medalFor(gold.under).id, 'silver'); assert.equal(medalFor(bronze.under), undefined);
+  assert.equal(readBest('{"best":31.4}'), 31.4); for (const bad of [null, '', '{', '3', '{"best":"9"}', '{"best":2}', '{"best":null}']) assert.equal(readBest(bad), null);
+  assert.ok(near(ground.route(trail.spawn, trail.start).at(-1), trail.start, 4)); assert.ok(near(outside.route(village.spawn, village.doors.trail).at(-1), village.doors.trail, 6), 'the stairs are out of reach');
+});
+
+test('the arcade market adds up, and spreading money softens the fall', async () => {
+  const { Market, athletes, CASH, lesson } = await load('farm/market.ts'); let one = 0, spread = 0;
+  for (let n = 0; n < 300; n++) {
+    let seed = n + 1; const chance = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const a = new Market(chance); seed = n + 1; const b = new Market(chance), all = a.hurt.who; assert.notEqual(a.hurt.who, a.star.who);
+    for (let i = 0; i < 5; i++) a.buy(all); assert.equal(a.cash, 0); assert.ok(Math.abs(a.worth - CASH) < 1e-6); athletes.forEach((_, i) => b.buy(i));
+    while (!a.over) a.tick(); seed = n + 99; while (!b.over) b.tick(); assert.equal(a.left, 0); assert.equal(a.beat, 120); assert.ok(a.most > 0.99 && b.most < 0.5); one += a.lost; spread += b.lost;
+    const w = b.worth; athletes.forEach((_, i) => b.sell(i)); assert.ok(Math.abs(b.worth - w) < 1e-6); for (const p of a.prices.flat()) assert.ok(p >= 1 && Number.isFinite(p)); for (const text of [...lesson(a), ...lesson(b)]) assert.doesNotMatch(text, /NaN|undefined/);
+  }
+  assert.ok(one / 300 > 380 && spread / 300 < 180, `${one / 300} and ${spread / 300}`); assert.match(lesson(new Market())[0], /kept your cash/);
+});
+
+test('the garden grows by the clock, needs water twice, and survives a spoiled save', async () => {
+  const { HALF, growth, ripe, thirsty, pour, stage, read } = await load('farm/garden.ts'), bed = { crop: 0, water: [] };
+  assert.ok(thirsty(bed, 0) && stage(bed, 1e9) === 0, 'seeds wait for water'); assert.ok(pour(bed, 1000) && !pour(bed, 2000), 'wet soil takes no more');
+  assert.equal(growth(bed, 1000 + HALF * 9), 0.5); assert.ok(pour(bed, 1000 + HALF * 9)); assert.ok(!ripe(bed, HALF * 10 - 1) && ripe(bed, 1000 + HALF * 10) && !thirsty(bed, 1e12)); assert.ok(HALF * 2 >= 60_000 && HALF * 2 <= 120_000, 'a minute or two');
+  for (const bad of [null, '', 'x', '[]', 'null', '{"patches":{"winter":{"next":9,"beds":"no"}},"picked":-2}']) assert.equal(read(bad, 6, 5).picked, 0);
+  const kept = read(JSON.stringify({ picked: 4, patches: { winter: { next: 1, beds: [{ crop: 1, water: [9e9, 'a'] }, { crop: 77, water: [] }] } } }), 6, 50).patches.winter;
+  assert.deepEqual(kept, { next: 1, beds: [{ crop: 1, water: [50] }, null, null, null, null, null] });
+});
+
+test('every bed and the seed chest can be reached', () => { const ground = new Ground(village); for (const at of [village.garden.at, ...village.garden.beds.map(([x, y]) => [x, y + 2])]) assert.ok(near(follow(ground, village.spawn, at), at, 8), `${at} is out of reach`); });
+
+test('nobody has to chase Clint: whoever walks to where he is finds him there', async () => {
+  globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
+  const { Villager } = await load('village/people.ts'), clint = people.find((p) => p.id === 'clint'), room = rooms.workshop, missed = []; let walks = 0, strolling = 0;
+  for (let i = 0; i < 240; i++) {
+    const ground = new Ground({ ...room, spawn: room.start }), v = new Villager({ ...clint, evening: clint.day, night: clint.day }, { width: 256 }); v.join(ground);
+    const from = i % 3 ? room.spots[i % room.spots.length].at : room.start; for (let n = 0; n < 200 + i * 47; n++) v.step(1 / 60, from); // somewhere on his round
+    if (i % 2) { for (let n = 0; n < 60 * 90 && !v.walking; n++) v.step(1 / 60, from); for (let n = 0; n < i % 50; n++) v.step(1 / 60, from); } // or just setting off
+    if (ground.hits(...from) || v.meets(from)) continue; const seen = [...v.at]; if (v.walking) strolling++; walks++;
+    const me = new Walker(...from, ground, village.farmer.speed), to = [[18, 4], [-18, 4], [0, 18], [0, -16]].map(([a, b]) => [seen[0] + a, seen[1] + b]).filter(([a, b]) => !ground.hits(a, b)).sort((a, b) => Math.hypot(a[0] - from[0], a[1] - from[1]) - Math.hypot(b[0] - from[0], b[1] - from[1]))[0]; if (!to) continue;
+    me.path = ground.route(from, to); let n = 0; while (me.path.length && n++ < 1200) { me.step(1 / 60, new Set()); v.step(1 / 60, me.at); }
+    if (!v.meets(me.at)) missed.push(`${from} to ${seen}, now ${v.at.map(Math.round)}`);
+  }
+  assert.ok(walks > 120 && strolling > 20, `${walks} walks, ${strolling} while he was on his way`); assert.deepEqual(missed, []);
+  // and he still goes on his round when nobody comes, or when someone walks away
+  const v = new Villager({ ...clint, evening: clint.day, night: clint.day }, { width: 256 }); v.join(new Ground({ ...room, spawn: room.start })); const stops = new Set(); let y = v.at[1] + 40; for (let n = 0; n < 60 * 120; n++) { y += 0.06; v.step(1 / 60, [v.at[0], y]); if (!v.walking) stops.add(v.at.join()); } assert.ok(stops.size > 1, 'he stands still for good');
 });

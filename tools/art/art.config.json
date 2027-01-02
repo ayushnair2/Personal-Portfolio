@@ -37,7 +37,8 @@
     "music": { "sheet": "TileSheets/emotes", "rect": [0, 224, 64, 16] }, "heart": { "sheet": "TileSheets/emotes", "rect": [0, 80, 64, 16] }, "alert": { "sheet": "TileSheets/emotes", "rect": [0, 64, 64, 16] },
     "cat": { "sheet": "Animals/cat", "parts": [[64, 128, 64, 32, 0, 0], [0, 160, 128, 32, 64, 0]] },
     "bobber": { "sheet": "LooseSprites/Cursors", "rect": [170, 1903, 7, 8] },
-    "letter": { "object": 79 }
+    "letter": { "object": 79 },
+    "flag": { "sheet": "Maps/Festivals", "rect": [240, 0, 80, 16] }
   },
   "life": {
     "comment": "Small moving things, for each season. bird: the first of nine frames in critters.png (stand, hop, look, peck, peck, sleep, and three in flight). butterfly: the row, in pixels, of three kinds with four frames each. drift: the row in Cursors.png of a petal or leaf turning over. grass: the row in grass.png of three tufts.",
@@ -47,6 +48,7 @@
     "grass": { "spring": 0, "summer": 20, "fall": 40, "winter": 80 },
     "flakes": [391, 1236, 20, 4], "smoke": [372, 1956, 10, 10]
   },
+  "medals": [336, 335, 334],
   "fish": [142, 145, 132, 702, 136, 137, 700, 141, 144, 138, 139, 706, 140, 143, 269],
   "lit": {
     "comment": "Glass that glows at night, as x, y, width and height in the sprite. bright: pale blue glass. dark: dark glass between lighter bars.",
@@ -89,6 +91,7 @@
     "barrels": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [320, 944, 32, 32], "solid": [2, 14, 28, 16] },
     "pots": { "sheet": "Maps/spring_town", "rect": [368, 480, 48, 32], "solid": [2, 14, 40, 16] },
     "race": { "sheet": "Maps/Festivals", "rect": [64, 0, 48, 32], "solid": [0, 23, 48, 9] },
+    "torch": { "sheet": "Maps/Festivals", "rect": [32, 128, 16, 32], "solid": [4, 24, 8, 6] },
     "scarecrow": { "sheet": "TileSheets/Craftables", "rect": [0, 32, 16, 32], "solid": [4, 24, 8, 6] },
     "coop": { "sheet": "Buildings/Coop", "parts": [[16, 112, 16, 16, 32, 96], [0, 0, 96, 112, 0, 0]], "solid": [2, 60, 92, 48] },
     "fence": { "tiles": ["o361 o358 o359 o360 o359 o359 o360 o359 o359 o360 o361", "o386 o383 o384 o385 o384 o384 o385 o384 o384 o385 o386"] },
@@ -103,6 +106,7 @@
     "bin": { "tiles": ["t46", "t78"] },
     "pot": { "tiles": ["t56", "t88"] },
     "shade": { "comment": "The soft shadow the game draws in front of farm buildings: left, middle and right.", "sheet": "LooseSprites/Cursors", "rect": [656, 394, 48, 16], "wide": { "cabin": 5, "well": 3, "coop": 6 } },
+    "chest": { "sheet": "TileSheets/Craftables", "rect": [32, 512, 16, 32], "solid": [0, 20, 16, 11] },
     "hay": { "sheet": "Maps/spring_outdoorsTileSheet", "rect": [320, 128, 32, 32], "solid": [2, 12, 28, 18] },
     "well": { "sheet": "Buildings/Well", "rect": [0, 0, 48, 80], "solid": [2, 46, 44, 32] }
   },
@@ -142,5 +146,12 @@
     "dice": { "sheet": "LooseSprites/Cursors", "rect": [381, 361, 10, 10] },
     "cursor": { "sheet": "LooseSprites/Cursors", "rect": [0, 0, 16, 16] },
     "hand": { "sheet": "LooseSprites/Cursors", "rect": [32, 0, 16, 16] }
+  },
+  "garden": {
+    "comment": "What can grow in the visitor's garden in each season: [name, row in TileSheets/crops.png, its five cells from seed to ripe, what is picked]. A last cell of -1 shows what is picked.",
+    "spring": [["parsnip", 0, [0, 2, 3, 4, 5], 24], ["cauliflower", 2, [0, 2, 3, 5, 6], 190], ["potato", 3, [0, 2, 4, 5, 6], 192]],
+    "summer": [["radish", 12, [0, 2, 3, 4, 5], 264], ["melon", 7, [0, 2, 3, 5, 6], 254], ["blueberry", 9, [0, 2, 3, 4, 6], 258]],
+    "fall": [["pumpkin", 18, [0, 2, 3, 5, 6], 276], ["yam", 20, [0, 2, 3, 4, 5], 280], ["beet", 22, [0, 2, 3, 4, 5], 284]],
+    "winter": [["powdermelon", 51, [0, 2, 3, 5, 6], "Objects_2/83"], ["winter root", 23, [0, 7, 7, 7, -1], 412], ["crocus", 23, [1, 7, 7, 7, -1], 418]]
   }
 }

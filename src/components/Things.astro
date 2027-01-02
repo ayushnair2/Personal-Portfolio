@@ -1,0 +1,11 @@
+---
+/* On narrow screens the things to do share one button in the menu, so it stays short. */
+import { things } from '../farm/things';
+---
+<dialog id="things" class="panel frame journal" aria-labelledby="things-title">
+  <header class="panel-head"><h2 id="things-title" tabindex="-1">Things to do</h2><button type="button" class="close">Close</button></header>
+  <div class="panel-body">
+    <ul class="quests things">{things.map(({ id, name, text }) => <li><div><h3>{name}</h3><p>{text}</p></div><button type="button" class="plain" data-thing={id} aria-label={`Go: ${name}`}>Go</button></li>)}</ul>
+    <p class="kept">All of it is optional. Projects, work and the resume are in the menu.</p>
+  </div>
+</dialog>

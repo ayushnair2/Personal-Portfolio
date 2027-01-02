@@ -209,3 +209,9 @@ The Market also uses the four project stands from the plaza.
 - **Torn paper:** its side edges now repeat only the rows where both run flat, so they have no step.
 - **Things that move in rooms:** the forge's four frames and the blue arcade cabinet from the game's own maps (`Blacksmith`, `Saloon`), and the hearth flames from `LooseSprites/Cursors`. The times between frames are the game's.
 - **Holidays:** `holiday-december.png` (18 to 31 December, in winter) and `holiday-halloween.png` (25 to 31 October, in fall), from the game's `Town-Christmas` and `Town-Halloween` maps and its `Maps/Festivals` sheet. `tools/art/holidays.config.json` lists the pieces, where they stand and the days. Only the one in season is loaded.
+
+## Added for the trail, arcade, mine and garden
+
+- **Trail:** `trail.json` is a second map. `trail-<season>.png` has its ground, from the same tile sheets as the village, and it shares the village's sprites. `medals.png` is a gold, an iron and a copper bar from `Maps/springobjects`.
+- **Mine:** the way in is from the game's `Mountain` map. `room-mine.png` has the walls and floor of a chamber in the `Mine` map, made wider, with its wall lanterns, and emerald, topaz and ruby rocks from `Maps/springobjects`. The glow is added when it is packed.
+- **Garden:** `garden.png` has three crops for each season, from seed to ripe, from `TileSheets/crops`, what is picked from `Maps/springobjects` and `TileSheets/Objects_2`, and wet soil from `TerrainFeatures/hoeDirt`. The chest is from `TileSheets/Craftables`. `src/farm/crops.json` lists them.

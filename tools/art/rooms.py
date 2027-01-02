@@ -1,8 +1,9 @@
-"""The five rooms: original, small, and put together from the game's indoor trim, walls, floors and furniture.
+"""The five rooms and the mine: original, small, and put together from the game's indoor trim, walls, floors and furniture.
 Furniture is cut out piece by piece (tools/art/rooms.config.json). x and y are the left and the bottom, in tiles, as in village.py."""
-import json, os, random
+import json, math, os, random
 from PIL import Image
-from game import load, sprite, tile
+import ui
+from game import game_map, item, load, sprite, tile
 
 HERE = os.path.dirname(__file__)
 R = json.load(open(os.path.join(HERE, 'rooms.config.json')))
@@ -54,6 +55,88 @@ def shell(room):
             if y < 4 or x in (0, w - 1) or (y > low and x != door) or (x, y) in ((1, 4), (end, 4), (1, low), (end, low)): solid.add((x, y))
     return im, solid
 
+# ---- the mine: the walls and the floor of a chamber in the game's mine, made wider, with the jungle and the boarded door taken out ----
+WIDE = 20 # tiles
+def cave(seed=4):
+    m = game_map('Mine').layers; rnd = random.Random(seed); X, Y = 62, 2
+    jungle = lambda k: k and k[0] == 'm' and int(k[1:]) < 64 and int(k[1:]) % 16 >= 9
+    def column(x):
+        """Which column of the chamber stands at x, and how far into the added part it is."""
+        return (X + x, None) if x < 3 else (X + x - (WIDE - 12), None) if x >= WIDE - 3 else (None, x - 3)
+    im = Image.new('RGBA', (WIDE * 16, 17 * 16), (0, 0, 0, 255)); rim = Image.new('RGBA', im.size); solid = set()
+    KEY = {}
+    def lay(on, k, x, y):
+        KEY[x, y, on is rim] = k
+        if k and not jungle(k) and k not in ('m77', 'm79'): on.alpha_composite(tile(k), (x * 16, y * 16))
+    low = {12: '213 214 215 221 213 214 216 . 220 214 215 221 213 214 215 206'.split()} # the edge of the floor at the bottom, with the way out in it
+    for y in range(17):
+        for x in range(WIDE):
+            at, mid = column(x); row = Y + y
+            if 7 <= row < 17: # floor: packed earth, with the wall's shadow on its first row
+                inside = 1 <= x < WIDE - 1 if row < 13 else 2 <= x < WIDE - 2 if row < 16 else x == 9
+                if inside: lay(im, 'm234' if row == 7 else 'm' + rnd.choice(('138',) * 9 + ('139', '153', '154', '155', '140', '169')), x, y)
+            if mid is not None and 3 <= row <= 6: lay(im, f'm{73 + mid % 4 + 16 * (row - 3)}', x, y); solid.add((x, y))
+            if at is None: continue
+            for name in ('Buildings', 'Front'):
+                k = m[name][row][at]
+                if not k or row in (2, 3) and at > 70 or k in ('m173', 'm32', 'm16', 'm51', 'm7', 'm23', 'm39', 'm55'): continue
+                if row < 14: lay(im, k, x, y)
+                if name == 'Buildings': solid.add((x, y))
+    put = lambda k, x, y: lay(rim, 'm' + str(k), x, y)
+    put(213, 1, 12); put(197, 2, 12); put(205, WIDE - 3, 12); put(206, WIDE - 2, 12)
+    for i, k in enumerate(low[12]):
+        if k != '.': put(k, 2 + i, 13)
+    put(232, 8, 14); put(236, 10, 14); put(213, 8, 15); put(214, 9, 15); put(221, 10, 15)
+    for x in range(WIDE):
+        solid.add((x, 14)) if x != 9 else None; solid.add((x, 15)); solid.add((x, 16))
+        if x < 2 or x > WIDE - 3: solid.add((x, 13)); solid.add((x, 12)) if x in (0, 1, WIDE - 2, WIDE - 1) else None
+        for y in range(5): solid.add((x, y))
+    for y in range(17): solid.add((0, y)); solid.add((WIDE - 1, y))
+    earth = im.crop((9 * 16, 9 * 16, 10 * 16, 10 * 16)) # where the stones at the side leave a gap, the floor goes on up to them
+    for x, y, on in ((1, 11, im), (WIDE - 2, 11, im), (8, 14, rim), (10, 14, rim)):
+        bit = tile(KEY[x, y, on is rim]); left = x < WIDE // 2
+        for b in range(16):
+            row = range(15, -1, -1) if left else range(16)
+            for a in row:
+                if bit.getpixel((a, b))[3] > 200: break
+                im.putpixel((x * 16 + a, y * 16 + b), earth.getpixel((a, b)))
+    return im, rim.crop((0, 12 * 16, rim.width, 16 * 16)), solid
+
+# what stands along the back wall: the middle in art pixels, the ore, its glow, and the lanterns over it. One lantern is low risk, three is high
+SEAMS = {'low': ('Low', 72, 12, (40, 190, 70), (4,)), 'medium': ('Medium', 144, 10, (240, 150, 30), (8, 9)), 'high': ('High', 232, 4, (240, 50, 40), (13, 14, 15))}
+def mine(cell, runs, stand):
+    """One chamber. Its walls are lit by the lanterns alone, so it looks the same by day and by night."""
+    base, rim, cells = cave(); w, h = base.width, 256; base = base.crop((0, 0, w, h)); gw, gh = w // cell, h // cell; solid = bytearray(gw * gh); pics, things, spots = {'rim': rim}, [['rim', 0, h - rim.height]], []
+    def block(x, y, bw, bh):
+        for b in range(max(0, int(y // cell)), min(gh, -int(-(y + bh) // cell))):
+            for a in range(max(0, int(x // cell)), min(gw, -int(-(x + bw) // cell))): solid[b * gw + a] = 1
+    for x, y in cells: block(x * 16, y * 16, 16, 16)
+    block(0, 212, 144, 44); block(160, 212, w, 44); lamps, seams = [], []
+    for name, (text, mid, ore, glow, lanterns) in SEAMS.items():
+        heap = Image.new('RGBA', (44, 30)); rock = item(ore)
+        for x, y in ((14, 0), (0, 12), (28, 12), (14, 14)): heap.alpha_composite(rock, (x, y))
+        pics[name] = heap; things.append([name, mid - 22, 78]); block(mid - 20, 80, 40, 26); seams.append((mid, 94, glow))
+        for x in lanterns: base.alpha_composite(tile('m97'), (x * 16, 48)); lamps.append((x * 16 + 8, 58))
+        spots.append(dict(at=[mid, 117], look=name, box=[mid - 40, 20, 80, 90]))
+    for i, (x, y) in enumerate(((258, 138), (272, 146), (36, 186), (244, 190))): pics['stone'] = item(668); things.append(['stone', x, y]); block(x + 1, y + 8, 14, 7)
+    px = base.load()
+    for y in range(h):
+        for x in range(w):
+            lit = min(0.95, sum(max(0, 1 - math.hypot(x - a, (y - b) * 0.8) / 92) ** 1.6 * 0.6 for a, b in lamps) + 0.55 * max(0, 1 - math.hypot(x - 152, y - 232) / 110)); c = [v * (0.92 + k * lit) for v, k in zip(px[x, y], (1.15, 0.95, 0.6))]
+            for a, b, glow in seams: near = max(0, 1 - math.hypot(x - a, (y - b) * 1.5) / 46) ** 1.5 * 0.34; c = [v + g * near for v, g in zip(c, glow)]
+            px[x, y] = (*[min(255, int(v)) for v in c], 255)
+    for text, mid, *_ in SEAMS.values(): name = ui.label(text); base.alpha_composite(name, (mid - name.width // 2, 22))
+    pics['stand-minewatch'], boxes_ = stand; left, top = 52, 180 - stand[0].height; things.append(['stand-minewatch', left, top])
+    for a, b, c, d in boxes_: block(left + a, top + b, c, d)
+    spots.append(dict(at=[left + stand[0].width // 2, 192], part='minewatch'))
+    boxes, x, y, tall = {'day': [0, 0, w, h], 'night': [0, 0, w, h]}, 0, h, 0
+    for n, p in sorted(pics.items(), key=lambda q: -q[1].height):
+        if x + p.width > w: x, y, tall = 0, y + tall, 0
+        boxes[n] = [x, y, p.width, p.height]; x += p.width; tall = max(tall, p.height)
+    im = Image.new('RGBA', (w, y + tall)); im.paste(base, (0, 0))
+    for n, p in pics.items(): im.paste(p, tuple(boxes[n][:2]))
+    return im, dict(w=w, h=h, cell=cell, gw=gw, gh=gh, solid=runs(solid), boxes=boxes, things=things, moves=[], exit=[152, 230], start=[152, 206], spots=spots)
+
 def look(name, box, foot):
     """Something to look at, from just below it. What hangs on a wall is seen from the floor."""
     x, y, w, h = box; return dict(at=[x + w // 2, max(foot + 7, 72)], look=name, box=box)
@@ -101,6 +184,7 @@ def build(cell, runs, stands):
         out[name] = (im, dict(w=w * 16, h=h * 16, cell=cell, gw=gw, gh=gh, solid=runs(solid), boxes=boxes, things=things, moves=moves,
                               exit=[room['door'] * 16 + 8, (h - 3) * 16 + 34], start=[room['door'] * 16 + 8, (h - 3) * 16 + 6],
                               spots=[dict(at=[round(s['at'][0] * 16), round(s['at'][1] * 16)], part=s['part']) if 'part' in s else look(s['look'], *where[s['look']]) for s in room['spots']]))
+    out['mine'] = mine(cell, runs, stands['stand-minewatch'])
     return out
 
 def preview(name, im, data):

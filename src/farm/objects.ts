@@ -7,14 +7,14 @@ const pages = content.projects.filter((p) => p.repo).map((p) => p.name);
 
 /** does: finishes "Press E to". say: the line shown. The names are those in tools/art/rooms.config.json. */
 export const objects: Record<string, { does: string; say: string }> = {
-  arcade: { does: 'try the arcade machine', say: about('trade') },
+  arcade: { does: 'play the arcade machine', say: '' }, // it opens src/farm/arcade.ts
   crates: { does: 'look in the crates', say: about('gridiron') },
   easel: { does: 'read the easel', say: about('teachly') },
   map: { does: 'study the map', say: about('minewatch') },
   sunflower: { does: 'look at the sunflower', say: `A sunflower for ${job('Full-Stack').org}, two co-op terms running.` },
   letters: { does: 'look through the papers', say: worked('Full-Stack') },
   robot: { does: 'look at the machine', say: worked('(AI)') },
-  parcel: { does: 'read the parcel', say: `Packed for ${job('Incoming').org}: ${job('Incoming').role}, ${job('Incoming').dates}.` },
+  parcel: { does: 'read the parcel', say: `Packed for ${job('Engineering Intern').org}: ${job('Engineering Intern').role}, ${job('Engineering Intern').dates}.` },
   study: { does: 'look at the study desk', say: `${content.education.school}. ${content.education.degree}, ${content.education.dates}.` },
   cloud: { does: 'poke the cloud', say: `A small cloud, fully certified: ${content.certification}.` },
   globe: { does: 'spin the globe', say: 'The globe spins, slows down and stops on Toronto.' },
@@ -23,6 +23,9 @@ export const objects: Record<string, { does: string; say: string }> = {
   dice: { does: 'roll the dice', say: '' },
   parcels: { does: 'read the parcels', say: `${pages.length} parcels, one for each public project: ${pages.slice(0, -1).join(', ')} and ${pages.at(-1)}. The code is on GitHub.` },
   phone: { does: 'try the phone', say: 'No ring. LinkedIn is the better line.' },
+  low: { does: 'look at the green stones', say: 'Low risk: one lantern and green stones.' },
+  medium: { does: 'look at the orange stones', say: 'Medium risk: two lanterns and orange stones.' },
+  high: { does: 'look at the red stones', say: 'High risk: three lanterns and red stones. A ranking puts sites like this at the top.' },
   bench: { does: 'look at the bench', say: 'A bench for anyone waiting on a reply.' },
 };
 /** Two dice, and how often that total comes up. */
