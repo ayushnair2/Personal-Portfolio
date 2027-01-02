@@ -16,7 +16,7 @@ function paint() {
   set(get('.left'), `${market.left} s`); set(get('.cash'), dollars(market.cash)); set(get('.worth'), dollars(market.worth));
   rows.forEach((row, i) => {
     const part = (name: string) => row.querySelector<HTMLElement>(name)!, now = market.price(i), first = market.prices[i]![0]!, change = Math.round((now / first - 1) * 100), held = market.value(i);
-    set(part('.price'), `$${now.toFixed(2)}`); set(part('.change'), `${change < 0 ? '-' : '+'}${Math.abs(change)}%`); part('.change').classList.toggle('down', change < 0); set(part('.held'), held >= 0.5 ? `You hold ${dollars(held)}` : 'You hold none');
+    set(part('.price'), `$${now.toFixed(2)}`); set(part('.change'), `${change < 0 ? '-' : '+'}${Math.abs(change)}%`); part('.change').classList.toggle('down', change < 0); set(part('.held'), held >= 0.5 ? `${dollars(held)} held` : 'None held');
     part('[data-do=buy]').toggleAttribute('disabled', market.cash < 1); part('[data-do=sell]').toggleAttribute('disabled', held < 0.01);
     line(part('canvas.chart') as HTMLCanvasElement, market.prices[i]!);
   });

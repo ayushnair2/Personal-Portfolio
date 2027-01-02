@@ -22,7 +22,7 @@ const trade = content.projects.find((p) => p.id === 'trade')!;
           <p class="rate"><span class="price"></span> <span class="change"></span></p>
           <canvas class="chart" width="120" height="28" aria-hidden="true"></canvas>
           <p class="held"></p>
-          <div class="deal"><button type="button" class="plain" data-do="buy" aria-label={`Buy ${LUMP} dollars of ${a.name}`}>Buy ${LUMP}</button><button type="button" class="plain" data-do="sell" aria-label={`Sell all ${a.name}`}>Sell all</button></div>
+          <div class="deal"><button type="button" class="plain" data-do="buy" aria-label={`Buy ${LUMP} dollars of ${a.name}`}>Buy ${LUMP}</button><button type="button" class="plain" data-do="sell" aria-label={`Sell all ${a.name}`}>Sell<span class="wide">&nbsp;all</span></button></div>
         </li>
       ))}</ul>
     </div>
@@ -31,8 +31,8 @@ const trade = content.projects.find((p) => p.id === 'trade')!;
       <p class="result"></p>
       <h3>One idea: do not put everything in one player</h3>
       <div class="lesson"></div>
-      <p class="mini">This was a mini version made for this site, with made-up athletes. The full project is {trade.name}.</p>
-      <div class="go"><a class="btn" href={projectPath(trade)}>See {trade.name}</a><button type="button" class="plain start">Play again</button></div>
+      <p class="mini">This was a mini version of {trade.name}, made for this site with made-up athletes.</p>
+      <div class="go"><a class="btn" href={projectPath(trade)}><span class="wide">See&nbsp;</span>{trade.name}</a><button type="button" class="plain start" aria-label="Play again"><span class="wide">Play again</span><span class="slim">Again</span></button></div>
     </div>
   </div>
 </dialog>
