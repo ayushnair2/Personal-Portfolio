@@ -4,6 +4,7 @@ import '../styles/board.css';
 import '../styles/facts.css';
 import '../styles/project.css';
 import Copy from '../components/Copy.astro';
+import Demo from '../components/Demo.astro';
 import OutLink from '../components/OutLink.astro';
 import { content, projectPath, type PageId } from '../content';
 import Page from './Page.astro';
@@ -21,7 +22,7 @@ const project = content.projects.find((p) => p.id === id)!, others = content.pro
       {note && <p>{note}</p>}
       <ul class="stack" aria-label="Built with">{project.stack.map((s) => <><li>{s}</li>{' '}</>)}</ul>
       <div class="project-links">
-        {project.demo && <OutLink class="repo" href={project.demo} label="Live demo" name={project.name} />}
+        <Demo project={project} />
         {project.repo && <OutLink class="repo" href={project.repo} label="Code on GitHub" name={project.name} />}
       </div>
     </header>

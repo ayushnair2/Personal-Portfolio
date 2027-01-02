@@ -13,8 +13,8 @@ export interface Project {
   stack: string[];
   /** Public repo. Leave it out to show no link. */
   repo?: string;
-  /** Working live demo. Leave it out to show no link. */
-  demo?: string;
+  /** Working live demo. Leave it out to show no link. label: when it is not "Live demo". note: what to know before opening it. */
+  demo?: { url: string; label?: string; note?: string };
   /** true when it has a page of its own in src/pages/projects/. */
   page?: boolean;
 }
@@ -64,10 +64,11 @@ export const content: Content = {
     {
       id: 'gridiron',
       name: 'Gridiron Warehouse',
-      text: 'An NFL data pipeline and dashboard. It loads play-by-play and roster data into Snowflake, models it with dbt and shows it in Streamlit.',
-      stack: ['Python', 'Snowflake', 'dbt', 'Streamlit'],
+      text: 'An NFL data pipeline and dashboard. It loads play-by-play and player data since 1999 into DuckDB, models it with dbt and shows it in Streamlit. It ran on Snowflake until December 2026.',
+      stack: ['Python', 'DuckDB', 'dbt', 'Streamlit'],
       page: true,
       repo: 'https://github.com/ayushnair2/Gridiron-Warehouse',
+      demo: { url: 'https://gridiron-warehouse.streamlit.app', note: 'It sleeps when nobody visits. If it asks, press the button to wake it and give it about a minute.' },
     },
     {
       id: 'teachly',

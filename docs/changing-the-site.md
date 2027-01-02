@@ -6,7 +6,7 @@ How to change the words, the villagers, the song and the art. For what the site 
 
 Everything the pages say about me is in [src/content.ts](../src/content.ts). Home, Quick view, the project pages and the farm panels all read it.
 
-- **Add a live demo:** give the project a `demo` address. Leave it out to show no link.
+- **Add a live demo:** give the project a `demo` with its `url`. Add a `label` to call it something else, and a `note` for what to know first. Leave it out to show no link.
 - **Update the resume:** replace `public/Ayush_Nair_Resume.pdf`. Home, Quick view and the Library link to it.
 - **Update the Now note:** change `now`, both the date and the text.
 - **Skills:** each skill in `skills` names the project pages that prove it. Anything without a public project goes in `alsoUsed`.
